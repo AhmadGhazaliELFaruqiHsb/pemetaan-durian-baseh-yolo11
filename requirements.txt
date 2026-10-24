@@ -1,0 +1,8 @@
+# PyTorch CUDA 12.6 diinstal terpisah:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
+ultralytics
+sahi
+rasterio
+openpyxl
+imageio-ffmpeg
+scikit-image

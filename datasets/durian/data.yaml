@@ -1,0 +1,12 @@
+# Dataset pohon durian Desa Baseh (format YOLO)
+# Pembagian train/val/test dilakukan per AREA (blok misi), bukan acak per tile (lihat CD-1 subbab 1.2).
+# tanpa key "path": folder dataset = folder file yaml ini
+train: images/train
+val: images/val
+test: images/test
+
+# pohon_lain: pohon tinggi bukan durian (nangka, kelapa, rambutan, ...) agar model belajar membedakan
+# dan tidak menghitungnya sebagai durian (sumber salah hitung terbesar kelompok capstone sebelumnya)
+names:
+  0: durian
+  1: pohon_lain

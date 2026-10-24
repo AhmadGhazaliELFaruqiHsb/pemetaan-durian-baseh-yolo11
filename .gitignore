@@ -1,0 +1,35 @@
+# Environment Python
+.venv/
+__pycache__/
+*.pyc
+
+# Data mentah dan hasil olahan (besar; simpan di Drive/hardisk, bukan GitHub)
+data/raw/
+data/tiles/
+data/labels/
+data/labels_*/
+data/orthomosaic/
+data/lapangan/gcp/
+data/lapangan/batas_kebun/
+datasets/durian/images/
+datasets/durian/labels/
+datasets/durian/split_report.json
+*.cache
+
+# Model dan hasil training/deteksi
+models/
+*.pt
+*.ts
+*.onnx
+*.engine
+runs/
+weights/
+outputs/
+
+# Arsip dan file sementara
+*.rar
+*.zip
+*.log
+~$*
+.DS_Store
+._*
