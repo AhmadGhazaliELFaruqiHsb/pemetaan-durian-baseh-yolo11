@@ -24,7 +24,11 @@ out = Path("data/orthomosaic")
 out.mkdir(parents=True, exist_ok=True)
 rng = np.random.default_rng(0)
 canvas = (rng.normal(0, 8, (SIZE, SIZE, 3)) + [70, 110, 60]).clip(0, 255).astype(np.uint8)
-obj = np.asarray(Image.open("data/raw/bus.jpg").convert("RGB").resize((OBJ_W, OBJ_H)))
+bus = Path("data/raw/bus.jpg")
+if not bus.exists():  # clone baru dari GitHub: pakai gambar contoh bawaan paket Ultralytics
+    from ultralytics.utils import ASSETS
+    bus = ASSETS / "bus.jpg"
+obj = np.asarray(Image.open(bus).convert("RGB").resize((OBJ_W, OBJ_H)))
 for x, y in POSITIONS:
     canvas[y:y + OBJ_H, x:x + OBJ_W] = obj
 
