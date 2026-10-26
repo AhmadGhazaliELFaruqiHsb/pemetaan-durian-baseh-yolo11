@@ -18,6 +18,7 @@ from pathlib import Path
 
 import numpy as np
 import rasterio
+import torch
 from rasterio.warp import transform as reproject_points
 from ultralytics import YOLO
 
@@ -41,15 +42,16 @@ args = parser.parse_args()
 imgsz = args.imgsz or args.tile
 
 
-def merge_duplicates(boxes, scores, tile_ids, ios_thr, cell):
+def merge_duplicates(boxes, scores, tile_ids, cls, ios_thr, cell):
     """Gabungkan deteksi ganda dari tile yang berbeda (greedy, urut confidence).
 
     Box yang terpotong di tepi tile punya IoU kecil terhadap box utuh di tile tetangga,
     jadi dipakai IoS (intersection over smaller). Box hasil gabungan = gabungan (union) keduanya.
-    Hanya pasangan dari tile berbeda yang digabung; duplikat dalam satu tile sudah ditangani NMS YOLO.
+    Hanya pasangan dari tile berbeda dan kelas yang sama yang digabung; duplikat dalam satu tile
+    sudah ditangani NMS YOLO.
     """
     order = np.argsort(-scores)
-    boxes, scores, tile_ids = boxes[order].copy(), scores[order], tile_ids[order]
+    boxes, scores, tile_ids, cls = boxes[order].copy(), scores[order], tile_ids[order], cls[order]
     centers = (boxes[:, :2] + boxes[:, 2:]) / 2
     # grid spasial agar tiap box hanya dibandingkan dengan tetangga dekat
     grid = defaultdict(list)
@@ -63,7 +65,7 @@ def merge_duplicates(boxes, scores, tile_ids, ios_thr, cell):
             continue
         cx, cy = cells[i]
         cand = [j for dx in (-1, 0, 1) for dy in (-1, 0, 1) for j in grid[(cx + dx, cy + dy)]
-                if j > i and alive[j] and tile_ids[j] != tile_ids[i]]
+                if j > i and alive[j] and tile_ids[j] != tile_ids[i] and cls[j] == cls[i]]
         if not cand:
             continue
         cand = np.array(cand)
@@ -83,6 +85,7 @@ def merge_duplicates(boxes, scores, tile_ids, ios_thr, cell):
 
 model = YOLO(args.model)
 names = model.names
+device = 0 if torch.cuda.is_available() else "cpu"
 
 all_boxes, all_scores, all_cls, all_tile = [], [], [], []
 with rasterio.open(args.raster) as src:
@@ -93,7 +96,7 @@ with rasterio.open(args.raster) as src:
     def flush(batch):
         imgs = [img for _, img in batch]
         results = model.predict(imgs, imgsz=imgsz, conf=args.conf, classes=args.classes,
-                                device=0, verbose=False)
+                                device=device, verbose=False)
         for (tile_id, _), r in zip(batch, results):
             if not len(r.boxes):
                 continue
@@ -128,7 +131,7 @@ scores = np.concatenate(all_scores)
 cls = np.concatenate(all_cls)
 tiles = np.concatenate(all_tile)
 raw = len(boxes)
-idx, boxes, scores = merge_duplicates(boxes, scores, tiles, args.merge_ios, cell=args.tile)
+idx, boxes, scores = merge_duplicates(boxes, scores, tiles, cls, args.merge_ios, cell=args.tile)
 cls = cls[idx]
 print(f"Deteksi mentah {raw} -> setelah gabung duplikat tepi tile: {len(boxes)}")
 
