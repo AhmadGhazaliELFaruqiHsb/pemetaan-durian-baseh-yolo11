@@ -37,8 +37,9 @@ valid = np.isfinite(chm)
 chm0 = np.where(valid, chm, 0)
 
 # 1. kandidat: semua maksimum lokal dengan jendela terkecil
-cand = peak_local_max(chm0, min_distance=max(1, int(args.min_jarak / res)), threshold_abs=args.min_tinggi,
-                      exclude_border=False)
+# batas bawah 0,5 m: di bawahnya permukaan tanah yang datar menghasilkan jutaan "puncak" palsu
+cand = peak_local_max(chm0, min_distance=max(1, int(args.min_jarak / res)),
+                      threshold_abs=max(args.min_tinggi, 0.5), exclude_border=False)
 h = chm0[cand[:, 0], cand[:, 1]]
 
 # 2. jendela variabel: puncak yang lebih rendah dibuang jika berada dalam radius tajuk puncak yang lebih tinggi

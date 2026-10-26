@@ -36,6 +36,7 @@ parser.add_argument("--wilayah", type=Path, default=None, help="poligon kebun/du
 parser.add_argument("--formulir", type=Path, default=Path("data/lapangan/formulir_lapangan.xlsx"))
 parser.add_argument("--batas-kebun", type=Path, default=Path("data/lapangan/batas_kebun"))
 parser.add_argument("--judul", default=None, help="judul peta")
+parser.add_argument("--kelas", default="durian", help="nama kelas yang dihitung (sesuai data.yaml)")
 args = parser.parse_args()
 
 nama = args.nama or args.ortho.stem
@@ -72,7 +73,8 @@ if args.dsm:
     run("3 Puncak pohon", [py, S / "puncak_pohon.py", chm, "--min-tinggi", args.min_tinggi,
                            "--rasio-tajuk", args.rasio_tajuk, "--out", puncak])
     run("4 Fusi YOLO11 + CHM", [py, S / "fusi_yolo_chm.py", boxes, puncak, chm, "--min-tinggi", args.min_tinggi,
-                                "--jarak-pecah", args.jarak_pecah, "--out", out])
+                                "--jarak-pecah", args.jarak_pecah, "--min-conf", args.conf,
+                                "--kelas-durian", args.kelas, "--out", out])
     hasil["Fusi YOLO11 + CHM"] = out / f"{args.ortho.stem}_pohon_fusi.geojson"
 else:
     print("\n(DSM tidak diberikan: langkah CHM dan fusi dilewati, hasil utama = YOLO saja)")
@@ -82,14 +84,14 @@ if args.formulir.exists():
     for label, path in hasil.items():
         sub = "evaluasi_fusi" if "Fusi" in label else "evaluasi_yolo"
         cmd = [py, S / "evaluasi_lapangan.py", path, "--formulir", args.formulir, "--batas-dir", args.batas_kebun,
-               "--out", out / sub]
+               "--kelas", args.kelas, "--out", out / sub]
         if args.dsm:
             cmd += ["--chm", out / f"{nama}_dsm_chm.tif"]
         run(f"5 Evaluasi ({label})", cmd, wajib=False)
 
 # 6. peta & rekap dari hasil utama
 utama = hasil.get("Fusi YOLO11 + CHM", yolo_pts)
-cmd = [py, S / "rekap_peta.py", utama, "--ortho", args.ortho, "--out", out / "rekap"]
+cmd = [py, S / "rekap_peta.py", utama, "--ortho", args.ortho, "--kelas", args.kelas, "--out", out / "rekap"]
 if args.batas:
     cmd += ["--batas", args.batas]
 if args.wilayah:
