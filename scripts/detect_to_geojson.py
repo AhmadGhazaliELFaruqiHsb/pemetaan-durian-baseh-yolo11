@@ -31,6 +31,8 @@ parser.add_argument("--tile", type=int, default=1024)
 parser.add_argument("--overlap", type=float, default=0.25)
 parser.add_argument("--imgsz", type=int, default=None, help="ukuran input model (default = --tile)")
 parser.add_argument("--conf", type=float, default=0.25, help="ambang confidence")
+parser.add_argument("--boleh-tumpuk", action="store_true",
+                    help="matikan NMS lintas kelas (bawaan: satu pohon hanya boleh punya satu kotak)")
 parser.add_argument("--merge-ios", type=float, default=0.5,
                     help="gabungkan box dari tile berbeda jika irisan/luas box terkecil > nilai ini")
 parser.add_argument("--classes", type=int, nargs="*", default=None, help="hanya kelas tertentu (default semua)")
@@ -96,6 +98,7 @@ with rasterio.open(args.raster) as src:
     def flush(batch):
         imgs = [img for _, img in batch]
         results = model.predict(imgs, imgsz=imgsz, conf=args.conf, classes=args.classes,
+                                agnostic_nms=not args.boleh_tumpuk,
                                 device=device, verbose=False)
         for (tile_id, _), r in zip(batch, results):
             if not len(r.boxes):
