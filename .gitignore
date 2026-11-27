@@ -33,3 +33,6 @@ outputs/
 ~$*
 .DS_Store
 ._*
+
+# cache ketinggian OpenTopoData (rencana_blok.py)
+data/lapangan/blok/_elev_cache*
