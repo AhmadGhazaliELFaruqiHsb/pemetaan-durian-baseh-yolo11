@@ -25,24 +25,14 @@ import time
 import urllib.request
 from pathlib import Path
 
-import re
-
 import numpy as np
 from shapely import contains_xy
-from shapely.geometry import Polygon, box
+from shapely.geometry import box
 from shapely.ops import unary_union
 
 # sengaja tanpa geo_utils/rasterio: skrip perencanaan ini harus tetap jalan walaupun GDAL tidak bisa dimuat
-from utm_lite import epsg_of, from_utm, to_utm as _to_utm
-
-
-def read_polygons(path):
-    """Poligon pertama dari KML (cincin luar) -> [(nama, [(lon, lat), ...])]."""
-    text = Path(path).read_text(encoding="utf-8", errors="ignore")
-    mark = re.search(r"<Placemark\b.*?</Placemark>", text, re.S).group(0)
-    nm = re.search(r"<name>\s*(.*?)\s*</name>", mark, re.S)
-    coords = re.search(r"<outerBoundaryIs>.*?<coordinates>(.*?)</coordinates>", mark, re.S).group(1)
-    return [(nm.group(1) if nm else Path(path).stem, [tuple(map(float, c.split(",")[:2])) for c in coords.split()])]
+from rencana_blok_io import desa_utm, grid_utm
+from utm_lite import from_utm
 
 parser = argparse.ArgumentParser()
 parser.add_argument("batas", type=Path, help="batas desa KML/GeoJSON")
@@ -56,9 +46,8 @@ parser.add_argument("--dem", default="srtm30m", help="dataset OpenTopoData")
 parser.add_argument("--out", type=Path, default=Path("data/lapangan/blok"))
 args = parser.parse_args()
 
-name, ring = read_polygons(args.batas)[0]
-x, y, ZONE, SOUTH = _to_utm([p[0] for p in ring], [p[1] for p in ring])
-crs = f"EPSG:{epsg_of(ring[0][0], ring[0][1])}"
+name, desa, ZONE, SOUTH = desa_utm(args.batas)
+crs = f"EPSG:{(32700 if SOUTH else 32600) + ZONE}"
 
 
 def reproject_points(_src, _dst, xs, ys):
@@ -67,14 +56,11 @@ def reproject_points(_src, _dst, xs, ys):
     return list(np.atleast_1d(lo)), list(np.atleast_1d(la))
 
 
-desa = Polygon(zip(x, y)).buffer(0)
 print(f"{name}: {desa.area / 1e4:.0f} ha, {crs}")
 
 # 1. grid titik sampel ketinggian di dalam desa
 x0, y0, x1, y1 = desa.bounds
-gx, gy = np.meshgrid(np.arange(x0, x1, args.grid) + args.grid / 2, np.arange(y0, y1, args.grid) + args.grid / 2)
-m = contains_xy(desa, gx.ravel(), gy.ravel())
-px, py = gx.ravel()[m], gy.ravel()[m]
+px, py = grid_utm(desa, args.grid)
 lon, lat = reproject_points(crs, "EPSG:4326", list(px), list(py))
 
 cache = args.out / f"_elev_cache_{args.dem}_{int(args.grid)}m.json"
