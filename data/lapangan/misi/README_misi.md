@@ -27,34 +27,34 @@ Cara memilih titik:
 - Semua waypoint harus tetap ≥ 20 m di atas titik lepas landas. Karena itu, jalan di punggung bukit yang lebih tinggi daripada dasar blok tidak dipilih.
 - Dari titik yang memenuhi syarat, dipilih yang jarak ke waypoint terjauhnya paling pendek, supaya drone mudah tetap terlihat (VLOS).
 
-Jika letak waypoint pertama lebih jauh daripada waypoint terakhir dari titik lepas landas, urutan jalurnya dibalik.
+Jalur zig-zag boleh dimulai dari salah satu dari 4 sudut blok (asli, dibalik, arah baris dibalik, atau keduanya). Dipilih sudut yang paling dekat ke titik lepas landas, dengan syarat jarak ke tanah di sepanjang lintasan tetap ≥ 60 m.
 
 Peta semua titik ada di `titik_lepas_landas.kml` (buka di Google Earth). Tabel lengkapnya ada di `titik_lepas_landas.csv`.
 
-| Blok | Titik lepas landas (lat, lon) | Tanah | Jalan | Tinggi waypoint dari titik lepas landas | **Max Altitude DJI Fly** | Waypoint terjauh | Foto | Durasi (AerialNav) |
-|---|---|---|---|---|---|---|---|---|
-| 01 | [−7.373917, 109.182790](https://www.google.com/maps?q=-7.373917,109.182790) | 236 mdpl | residential | 90–220 m | **240 m** | 924 m ⚠ | 289 | 15 mnt 46 dtk |
-| 02 | [−7.366527, 109.181841](https://www.google.com/maps?q=-7.366527,109.181841) | 283 mdpl | unclassified | 53–182 m | **200 m** | 1.001 m ⚠ | 361 | 18 mnt 15 dtk ⚠ |
-| 03 | [−7.366527, 109.181841](https://www.google.com/maps?q=-7.366527,109.181841) (sama dengan 02) | 283 mdpl | unclassified | 55–179 m | **190 m** | 914 m ⚠ | 330 | 16 mnt 44 dtk |
-| 04 | [−7.363668, 109.184636](https://www.google.com/maps?q=-7.363668,109.184636) | 329 mdpl | tertiary | 21–116 m | **130 m** | 642 m | 319 | 16 mnt 20 dtk |
-| 05 | [−7.362967, 109.183353](https://www.google.com/maps?q=-7.362967,109.183353) | 337 mdpl | tertiary | 23–102 m | **120 m** | 557 m | 328 | 16 mnt 40 dtk |
-| 06 | [−7.362772, 109.182785](https://www.google.com/maps?q=-7.362772,109.182785) | 332 mdpl | tertiary | 42–134 m | **150 m** | 560 m | 305 | 15 mnt 29 dtk |
-| 07 | [−7.360340, 109.184154](https://www.google.com/maps?q=-7.360340,109.184154) | 368 mdpl | tertiary | 20–124 m | **140 m** | 765 m | 334 | 16 mnt 53 dtk |
-| 08 | [−7.359841, 109.183928](https://www.google.com/maps?q=-7.359841,109.183928) | 379 mdpl | tertiary | 21–144 m | **160 m** | 781 m | 352 | 17 mnt 45 dtk |
-| 09 | [−7.358110, 109.182940](https://www.google.com/maps?q=-7.358110,109.182940) | 406 mdpl | residential | 21–121 m | **140 m** | 654 m | 351 | 17 mnt 41 dtk |
-| 10 | [−7.356303, 109.183212](https://www.google.com/maps?q=-7.356303,109.183212) | 420 mdpl | tertiary | 21–130 m | **140 m** | 658 m | 320 | 16 mnt 31 dtk |
-| 11 | [−7.351537, 109.184708](https://www.google.com/maps?q=-7.351537,109.184708) | 426 mdpl | residential | 28–129 m | **140 m** | 455 m | 294 | 15 mnt 17 dtk |
-| 12 | [−7.350142, 109.185687](https://www.google.com/maps?q=-7.350142,109.185687) | 433 mdpl | tertiary | 26–160 m | **170 m** | 414 m | 274 | 14 mnt 40 dtk |
-| 13 | [−7.347818, 109.186766](https://www.google.com/maps?q=-7.347818,109.186766) | 453 mdpl | tertiary | 34–153 m | **170 m** | 471 m | 274 | 14 mnt 40 dtk |
-| 14 | [−7.345178, 109.187846](https://www.google.com/maps?q=-7.345178,109.187846) | 465 mdpl | service | 37–167 m | **180 m** | 697 m | 281 | 15 mnt 5 dtk |
-| 15 | [−7.341364, 109.185678](https://www.google.com/maps?q=-7.341364,109.185678) | 511 mdpl | tertiary | 21–158 m | **170 m** | 504 m | 335 | 17 mnt 19 dtk |
-| 16 | [−7.337949, 109.185315](https://www.google.com/maps?q=-7.337949,109.185315) | 552 mdpl | tertiary | 21–173 m | **190 m** | 562 m | 296 | 15 mnt 45 dtk |
-| 17 | [−7.337146, 109.186386](https://www.google.com/maps?q=-7.337146,109.186386) | 568 mdpl | residential | 20–181 m | **200 m** | 458 m | 289 | 15 mnt 1 dtk |
-| 18 | [−7.336149, 109.185509](https://www.google.com/maps?q=-7.336149,109.185509) | 582 mdpl | tertiary | 20–177 m | **190 m** | 557 m | 321 | 16 mnt 36 dtk |
-| 19 | [−7.333639, 109.185037](https://www.google.com/maps?q=-7.333639,109.185037) | 617 mdpl | residential | 25–175 m | **190 m** | 525 m | 278 | 15 mnt 3 dtk |
-| 20 | [−7.333183, 109.184453](https://www.google.com/maps?q=-7.333183,109.184453) | 606 mdpl | residential | 66–196 m | **210 m** | 711 m | 290 | 15 mnt 33 dtk |
-| 21 | [−7.332034, 109.186561](https://www.google.com/maps?q=-7.332034,109.186561) | 660 mdpl | tertiary | 41–202 m | **220 m** | 935 m ⚠ | 309 | 15 mnt 59 dtk |
-| 22 | [−7.329669, 109.191573](https://www.google.com/maps?q=-7.329669,109.191573) | 706 mdpl | jalan setapak | 33–214 m | **230 m** | 1.433 m ⚠ | 331 | 19 mnt 0 dtk ⚠ |
+| Blok | Titik lepas landas (klik = Google Maps) | Tanah | Ke titik awal mapping | Tinggi waypoint dari titik lepas landas | **Max Altitude DJI Fly** | Waypoint terjauh | Jalur |
+|---|---|---|---|---|---|---|---|
+| 01 ⛔ JANGAN DITERBANGKAN DULU | [-7.373917, 109.18279](https://www.google.com/maps?q=-7.373917,109.182790) | 236 mdpl | 217 m | 90–220 m | **240 m** | 924 m | asli |
+| 02 | [-7.366527, 109.181841](https://www.google.com/maps?q=-7.366527,109.181841) | 283 mdpl | 249 m | 53–182 m | **200 m** | 1001 m | dibalik |
+| 03 | [-7.366006, 109.179754](https://www.google.com/maps?q=-7.366006,109.179754) | 257 mdpl | 58 m | 81–205 m | **220 m** | 1150 m | dibalik |
+| 04 | [-7.366, 109.179746](https://www.google.com/maps?q=-7.366000,109.179746) | 257 mdpl | 59 m | 93–188 m | **200 m** | 1039 m | asli |
+| 05 | [-7.362625, 109.187388](https://www.google.com/maps?q=-7.362625,109.187388) | 324 mdpl | 62 m | 37–116 m | **130 m** | 1002 m | dibalik + arah baris dibalik |
+| 06 | [-7.362625, 109.187388](https://www.google.com/maps?q=-7.362625,109.187388) | 324 mdpl | 61 m | 50–143 m | **160 m** | 1029 m | arah baris dibalik |
+| 07 | [-7.361217, 109.186846](https://www.google.com/maps?q=-7.361217,109.186846) | 325 mdpl | 118 m | 63–167 m | **180 m** | 1077 m | arah baris dibalik |
+| 08 | [-7.359551, 109.179686](https://www.google.com/maps?q=-7.359551,109.179686) | 336 mdpl | 286 m | 64–187 m | **200 m** | 929 m | asli |
+| 09 | [-7.357417, 109.183657](https://www.google.com/maps?q=-7.357417,109.183657) | 408 mdpl | 454 m | 20–120 m | **140 m** | 689 m | arah baris dibalik |
+| 10 | [-7.356303, 109.183212](https://www.google.com/maps?q=-7.356303,109.183212) | 420 mdpl | 440 m | 21–130 m | **140 m** | 658 m | dibalik |
+| 11 | [-7.352705, 109.186219](https://www.google.com/maps?q=-7.352705,109.186219) | 434 mdpl | 231 m | 20–121 m | **140 m** | 590 m | arah baris dibalik |
+| 12 | [-7.350441, 109.186314](https://www.google.com/maps?q=-7.350441,109.186314) | 435 mdpl | 121 m | 24–158 m | **170 m** | 491 m | asli |
+| 13 | [-7.347818, 109.186766](https://www.google.com/maps?q=-7.347818,109.186766) | 453 mdpl | 127 m | 34–153 m | **170 m** | 471 m | asli |
+| 14 | [-7.345178, 109.187846](https://www.google.com/maps?q=-7.345178,109.187846) | 465 mdpl | 64 m | 37–167 m | **180 m** | 697 m | asli |
+| 15 | [-7.343764, 109.188956](https://www.google.com/maps?q=-7.343764,109.188956) | 504 mdpl | 151 m | 28–165 m | **180 m** | 905 m | arah baris dibalik |
+| 16 | [-7.337784, 109.184606](https://www.google.com/maps?q=-7.337784,109.184606) | 537 mdpl | 14 m | 36–189 m | **200 m** | 639 m | dibalik |
+| 17 | [-7.335656, 109.182812](https://www.google.com/maps?q=-7.335656,109.182812) | 511 mdpl | 15 m | 77–238 m | **250 m** | 851 m | dibalik + arah baris dibalik |
+| 18 | [-7.335656, 109.182812](https://www.google.com/maps?q=-7.335656,109.182812) | 511 mdpl | 32 m | 92–249 m | **260 m** | 825 m | asli |
+| 19 | [-7.333327, 109.184749](https://www.google.com/maps?q=-7.333327,109.184749) | 612 mdpl | 309 m | 30–180 m | **200 m** | 556 m | dibalik |
+| 20 | [-7.332608, 109.186107](https://www.google.com/maps?q=-7.332608,109.186107) | 651 mdpl | 238 m | 20–151 m | **170 m** | 753 m | asli |
+| 21 | [-7.331999, 109.186643](https://www.google.com/maps?q=-7.331999,109.186643) | 661 mdpl | 510 m | 40–201 m | **220 m** | 938 m | arah baris dibalik |
+| 22 | [-7.329669, 109.191573](https://www.google.com/maps?q=-7.329669,109.191573) | 706 mdpl | 540 m | 33–214 m | **230 m** | 1433 m | arah baris dibalik |
 
 Catatan tabel:
 
@@ -66,6 +66,10 @@ Catatan tabel:
   - Waypoint terjauh berjarak 1,4 km.
   - KML blok ini berisi 4 poligon. AerialNav kemungkinan hanya mengimpor poligon terbesar (23,05 dari 25,6 ha).
   - Pertimbangkan membagi blok ini menjadi dua misi.
+
+## ⛔ Blok 01: jangan diterbangkan dulu
+
+Blok 01 dibuat dengan *SRTM Online*, sedangkan blok lain memakai DEM kustom. Ketinggiannya kasar: satu baris memakai satu nilai tinggi. Di lereng, drone hanya ±37 m di atas tanah. **Buat ulang Blok 01 di AerialNav dengan DEM kustom sebelum diterbangkan.**
 
 ## ⚠ Syarat keselamatan
 

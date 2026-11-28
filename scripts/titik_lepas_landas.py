@@ -3,18 +3,21 @@
 Perencana misi (AerialNav) menganggap drone lepas landas di waypoint pertama (sudut blok) dan menghitung
 ketinggian waypoint relatif terhadap titik itu (executeHeightMode = relativeToStartPoint). Di lapangan pilot
 lepas landas di tempat yang bisa dijangkau. Skrip ini:
-  1. memilih titik lepas landas di jalan/gang OpenStreetMap yang paling dekat ke tengah blok
-     (jalan kendaraan diutamakan daripada jalan setapak),
-  2. menggeser semua ketinggian waypoint sebesar (tanah Start lama - tanah titik lepas landas baru) menurut DEM,
-     sehingga jarak ke tanah tetap sama (±90 m),
-  3. membalik urutan jalur bila titik lepas landas lebih dekat ke ujung terakhir,
-  4. memeriksa jarak terjauh pilot-drone (VLOS) dan waypoint yang terlalu dekat dengan titik lepas landas vertikal.
+  1. mencari calon titik lepas landas di jalan/gang OpenStreetMap di sekitar blok (tiap 10 m);
+     calon ditolak bila ada waypoint yang kurang dari --min-tinggi di atas titik itu (jalan punggung bukit);
+  2. menyiapkan 4 cara memulai jalur zig-zag dari 4 sudut blok: asli, dibalik, arah tiap baris dibalik, dan
+     keduanya. Ketinggian mutlak tiap waypoint tidak berubah; jalur baru hanya dipakai bila jarak ke tanah di
+     sepanjang lintasan (termasuk perpindahan antar-baris) tetap >= --min-agl;
+  3. memilih pasangan titik + jalur dengan jarak terpendek dari titik lepas landas ke waypoint pertama
+     (drone tidak perlu terbang jauh sebelum mulai memotret), ditambah bobot kecil jarak waypoint terjauh (VLOS);
+  4. menggeser semua ketinggian waypoint sebesar (tanah Start lama - tanah titik lepas landas baru) menurut DEM,
+     sehingga jarak ke tanah tetap sama (±90 m).
 
 Keluaran:
   <out>/Baseh_Blok_XX.kmz          misi yang sudah disesuaikan
   <out>/asli_AerialNav/*.kmz       file asli dari AerialNav (tidak diubah)
   <out>/titik_lepas_landas.csv     koordinat, link Google Maps, Max Altitude DJI Fly, peringatan
-  <out>/titik_lepas_landas.kml     semua titik lepas landas + blok (buka di Google Earth / Maps)
+  <out>/titik_lepas_landas.kml     titik lepas landas, garis ke waypoint pertama, dan blok (Google Earth)
 
 Contoh:
     python scripts/titik_lepas_landas.py "C:/Users/ahmad/Downloads/Misi AerialNav Baseh"
@@ -25,7 +28,6 @@ import json
 import math
 import re
 import shutil
-import time
 import urllib.parse
 import urllib.request
 import zipfile
@@ -33,7 +35,7 @@ from pathlib import Path
 
 import numpy as np
 import rasterio
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
 from utm_lite import from_utm, to_utm
@@ -45,13 +47,19 @@ parser.add_argument("--dem", type=Path, default=Path("data/lapangan/blok/dem_srt
 parser.add_argument("--batas", type=Path, default=Path("data/lapangan/batas_desa_baseh.kml"))
 parser.add_argument("--radius", type=float, default=150, help="cari jalan sampai sejauh ini di luar blok (m)")
 parser.add_argument("--vlos", type=float, default=500, help="peringatan jika waypoint terjauh > nilai ini (m)")
-parser.add_argument("--min-tinggi", type=float, default=20, help="waypoint terendah minimal setinggi ini di atas titik lepas landas (m)")
+parser.add_argument("--min-tinggi", type=float, default=20,
+                    help="waypoint terendah minimal setinggi ini di atas titik lepas landas (m)")
+parser.add_argument("--min-agl", type=float, default=60,
+                    help="jarak minimum ke tanah (SRTM) di sepanjang lintasan untuk jalur yang diubah (m)")
+parser.add_argument("--bobot-vlos", type=float, default=0.3,
+                    help="bobot jarak waypoint terjauh dalam skor (jarak ke waypoint pertama berbobot 1)")
 parser.add_argument("--out", type=Path, default=None, help="default: folder yang sama")
 args = parser.parse_args()
 out = args.out or args.folder
 
 JALAN_UTAMA = {"primary", "secondary", "tertiary", "unclassified", "residential", "living_street", "service", "track", "road"}
-PENALTI_SETAPAK = 150  # m: jalan setapak dipilih hanya jika jauh lebih dekat ke tengah blok
+PENALTI_SETAPAK = 150  # m: jalan setapak dipilih hanya jika jauh lebih baik
+NAMA_VARIAN = ["asli", "dibalik", "arah baris dibalik", "dibalik + arah baris dibalik"]
 
 
 def kml_polygons(path):
@@ -116,10 +124,8 @@ for w in osm.get("elements", []):
 print(f"Jalan OSM: {len(jalan)} ruas")
 
 
-def kandidat(area, wx, wy, h, z0):
-    """Titik di jalan (tiap 10 m) di dalam area.
-    Skor = jarak ke waypoint terjauh (VLOS) + penalti jalan setapak + penalti sangat besar bila waypoint terendah kurang dari
-    --min-tinggi di atas titik lepas landas (jalan di punggung bukit lebih tinggi dari dasar blok)."""
+def titik_jalan(area):
+    """Titik di jalan tiap 10 m di dalam area: (x, y, jenis, nama)."""
     pts = []
     for jenis, nama, line in jalan:
         seg = line.intersection(area)
@@ -127,18 +133,38 @@ def kandidat(area, wx, wy, h, z0):
             continue
         parts = [seg] if seg.geom_type == "LineString" else [g for g in getattr(seg, "geoms", []) if g.geom_type == "LineString"]
         for p in parts:
-            pts += [(p.interpolate(d), jenis, nama) for d in np.arange(0, p.length + 1e-6, 10)]
-    if not pts:
-        return None
-    px = np.array([p[0].x for p in pts])
-    py = np.array([p[0].y for p in pts])
-    zt = elev(*lonlat(px, py))
-    hmin = h.min() + (z0 - zt)
-    dmax = np.sqrt(((px[:, None] - wx[None]) ** 2 + (py[:, None] - wy[None]) ** 2).max(axis=1))
-    skor = (dmax + np.array([0 if p[1] in JALAN_UTAMA else PENALTI_SETAPAK for p in pts])
-            + np.where(hmin < args.min_tinggi, 1e5 + 100 * (args.min_tinggi - hmin), 0))
-    i = int(np.argmin(skor))
-    return skor[i], pts[i][0], pts[i][1], pts[i][2]
+            for d in np.arange(0, p.length + 1e-6, 10):
+                q = p.interpolate(d)
+                pts.append((q.x, q.y, jenis, nama))
+    return pts
+
+
+def baris(foto):
+    """Bagi jalur menjadi baris: tiap baris diawali dan diakhiri waypoint tanpa foto (belokan)."""
+    batas = [0]
+    for i in range(1, len(foto)):
+        if not foto[i] and not foto[i - 1]:  # akhir baris lalu awal baris berikutnya
+            batas.append(i)
+    batas.append(len(foto))
+    return [list(range(a, b)) for a, b in zip(batas, batas[1:])]
+
+
+def varian(lines):
+    v0 = [i for ln in lines for i in ln]
+    v2 = [i for ln in lines for i in ln[::-1]]
+    return [v0, v0[::-1], v2, v2[::-1]]
+
+
+def agl_min(order, wx, wy, alt):
+    """Jarak minimum ke tanah (SRTM) di sepanjang lintasan, ketinggian diinterpolasi linear antar-waypoint."""
+    o = np.array(order)
+    x0, y0, x1, y1 = wx[o[:-1]], wy[o[:-1]], wx[o[1:]], wy[o[1:]]
+    a0, a1 = alt[o[:-1]], alt[o[1:]]
+    t = np.linspace(0, 1, 11)[None, :]
+    xs, ys = x0[:, None] + (x1 - x0)[:, None] * t, y0[:, None] + (y1 - y0)[:, None] * t
+    a = a0[:, None] + (a1 - a0)[:, None] * t
+    g = elev(*lonlat(xs.ravel(), ys.ravel())).reshape(xs.shape)
+    return float((a - g).min())
 
 
 def set_tag(block, tag, value):
@@ -152,64 +178,90 @@ for kmz in sorted(args.folder.glob("Baseh_Blok_*.kmz")):
     n = int(re.search(r"(\d+)", kmz.stem).group(1))
     if not (asli / kmz.name).exists():
         shutil.copy2(kmz, asli / kmz.name)  # simpan versi asli sekali saja
-    src_kmz = asli / kmz.name
-    z = zipfile.ZipFile(src_kmz)
+    z = zipfile.ZipFile(asli / kmz.name)
     files = {name: z.read(name) for name in z.namelist()}
     w = files["wpmz/waylines.wpml"].decode("utf-8")
     head, tail = w[:w.index("<Placemark>")], w[w.rindex("</Placemark>") + len("</Placemark>"):]
     pms = re.findall(r"<Placemark>.*?</Placemark>", w, re.S)
     wp = np.array([[float(v) for v in re.search(r"<coordinates>\s*([-\d.]+),([-\d.]+)", p).groups()] for p in pms])
     h = np.array([float(re.search(r"<wpml:executeHeight>([^<]+)<", p).group(1)) for p in pms])
+    foto = np.array(["takePhoto" in p for p in pms])
 
     blok = unary_union([Polygon(zip(*utm([q[0] for q in r], [q[1] for q in r]))).buffer(0)
                         for r in kml_polygons(args.blok_dir / f"blok_{n:02d}.kml")])
-    pusat = blok.centroid
     wx, wy = utm(wp[:, 0], wp[:, 1])
     z0 = float(elev([wp[0, 0]], [wp[0, 1]])[0])
-    catatan = []
-    best = kandidat(blok.buffer(args.radius), wx, wy, h, z0)
-    jauh = kandidat(blok.buffer(args.radius * 4), wx, wy, h, z0)  # cadangan: jalan lebih jauh
-    if best is None or (best[0] >= 1e5 and jauh[0] < best[0]):  # hanya jika syarat tinggi tidak terpenuhi di dekat blok
-        best = jauh
-    _, pt, jenis, nama = best
-    (tlo,), (tla,) = lonlat([pt.x], [pt.y])
-    zt = float(elev([tlo], [tla])[0])
-    # AerialNav: h = 90 + z_wp - z_start  ->  relatif titik lepas landas: h' = h + (z_start - z_takeoff)
-    h_new = h + (z0 - zt)
+    alt = h + z0  # ketinggian mutlak (mdpl) tiap waypoint, tidak berubah oleh titik lepas landas mana pun
 
-    d = np.hypot(wx - pt.x, wy - pt.y)
-    balik = d[-1] < d[0]
-    order = list(range(len(pms)))[::-1] if balik else list(range(len(pms)))
+    lines = baris(foto)
+    orders = varian(lines)
+    aman = [agl_min(o, wx, wy, alt) for o in orders]
+    boleh = [k for k in range(4) if k == 0 or aman[k] >= min(args.min_agl, aman[0])]
+
+    best = None
+    for area in (blok.buffer(args.radius), blok.buffer(args.radius * 4)):
+        pts = titik_jalan(area)
+        if not pts:
+            continue
+        px = np.array([p[0] for p in pts])
+        py = np.array([p[1] for p in pts])
+        zt = elev(*lonlat(px, py))
+        hmin = (alt.min() - zt)
+        d = np.sqrt((px[:, None] - wx[None]) ** 2 + (py[:, None] - wy[None]) ** 2)
+        dmax = d.max(axis=1)
+        dasar = (args.bobot_vlos * dmax + np.array([0 if p[2] in JALAN_UTAMA else PENALTI_SETAPAK for p in pts])
+                 + np.where(hmin < args.min_tinggi, 1e5 + 100 * (args.min_tinggi - hmin), 0))
+        for k in boleh:
+            skor = dasar + d[:, orders[k][0]]
+            i = int(np.argmin(skor))
+            if best is None or skor[i] < best[0]:
+                best = (skor[i], i, k, pts, zt, d)
+        if best[0] < 1e5:  # syarat tinggi terpenuhi di dekat blok: tidak perlu mencari lebih jauh
+            break
+    _, i, k, pts, zt_all, d_all = best
+    ptx, pty, jenis, nama = pts[i]
+    zt = float(zt_all[i])
+    d = d_all[i]
+    order = orders[k]
+    (tlo,), (tla,) = lonlat([ptx], [pty])
+    # AerialNav: h = 90 + z_wp - z_start  ->  relatif titik lepas landas: h' = alt - z_takeoff
+    h_new = alt - zt
+
     new_pms = []
-    for k, i in enumerate(order):
-        p = set_tag(pms[i], "executeHeight", f"{h_new[i]:.2f}")
-        p = set_tag(p, "index", k)
-        p = set_tag(p, "actionGroupId", k)
-        p = set_tag(p, "actionGroupStartIndex", k)
-        p = set_tag(p, "actionGroupEndIndex", k)
+    for kk, j in enumerate(order):
+        p = set_tag(pms[j], "executeHeight", f"{h_new[j]:.2f}")
+        p = set_tag(p, "index", kk)
+        p = set_tag(p, "actionGroupId", kk)
+        p = set_tag(p, "actionGroupStartIndex", kk)
+        p = set_tag(p, "actionGroupEndIndex", kk)
         new_pms.append(p)
     files["wpmz/waylines.wpml"] = (head + "".join(new_pms) + tail).encode("utf-8")
     with zipfile.ZipFile(out / kmz.name, "w", zipfile.ZIP_DEFLATED) as zo:
         for name, data in files.items():
             zo.writestr(name, data)
 
+    catatan = []
     if h_new.min() < args.min_tinggi:
         catatan.append(f"waypoint terendah hanya {h_new.min():.0f} m di atas titik lepas landas")
     if d.max() > args.vlos:
-        catatan.append(f"waypoint terjauh {d.max():.0f} m (> {args.vlos:.0f} m), perlu pengamat/VLOS")
-    if not blok.buffer(1).contains(pt):
-        catatan.append(f"di luar blok ({pt.distance(blok):.0f} m)")
+        catatan.append(f"waypoint terjauh {d.max():.0f} m, perlu pengamat/VLOS")
+    if aman[k] < args.min_agl:
+        catatan.append(f"jarak ke tanah minimum di lintasan {aman[k]:.0f} m")
     rows.append({"blok": f"{n:02d}", "lat": round(tla, 6), "lon": round(tlo, 6), "elev_mdpl": round(zt),
-                 "jalan": jenis + (f" ({nama})" if nama else ""), "jarak_ke_tengah_m": round(pt.distance(pusat)),
-                 "jarak_wp_terjauh_m": round(d.max()), "tinggi_wp_min_m": round(h_new.min()),
-                 "tinggi_wp_maks_m": round(h_new.max()),
+                 "jalan": jenis + (f" ({nama})" if nama else ""),
+                 "jarak_ke_wp_pertama_m": round(d[order[0]]), "jarak_wp_terjauh_m": round(d.max()),
+                 "tinggi_wp_min_m": round(h_new.min()), "tinggi_wp_maks_m": round(h_new.max()),
                  "max_altitude_djifly_m": int(math.ceil((h_new.max() + 10) / 10) * 10),
-                 "urutan_dibalik": "ya" if balik else "tidak",
+                 "jalur": NAMA_VARIAN[k], "agl_min_lintasan_m": round(aman[k]),
+                 "wp_pertama_lat": round(wp[order[0], 1], 6), "wp_pertama_lon": round(wp[order[0], 0], 6),
                  "google_maps": f"https://www.google.com/maps?q={tla:.6f},{tlo:.6f}",
                  "catatan": "; ".join(catatan)})
+    r = rows[-1]
     kml_pts.append(f"<Placemark><name>Lepas landas Blok {n:02d}</name><description>{zt:.0f} mdpl, {jenis}; "
-                   f"Max Altitude DJI Fly {rows[-1]['max_altitude_djifly_m']} m</description><styleUrl>#tl</styleUrl>"
-                   f"<Point><coordinates>{tlo:.6f},{tla:.6f},0</coordinates></Point></Placemark>")
+                   f"{r['jarak_ke_wp_pertama_m']} m ke waypoint pertama; Max Altitude DJI Fly {r['max_altitude_djifly_m']} m"
+                   f"</description><styleUrl>#tl</styleUrl><Point><coordinates>{tlo:.6f},{tla:.6f},0</coordinates></Point></Placemark>")
+    kml_pts.append(f"<Placemark><name>Blok {n:02d}: ke waypoint pertama</name><styleUrl>#awal</styleUrl><LineString><coordinates>"
+                   f"{tlo:.6f},{tla:.6f},0 {wp[order[0], 0]:.6f},{wp[order[0], 1]:.6f},0</coordinates></LineString></Placemark>")
     bl = [lonlat(*np.array(g.exterior.coords).T) for g in (blok.geoms if blok.geom_type == "MultiPolygon" else [blok])]
     kml_pts += [f"<Placemark><name>Blok {n:02d}</name><styleUrl>#blok</styleUrl><Polygon><outerBoundaryIs><LinearRing>"
                 f"<coordinates>{' '.join(f'{a:.6f},{b:.6f},0' for a, b in zip(lo, la))}</coordinates></LinearRing>"
@@ -224,12 +276,13 @@ with open(out / "titik_lepas_landas.csv", "w", newline="", encoding="utf-8-sig")
     "<name>Titik lepas landas misi Baseh</name>"
     '<Style id="tl"><IconStyle><color>ff00ff00</color><scale>1.1</scale><Icon>'
     "<href>http://maps.google.com/mapfiles/kml/paddle/grn-stars.png</href></Icon></IconStyle></Style>"
+    '<Style id="awal"><LineStyle><color>ff0000ff</color><width>3</width></LineStyle></Style>'
     '<Style id="blok"><LineStyle><color>ff00ffff</color><width>2</width></LineStyle><PolyStyle><color>2200ffff</color></PolyStyle></Style>'
     + "".join(kml_pts) + "</Document></kml>", encoding="utf-8")
 
-print(f"{'blok':4} {'lat':>10} {'lon':>11} {'mdpl':>5} {'jalan':14} {'ke_tengah':>9} {'terjauh':>7} {'h_min':>5} {'h_maks':>6} {'MaxAlt':>6} balik  catatan")
+print(f"{'blok':4} {'lat':>10} {'lon':>11} {'mdpl':>5} {'jalan':12} {'ke_WP1':>6} {'terjauh':>7} {'h_min':>5} {'h_maks':>6} {'MaxAlt':>6} {'AGLmin':>6}  jalur / catatan")
 for r in rows:
-    print(f"{r['blok']:4} {r['lat']:>10} {r['lon']:>11} {r['elev_mdpl']:>5} {r['jalan'][:14]:14} {r['jarak_ke_tengah_m']:>8}m "
+    print(f"{r['blok']:4} {r['lat']:>10} {r['lon']:>11} {r['elev_mdpl']:>5} {r['jalan'][:12]:12} {r['jarak_ke_wp_pertama_m']:>5}m "
           f"{r['jarak_wp_terjauh_m']:>6}m {r['tinggi_wp_min_m']:>5} {r['tinggi_wp_maks_m']:>6} {r['max_altitude_djifly_m']:>6} "
-          f"{r['urutan_dibalik']:5}  {r['catatan']}")
+          f"{r['agl_min_lintasan_m']:>6}  {r['jalur']}; {r['catatan']}")
 print(f"\nKeluaran: {out} (KMZ disesuaikan, asli_AerialNav/, titik_lepas_landas.csv/.kml)")
