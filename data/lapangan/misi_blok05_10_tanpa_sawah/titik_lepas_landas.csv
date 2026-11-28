@@ -1,0 +1,7 @@
+﻿blok,lat,lon,elev_mdpl,jalan,jarak_ke_wp_pertama_m,jarak_wp_terjauh_m,tinggi_wp_min_m,tinggi_wp_maks_m,max_altitude_djifly_m,jalur,agl_min_lintasan_m,waypoint,foto,luas_dipetakan_ha,wp_pertama_lat,wp_pertama_lon,google_maps,catatan
+05,-7.363653,109.182286,307,tertiary,43,665,96,132,150,asli,87,206 (asli 340),200,11.6,-7.363938,109.182547,"https://www.google.com/maps?q=-7.363653,109.182286","waypoint terjauh 665 m, perlu pengamat/VLOS"
+06,-7.362809,109.187683,330,tertiary,76,766,81,136,150,arah baris dibalik,86,221 (asli 317),215,12.9,-7.362128,109.187619,"https://www.google.com/maps?q=-7.362809,109.187683","waypoint terjauh 766 m, perlu pengamat/VLOS"
+07,-7.359513,109.183788,385,tertiary,305,413,26,107,120,asli,89,231 (asli 346),225,13.4,-7.360317,109.181145,"https://www.google.com/maps?q=-7.359513,109.183788",
+08,-7.359091,109.18361,389,tertiary,312,511,21,134,150,asli,85,244 (asli 364),238,14.4,-7.358509,109.180844,"https://www.google.com/maps?q=-7.359091,109.183610","waypoint terjauh 511 m, perlu pengamat/VLOS"
+09,-7.357869,109.18322,408,tertiary,320,604,20,120,140,asli,87,263 (asli 363),257,15.3,-7.356702,109.18057,"https://www.google.com/maps?q=-7.357869,109.183220","waypoint terjauh 604 m, perlu pengamat/VLOS"
+10,-7.354925,109.182075,437,tertiary,158,712,20,113,130,asli,86,274 (asli 332),267,16.2,-7.3549,109.18064,"https://www.google.com/maps?q=-7.354925,109.182075","waypoint terjauh 712 m, perlu pengamat/VLOS"

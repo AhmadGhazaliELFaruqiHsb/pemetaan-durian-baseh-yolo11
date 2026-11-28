@@ -35,7 +35,7 @@ from pathlib import Path
 
 import numpy as np
 import rasterio
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
 from utm_lite import from_utm, to_utm
@@ -54,8 +54,20 @@ parser.add_argument("--min-agl", type=float, default=60,
 parser.add_argument("--bobot-vlos", type=float, default=0.3,
                     help="bobot jarak waypoint terjauh dalam skor (jarak ke waypoint pertama berbobot 1)")
 parser.add_argument("--out", type=Path, default=None, help="default: folder yang sama")
+parser.add_argument("--blok", default=None, help="hanya blok ini, mis. 5-10 atau 5,7,9")
+parser.add_argument("--area", type=Path, default=None,
+                    help="KML poligon area yang dipetakan; waypoint di luarnya dibuang (mis. sawah)")
+parser.add_argument("--tepi", type=float, default=20, help="waypoint sampai sejauh ini di luar --area tetap dipakai (m)")
+parser.add_argument("--jalan-raya", action="store_true", help="titik lepas landas hanya di jalan raya (secondary/tertiary)")
 args = parser.parse_args()
 out = args.out or args.folder
+out.mkdir(parents=True, exist_ok=True)
+pilih_blok = None
+if args.blok:
+    pilih_blok = set()
+    for bag in args.blok.split(","):
+        a, _, b = bag.partition("-")
+        pilih_blok |= set(range(int(a), int(b or a) + 1))
 
 JALAN_UTAMA = {"primary", "secondary", "tertiary", "unclassified", "residential", "living_street", "service", "track", "road"}
 PENALTI_SETAPAK = 150  # m: jalan setapak dipilih hanya jika jauh lebih baik
@@ -119,6 +131,8 @@ for w in osm.get("elements", []):
     geom = w.get("geometry") or []
     if len(geom) < 2:
         continue
+    if args.jalan_raya and w.get("tags", {}).get("highway") not in ("primary", "secondary", "tertiary", "trunk"):
+        continue
     x, y = utm([g["lon"] for g in geom], [g["lat"] for g in geom])
     jalan.append((w.get("tags", {}).get("highway", "?"), w.get("tags", {}).get("name", ""), LineString(zip(x, y))))
 print(f"Jalan OSM: {len(jalan)} ruas")
@@ -171,11 +185,17 @@ def set_tag(block, tag, value):
     return re.sub(rf"(<wpml:{tag}>)[^<]*(</wpml:{tag}>)", lambda m: f"{m.group(1)}{value}{m.group(2)}", block, count=1)
 
 
-asli = out / "asli_AerialNav"
+asli = args.folder / "asli_AerialNav"  # file asli AerialNav selalu dibaca dari folder sumber
 asli.mkdir(parents=True, exist_ok=True)
+area = None
+if args.area:
+    area = unary_union([Polygon(zip(*utm([q[0] for q in r], [q[1] for q in r]))).buffer(0)
+                        for r in kml_polygons(args.area)]).buffer(args.tepi)
 rows, kml_pts = [], []
 for kmz in sorted(args.folder.glob("Baseh_Blok_*.kmz")):
     n = int(re.search(r"(\d+)", kmz.stem).group(1))
+    if pilih_blok and n not in pilih_blok:
+        continue
     if not (asli / kmz.name).exists():
         shutil.copy2(kmz, asli / kmz.name)  # simpan versi asli sekali saja
     z = zipfile.ZipFile(asli / kmz.name)
@@ -186,21 +206,33 @@ for kmz in sorted(args.folder.glob("Baseh_Blok_*.kmz")):
     wp = np.array([[float(v) for v in re.search(r"<coordinates>\s*([-\d.]+),([-\d.]+)", p).groups()] for p in pms])
     h = np.array([float(re.search(r"<wpml:executeHeight>([^<]+)<", p).group(1)) for p in pms])
     foto = np.array(["takePhoto" in p for p in pms])
+    z0 = float(elev([wp[0, 0]], [wp[0, 1]])[0])
+    lines = baris(foto)
+    wx, wy = utm(wp[:, 0], wp[:, 1])
+    n_asli = len(pms)
+    if area is not None:  # buang waypoint di luar area (mis. sawah), struktur baris dipertahankan
+        dalam = np.array([area.contains(Point(a, b)) for a, b in zip(wx, wy)])
+        lines = [[i for i in ln if dalam[i]] for ln in lines]
+        lines = [ln for ln in lines if len(ln) >= 2]
+        keep = [i for ln in lines for i in ln]
+        idx = {old: new for new, old in enumerate(keep)}
+        pms = [pms[i] for i in keep]
+        wp, h, foto, wx, wy = wp[keep], h[keep], foto[keep], wx[keep], wy[keep]
+        lines = [[idx[i] for i in ln] for ln in lines]
 
     blok = unary_union([Polygon(zip(*utm([q[0] for q in r], [q[1] for q in r]))).buffer(0)
                         for r in kml_polygons(args.blok_dir / f"blok_{n:02d}.kml")])
-    wx, wy = utm(wp[:, 0], wp[:, 1])
-    z0 = float(elev([wp[0, 0]], [wp[0, 1]])[0])
+    if area is not None:
+        blok = blok.intersection(area.buffer(-args.tepi))
     alt = h + z0  # ketinggian mutlak (mdpl) tiap waypoint, tidak berubah oleh titik lepas landas mana pun
 
-    lines = baris(foto)
     orders = varian(lines)
     aman = [agl_min(o, wx, wy, alt) for o in orders]
     boleh = [k for k in range(4) if k == 0 or aman[k] >= min(args.min_agl, aman[0])]
 
     best = None
-    for area in (blok.buffer(args.radius), blok.buffer(args.radius * 4)):
-        pts = titik_jalan(area)
+    for cari in (blok.buffer(args.radius), blok.buffer(args.radius * 4)):
+        pts = titik_jalan(cari)
         if not pts:
             continue
         px = np.array([p[0] for p in pts])
@@ -253,6 +285,8 @@ for kmz in sorted(args.folder.glob("Baseh_Blok_*.kmz")):
                  "tinggi_wp_min_m": round(h_new.min()), "tinggi_wp_maks_m": round(h_new.max()),
                  "max_altitude_djifly_m": int(math.ceil((h_new.max() + 10) / 10) * 10),
                  "jalur": NAMA_VARIAN[k], "agl_min_lintasan_m": round(aman[k]),
+                 "waypoint": f"{len(pms)} (asli {n_asli})", "foto": int(foto.sum()),
+                 "luas_dipetakan_ha": round(blok.area / 1e4, 1),
                  "wp_pertama_lat": round(wp[order[0], 1], 6), "wp_pertama_lon": round(wp[order[0], 0], 6),
                  "google_maps": f"https://www.google.com/maps?q={tla:.6f},{tlo:.6f}",
                  "catatan": "; ".join(catatan)})
