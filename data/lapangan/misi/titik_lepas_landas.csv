@@ -1,0 +1,23 @@
+﻿blok,lat,lon,elev_mdpl,jalan,jarak_ke_tengah_m,jarak_wp_terjauh_m,tinggi_wp_min_m,tinggi_wp_maks_m,max_altitude_djifly_m,urutan_dibalik,google_maps,catatan
+01,-7.373917,109.18279,236,residential,470,924,90,220,240,tidak,"https://www.google.com/maps?q=-7.373917,109.182790","waypoint terjauh 924 m (> 500 m), perlu pengamat/VLOS; di luar blok (210 m)"
+02,-7.366527,109.181841,283,unclassified,429,1001,53,182,200,ya,"https://www.google.com/maps?q=-7.366527,109.181841","waypoint terjauh 1001 m (> 500 m), perlu pengamat/VLOS; di luar blok (119 m)"
+03,-7.366527,109.181841,283,unclassified,337,914,55,179,190,ya,"https://www.google.com/maps?q=-7.366527,109.181841","waypoint terjauh 914 m (> 500 m), perlu pengamat/VLOS"
+04,-7.363668,109.184636,329,tertiary,141,642,21,116,130,tidak,"https://www.google.com/maps?q=-7.363668,109.184636","waypoint terjauh 642 m (> 500 m), perlu pengamat/VLOS; di luar blok (36 m)"
+05,-7.362967,109.183353,337,tertiary,16,557,23,102,120,ya,"https://www.google.com/maps?q=-7.362967,109.183353","waypoint terjauh 557 m (> 500 m), perlu pengamat/VLOS"
+06,-7.362772,109.182785,332,tertiary,169,560,42,134,150,tidak,"https://www.google.com/maps?q=-7.362772,109.182785","waypoint terjauh 560 m (> 500 m), perlu pengamat/VLOS; di luar blok (66 m)"
+07,-7.36034,109.184154,368,tertiary,203,765,20,124,140,tidak,"https://www.google.com/maps?q=-7.360340,109.184154","waypoint terjauh 765 m (> 500 m), perlu pengamat/VLOS"
+08,-7.359841,109.183928,379,tertiary,293,781,21,144,160,tidak,"https://www.google.com/maps?q=-7.359841,109.183928","waypoint terjauh 781 m (> 500 m), perlu pengamat/VLOS; di luar blok (141 m)"
+09,-7.35811,109.18294,406,residential,250,654,21,121,140,tidak,"https://www.google.com/maps?q=-7.358110,109.182940","waypoint terjauh 654 m (> 500 m), perlu pengamat/VLOS; di luar blok (150 m)"
+10,-7.356303,109.183212,420,tertiary,248,658,21,130,140,ya,"https://www.google.com/maps?q=-7.356303,109.183212","waypoint terjauh 658 m (> 500 m), perlu pengamat/VLOS; di luar blok (150 m)"
+11,-7.351537,109.184708,426,residential,63,455,28,129,140,tidak,"https://www.google.com/maps?q=-7.351537,109.184708",
+12,-7.350142,109.185687,433,tertiary,67,414,26,160,170,tidak,"https://www.google.com/maps?q=-7.350142,109.185687",
+13,-7.347818,109.186766,453,tertiary,135,471,34,153,170,tidak,"https://www.google.com/maps?q=-7.347818,109.186766",
+14,-7.345178,109.187846,465,service,215,697,37,167,180,tidak,"https://www.google.com/maps?q=-7.345178,109.187846","waypoint terjauh 697 m (> 500 m), perlu pengamat/VLOS"
+15,-7.341364,109.185678,511,tertiary,31,504,21,158,170,tidak,"https://www.google.com/maps?q=-7.341364,109.185678","waypoint terjauh 504 m (> 500 m), perlu pengamat/VLOS"
+16,-7.337949,109.185315,552,tertiary,193,562,21,173,190,ya,"https://www.google.com/maps?q=-7.337949,109.185315","waypoint terjauh 562 m (> 500 m), perlu pengamat/VLOS"
+17,-7.337146,109.186386,568,residential,63,458,20,181,200,tidak,"https://www.google.com/maps?q=-7.337146,109.186386",
+18,-7.336149,109.185509,582,tertiary,206,557,20,177,190,tidak,"https://www.google.com/maps?q=-7.336149,109.185509","waypoint terjauh 557 m (> 500 m), perlu pengamat/VLOS; di luar blok (70 m)"
+19,-7.333639,109.185037,617,residential,206,525,25,175,190,ya,"https://www.google.com/maps?q=-7.333639,109.185037","waypoint terjauh 525 m (> 500 m), perlu pengamat/VLOS; di luar blok (42 m)"
+20,-7.333183,109.184453,606,residential,458,711,66,196,210,tidak,"https://www.google.com/maps?q=-7.333183,109.184453","waypoint terjauh 711 m (> 500 m), perlu pengamat/VLOS; di luar blok (292 m)"
+21,-7.332034,109.186561,660,tertiary,624,935,41,202,220,ya,"https://www.google.com/maps?q=-7.332034,109.186561","waypoint terjauh 935 m (> 500 m), perlu pengamat/VLOS; di luar blok (464 m)"
+22,-7.329669,109.191573,706,footway,1049,1433,33,214,230,tidak,"https://www.google.com/maps?q=-7.329669,109.191573","waypoint terjauh 1433 m (> 500 m), perlu pengamat/VLOS; di luar blok (554 m)"
