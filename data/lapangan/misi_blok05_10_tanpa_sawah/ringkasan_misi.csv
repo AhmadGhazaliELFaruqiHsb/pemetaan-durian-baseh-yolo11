@@ -1,7 +1,7 @@
 misi,waypoint,foto,kecepatan_ms,mode_tinggi,tinggi_min_m,tinggi_maks_m,rentang_m,max_altitude_djifly_m,sinyal_hilang,selesai,start_lat,start_lon,panjang_lintasan_km,perkiraan_menit
-Baseh_Blok_05,206,200,7,relativeToStartPoint,95.9,132.1,36.2,150,goContinue,goHome,-7.363938,109.182547,3.94,9.4
-Baseh_Blok_06,221,215,7,relativeToStartPoint,81.0,135.8,54.8,150,goContinue,goHome,-7.362128,109.187619,4.23,10.1
-Baseh_Blok_07,231,225,7,relativeToStartPoint,26.5,107.1,80.6,120,goContinue,goHome,-7.360317,109.181145,4.42,10.5
-Baseh_Blok_08,244,238,7,relativeToStartPoint,20.8,133.8,113.0,150,goContinue,goHome,-7.358509,109.180844,4.67,11.1
-Baseh_Blok_09,263,257,7,relativeToStartPoint,20.0,120.1,100.1,140,goContinue,goHome,-7.356702,109.18057,5.01,11.9
-Baseh_Blok_10,274,267,7,relativeToStartPoint,20.3,112.9,92.5,130,goContinue,goHome,-7.3549,109.18064,5.21,12.4
+Baseh_Blok_05,206,194,7,relativeToStartPoint,90.1,129.0,38.9,140,goContinue,goHome,-7.363945,109.182425,3.89,9.3
+Baseh_Blok_06,230,218,7,relativeToStartPoint,74.9,131.5,56.6,150,goContinue,goHome,-7.362133,109.187763,4.34,10.3
+Baseh_Blok_07,235,223,7,relativeToStartPoint,26.5,105.3,78.9,120,goContinue,goHome,-7.360324,109.181037,4.43,10.5
+Baseh_Blok_08,252,240,7,relativeToStartPoint,20.3,133.8,113.5,150,goContinue,goHome,-7.358515,109.18071,4.76,11.3
+Baseh_Blok_09,267,255,7,relativeToStartPoint,20.7,120.8,100.0,140,goContinue,goHome,-7.356707,109.180649,5.04,12.0
+Baseh_Blok_10,283,271,7,relativeToStartPoint,20.4,115.0,94.6,130,goContinue,goHome,-7.3549,109.18045,5.34,12.7
