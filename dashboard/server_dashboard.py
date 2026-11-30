@@ -1060,7 +1060,10 @@ def jalankan_server(host: str = "127.0.0.1", port: int = 8080, default_model: st
     map_data = muat_data_peta()
     handler = buat_handler(models, monitor, uploader, photo_proc, map_data, default_model)
 
-    server = ThreadingHTTPServer((host, port), handler)
+    class ExclusiveHTTPServer(ThreadingHTTPServer):
+        allow_reuse_address = False
+
+    server = ExclusiveHTTPServer((host, port), handler)
     url = f"http://{host}:{port}"
     print("=" * 64)
     print("  DASHBOARD MONITORING DRONE & DETEKSI POHON DURIAN (YOLO11)")
