@@ -1,6 +1,6 @@
 @echo off
 title Coba Deteksi YOLO
-cd /d "%~dp0"
+cd /d "%~dp0.."
 :menu
 cls
 echo ==========================================================
@@ -30,24 +30,24 @@ goto :eof
 
 :webcam_coco
 echo Memuat model, tunggu sebentar... (q = keluar di jendela video)
-".venv\Scripts\python.exe" scripts\coba_deteksi_bebas.py --mode coco --source 0
+".venv\Scripts\python.exe" scripts\realtime\coba_deteksi_bebas.py --mode coco --source 0
 goto selesai
 
 :webcam_teks
 call :tanya_kelas
 echo Memuat YOLOE, tunggu 30-60 detik... (q = keluar di jendela video)
-".venv\Scripts\python.exe" scripts\coba_deteksi_bebas.py --mode teks --kelas "%KELAS%" --source 0
+".venv\Scripts\python.exe" scripts\realtime\coba_deteksi_bebas.py --mode teks --kelas "%KELAS%" --source 0
 goto selesai
 
 :video_coco
 echo Memuat model, tunggu sebentar... (q = keluar di jendela video)
-".venv\Scripts\python.exe" scripts\coba_deteksi_bebas.py --mode coco --source data\raw\20261107\rekaman_avata_crop.mp4
+".venv\Scripts\python.exe" scripts\realtime\coba_deteksi_bebas.py --mode coco --source data\raw\20261107\rekaman_avata_crop.mp4
 goto selesai
 
 :video_teks
 call :tanya_kelas
 echo Memuat YOLOE, tunggu 30-60 detik... (q = keluar di jendela video)
-".venv\Scripts\python.exe" scripts\coba_deteksi_bebas.py --mode teks --kelas "%KELAS%" --source data\raw\20261107\rekaman_avata_crop.mp4
+".venv\Scripts\python.exe" scripts\realtime\coba_deteksi_bebas.py --mode teks --kelas "%KELAS%" --source data\raw\20261107\rekaman_avata_crop.mp4
 goto selesai
 
 :selesai

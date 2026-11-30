@@ -11,13 +11,15 @@ Keluaran semuanya di outputs/<nama>/:
     evaluasi_yolo/, evaluasi_fusi/, rekap/ (peta PNG/PDF, Excel, KML)
 
 Contoh:
-    python scripts/proses_blok.py data/orthomosaic/blok_A.tif --model runs/train/durian/weights/best.pt \
+    python scripts/pipeline/proses_blok.py data/orthomosaic/blok_A.tif --model runs/train/durian/weights/best.pt \
         --dsm data/orthomosaic/blok_A_dsm.tif --dtm data/orthomosaic/blok_A_dtm.tif \
         --batas data/lapangan/batas_desa_baseh.kml --wilayah data/lapangan/batas_kebun_semua.kml
 """
 import argparse
+import json
 import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 
 parser = argparse.ArgumentParser()
@@ -37,13 +39,22 @@ parser.add_argument("--formulir", type=Path, default=Path("data/lapangan/formuli
 parser.add_argument("--batas-kebun", type=Path, default=Path("data/lapangan/batas_kebun"))
 parser.add_argument("--judul", default=None, help="judul peta")
 parser.add_argument("--kelas", default="durian", help="nama kelas yang dihitung (sesuai data.yaml)")
+parser.add_argument("--tanpa-dashboard", action="store_true", help="jangan perbarui outputs/dashboard (dipakai uji otomatis)")
 args = parser.parse_args()
 
 nama = args.nama or args.ortho.stem
 out = Path("outputs") / nama
 out.mkdir(parents=True, exist_ok=True)
+# info untuk dashboard/buat_dashboard.py (mencari semua outputs/*/info_blok.json)
+(out / "info_blok.json").write_text(json.dumps({
+    "nama": nama, "ortho": str(args.ortho.resolve()), "dsm": str(args.dsm.resolve()) if args.dsm else None,
+    "dtm": str(args.dtm.resolve()) if args.dtm else None, "model": str(args.model),
+    "tanggal": date.today().isoformat()}, indent=2), encoding="utf-8")
 py = sys.executable
 S = Path(__file__).parent
+ROOT = Path(__file__).resolve().parents[2]
+EVAL = ROOT / "scripts" / "evaluasi"
+DASH = ROOT / "dashboard"
 
 
 def run(step, cmd, wajib=True):
@@ -83,7 +94,7 @@ else:
 if args.formulir.exists():
     for label, path in hasil.items():
         sub = "evaluasi_fusi" if "Fusi" in label else "evaluasi_yolo"
-        cmd = [py, S / "evaluasi_lapangan.py", path, "--formulir", args.formulir, "--batas-dir", args.batas_kebun,
+        cmd = [py, EVAL / "evaluasi_lapangan.py", path, "--formulir", args.formulir, "--batas-dir", args.batas_kebun,
                "--kelas", args.kelas, "--out", out / sub]
         if args.dsm:
             cmd += ["--chm", out / f"{nama}_dsm_chm.tif"]
@@ -100,7 +111,15 @@ if args.judul:
     cmd += ["--judul", args.judul]
 run("6 Peta & rekap", cmd)
 
+# 7. dashboard desa diperbarui dengan semua blok yang sudah diproses (outputs/*/info_blok.json)
+if not args.tanpa_dashboard:
+    dash = [py, DASH / "buat_dashboard.py", "--formulir", args.formulir]
+    if args.wilayah:
+        dash += ["--wilayah", args.wilayah]
+    run("7 Dashboard", dash, wajib=False)
+
 print(f"\nSelesai. Semua hasil blok '{nama}' ada di {out}")
+print(f"  {'Dashboard desa':20s}: outputs/dashboard/dashboard_baseh.html")
 for label, path in hasil.items():
     print(f"  {label:20s}: {path}")
 print(f"  {'Peta & rekap':20s}: {out / 'rekap'}")

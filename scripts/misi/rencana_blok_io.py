@@ -3,13 +3,15 @@
 Grid harus identik di kedua skrip karena urutan titiknya dipakai sebagai kunci cache ketinggian.
 """
 import re
+import sys
 from pathlib import Path
 
 import numpy as np
 from shapely import contains_xy
 from shapely.geometry import Polygon
 
-from utm_lite import from_utm, to_utm
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+from utm_lite import from_utm, to_utm  # noqa: E402
 
 
 def read_polygons(path):

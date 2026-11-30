@@ -15,6 +15,7 @@ import argparse
 import csv
 import json
 import math
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -22,7 +23,8 @@ import matplotlib
 import numpy as np
 from rasterio.warp import transform as reproject_points
 
-from photo_meta import corners, footprint_size, read_photo
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+from photo_meta import corners, footprint_size, read_photo  # noqa: E402
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402

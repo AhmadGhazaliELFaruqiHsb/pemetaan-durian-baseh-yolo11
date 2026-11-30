@@ -17,6 +17,7 @@ Contoh:
 """
 import argparse
 import csv
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -25,7 +26,8 @@ from openpyxl import load_workbook
 from rasterio.warp import transform as reproject_points
 from rasterio.windows import from_bounds
 
-from geo_utils import inside, read_points_geojson, read_polygons, to_utm
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+from geo_utils import inside, read_points_geojson, read_polygons, to_utm  # noqa: E402
 
 parser = argparse.ArgumentParser()
 parser.add_argument("deteksi", type=Path, nargs="+", help="GeoJSON titik pohon (keluaran detect_to_geojson.py)")

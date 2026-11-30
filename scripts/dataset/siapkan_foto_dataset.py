@@ -13,10 +13,13 @@ import argparse
 import json
 from pathlib import Path
 
+import sys
+
 from PIL import Image
 from rasterio.warp import transform as reproject_points
 
-from photo_meta import corners, footprint_size, read_photo
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+from photo_meta import corners, footprint_size, read_photo  # noqa: E402
 
 parser = argparse.ArgumentParser()
 parser.add_argument("folder", type=Path, help="folder foto JPG drone")

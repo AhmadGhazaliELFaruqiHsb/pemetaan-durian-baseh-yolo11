@@ -16,13 +16,15 @@ Contoh:
 """
 import argparse
 import csv
+import sys
 from pathlib import Path
 
 import cv2
 from openpyxl import load_workbook
 from rasterio.warp import transform as reproject_points
 
-from photo_meta import footprint_size, ground_to_pixel, read_photo
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+from photo_meta import footprint_size, ground_to_pixel, read_photo  # noqa: E402
 
 parser = argparse.ArgumentParser()
 parser.add_argument("foto", type=Path, help="folder foto drone satu blok")

@@ -13,7 +13,10 @@ from pathlib import Path
 import rasterio
 from PIL import Image
 
-from geo_utils import iter_windows, read_rgb
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+from geo_utils import iter_windows, read_rgb  # noqa: E402
 
 parser = argparse.ArgumentParser()
 parser.add_argument("raster", type=Path, help="orthomosaic GeoTIFF")

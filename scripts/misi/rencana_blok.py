@@ -21,6 +21,7 @@ Contoh:
 import argparse
 import csv
 import json
+import sys
 import time
 import urllib.request
 from pathlib import Path
@@ -31,8 +32,9 @@ from shapely.geometry import box
 from shapely.ops import unary_union
 
 # sengaja tanpa geo_utils/rasterio: skrip perencanaan ini harus tetap jalan walaupun GDAL tidak bisa dimuat
-from rencana_blok_io import desa_utm, grid_utm
-from utm_lite import from_utm
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+from rencana_blok_io import desa_utm, grid_utm  # noqa: E402
+from utm_lite import from_utm  # noqa: E402
 
 parser = argparse.ArgumentParser()
 parser.add_argument("batas", type=Path, help="batas desa KML/GeoJSON")

@@ -1,4 +1,4 @@
-﻿"""Potong poligon blok (blok_XX.kml) dengan area yang dipetakan (mis. tanpa sawah), untuk diimpor ke AerialNav.
+"""Potong poligon blok (blok_XX.kml) dengan area yang dipetakan (mis. tanpa sawah), untuk diimpor ke AerialNav.
 
 Contoh:
     python scripts/pangkas_blok_kml.py --blok 5-10 --area data/lapangan/blok/area_hutan_blok05_10.kml
@@ -6,13 +6,15 @@ Keluaran: data/lapangan/blok/blok_XX_hutan.kml
 """
 import argparse
 import re
+import sys
 from pathlib import Path
 
 import numpy as np
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
-from utm_lite import from_utm, to_utm
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+from utm_lite import from_utm, to_utm  # noqa: E402
 
 p = argparse.ArgumentParser()
 p.add_argument("--blok", default="5-10")

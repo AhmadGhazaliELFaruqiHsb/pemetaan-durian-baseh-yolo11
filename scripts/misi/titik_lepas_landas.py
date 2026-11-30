@@ -28,6 +28,7 @@ import json
 import math
 import re
 import shutil
+import sys
 import urllib.parse
 import urllib.request
 import zipfile
@@ -38,7 +39,8 @@ import rasterio
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
-from utm_lite import from_utm, to_utm
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+from utm_lite import from_utm, to_utm  # noqa: E402
 
 parser = argparse.ArgumentParser()
 parser.add_argument("folder", type=Path, help="folder berisi Baseh_Blok_XX.kmz dari AerialNav")

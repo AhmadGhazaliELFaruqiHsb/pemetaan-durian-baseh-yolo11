@@ -13,6 +13,7 @@ Contoh:
 import argparse
 import csv
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -22,7 +23,8 @@ import torch
 from rasterio.warp import transform as reproject_points
 from ultralytics import YOLO
 
-from geo_utils import iter_windows, read_rgb
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+from geo_utils import iter_windows, read_rgb  # noqa: E402
 
 parser = argparse.ArgumentParser()
 parser.add_argument("raster", type=Path, help="orthomosaic GeoTIFF")

@@ -15,6 +15,7 @@ Contoh:
 """
 import argparse
 import json
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -26,7 +27,8 @@ from openpyxl.styles import Font, PatternFill
 from rasterio.enums import Resampling
 from rasterio.warp import transform as reproject_points
 
-from geo_utils import inside, read_points_geojson, read_polygons, to_utm
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+from geo_utils import inside, read_points_geojson, read_polygons, to_utm  # noqa: E402
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402

@@ -23,7 +23,8 @@ from pathlib import Path
 import numpy as np
 from openpyxl import load_workbook
 
-from geo_utils import inside, read_points_geojson, read_polygons
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+from geo_utils import inside, read_points_geojson, read_polygons  # noqa: E402
 
 parser = argparse.ArgumentParser()
 parser.add_argument("box", type=Path, help="GeoJSON box YOLO (detect_to_geojson.py --save-boxes)")
@@ -60,7 +61,7 @@ if not kal:
     raise SystemExit("Butuh minimal 1 kebun cacah yang BUKAN 'test' (kolom dipakai_untuk) untuk kalibrasi.")
 print(f"Kebun kalibrasi: {[k['id'] for k in kal]} | kebun test (hanya dilaporkan): {[k['id'] for k in uji]}")
 
-S = Path(__file__).parent
+S = Path(__file__).resolve().parents[1] / "pipeline"
 py = sys.executable
 
 
