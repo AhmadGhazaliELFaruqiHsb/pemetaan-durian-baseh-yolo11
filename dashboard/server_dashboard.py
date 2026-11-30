@@ -38,6 +38,8 @@ UPLOAD_DIR = OUT_ROOT / "uploads"
 RESULT_DIR = OUT_ROOT / "hasil"
 HTML_PATH = DASH_DIR / "app_dashboard.html"
 
+sys.path.insert(0, str(ROOT / "scripts" / "common"))
+
 # Pastikan konfigurasi Ultralytics tetap dapat ditulis jika direktori profil tidak dapat diakses
 if "YOLO_CONFIG_DIR" not in os.environ:
     cfg_default = Path.home() / "AppData" / "Roaming" / "Ultralytics"
@@ -55,6 +57,16 @@ import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 from ultralytics import YOLO  # noqa: E402
+
+try:
+    from geo_utils import read_polygons  # noqa: E402
+except Exception:
+    read_polygons = None
+
+try:
+    from photo_meta import read_photo  # noqa: E402
+except Exception:
+    read_photo = None
 
 try:
     import imageio_ffmpeg  # noqa: E402
@@ -214,6 +226,151 @@ def konversi_h264(src_mp4: Path, dst_mp4: Path) -> Path:
         src_mp4.unlink(missing_ok=True)
         return dst_mp4
     return src_mp4
+
+
+def muat_data_peta() -> dict[str, Any]:
+    """Baca batas Desa Baseh dan 22 blok misi dalam koordinat WGS84 [lat, lon] untuk Leaflet/OSM."""
+    data: dict[str, Any] = {
+        "center": [-7.3595, 109.1850],
+        "batas": [],
+        "blok": [],
+    }
+    if read_polygons is None:
+        return data
+
+    batas_path = ROOT / "data" / "lapangan" / "batas_desa_baseh.kml"
+    if batas_path.exists():
+        try:
+            for nama, ring in read_polygons(batas_path):
+                data["batas"].append({
+                    "nama": nama,
+                    "coords": [[round(lat, 6), round(lon, 6)] for lon, lat in ring],
+                })
+        except Exception:
+            pass
+
+    blok_dir = ROOT / "data" / "lapangan" / "blok"
+    ringkas: dict[str, dict[str, str]] = {}
+    csv_blok = blok_dir / "ringkasan_blok.csv"
+    if csv_blok.exists():
+        try:
+            with open(csv_blok, encoding="utf-8") as f:
+                for row in csv.DictReader(f):
+                    ringkas[row.get("blok", "")] = row
+        except Exception:
+            pass
+
+    if blok_dir.exists():
+        for kf in sorted(blok_dir.glob("blok_[0-9][0-9].kml")):
+            try:
+                polys = read_polygons(kf)
+                nama = polys[0][0]
+                r = ringkas.get(nama, {})
+                data["blok"].append({
+                    "nama": nama,
+                    "luas_ha": r.get("luas_ha"),
+                    "elev_min": r.get("elev_min_mdpl"),
+                    "elev_maks": r.get("elev_maks_mdpl"),
+                    "rings": [[[round(lat, 6), round(lon, 6)] for lon, lat in ring] for _, ring in polys],
+                })
+            except Exception:
+                pass
+    return data
+
+
+class PhotoUploadProcessor:
+    """Deteksi pohon durian langsung dari foto yang diunggah + ekstraksi GPS EXIF drone."""
+
+    def __init__(self, models: ModelCache) -> None:
+        self.models = models
+        self._lock = threading.Lock()
+        self.history: list[dict[str, Any]] = []
+
+    def get_history(self) -> list[dict[str, Any]]:
+        with self._lock:
+            return list(self.history)
+
+    def process(self, photo_path: Path, orig_name: str, model_path: str, conf: float = 0.35, imgsz: int = 1024) -> dict[str, Any]:
+        img = cv2.imread(str(photo_path))
+        if img is None:
+            raise RuntimeError("File foto tidak dapat dibaca. Gunakan JPG, PNG, atau WEBP.")
+
+        # Baca GPS EXIF jika foto berasal dari drone DJI / kamera ber-GPS
+        gps = None
+        if read_photo is not None:
+            try:
+                meta = read_photo(photo_path, sharpness=False)
+                if "lat" in meta and "lon" in meta:
+                    gps = {
+                        "lat": round(float(meta["lat"]), 7),
+                        "lon": round(float(meta["lon"]), 7),
+                        "alt": round(float(meta["alt"]), 1) if meta.get("alt") is not None else None,
+                    }
+            except Exception:
+                gps = None
+
+        model, names, target_ids, punya_durian = self.models.get(model_path)
+        t0 = time.perf_counter()
+        res = model.predict(
+            img,
+            conf=float(conf),
+            imgsz=int(imgsz),
+            device=self.models.device,
+            verbose=False,
+        )[0]
+        dt_ms = (time.perf_counter() - t0) * 1000.0
+
+        view, info = gambar_anotasi(img, res.boxes, names, target_ids, punya_durian)
+
+        detections = []
+        durian_confs = []
+        if res.boxes is not None and len(res.boxes) > 0:
+            for c, cf in zip(res.boxes.cls.int().tolist(), res.boxes.conf.float().tolist()):
+                cname = str(names.get(c, c))
+                is_dur = c in target_ids if punya_durian else False
+                if is_dur:
+                    durian_confs.append(cf)
+                detections.append({
+                    "kelas": cname,
+                    "conf_pct": round(cf * 100, 1),
+                    "is_durian": is_dur,
+                })
+        detections.sort(key=lambda x: (-int(x["is_durian"]), -x["conf_pct"]))
+
+        RESULT_DIR.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")[:18]
+        stem = re.sub(r"[^a-zA-Z0-9_-]+", "_", Path(orig_name).stem)[:36] or "foto"
+        out_name = f"foto_{stem}_{stamp}.jpg"
+        out_path = RESULT_DIR / out_name
+        cv2.imwrite(str(out_path), view, [int(cv2.IMWRITE_JPEG_QUALITY), 90])
+
+        h, w = img.shape[:2]
+        avg_conf = round(sum(durian_confs) / len(durian_confs) * 100, 1) if durian_confs else 0.0
+        item = {
+            "id": stamp,
+            "filename": orig_name,
+            "model": model_path,
+            "conf": float(conf),
+            "has_durian_class": punya_durian,
+            "durian_terdeteksi": info["durian_terdeteksi"],
+            "durian_count": info["durian_di_layar"],
+            "pohon_lain_count": info["pohon_lain_di_layar"],
+            "objek_umum": info["objek_umum"],
+            "label_umum": info["label_umum"],
+            "max_conf_pct": round(info["max_conf"] * 100, 1),
+            "avg_conf_pct": avg_conf,
+            "latency_ms": round(dt_ms, 1),
+            "width": w,
+            "height": h,
+            "gps": gps,
+            "detections": detections[:25],
+            "image_url": f"/media/{out_name}",
+            "waktu": datetime.now().strftime("%H:%M:%S"),
+        }
+        with self._lock:
+            self.history.insert(0, item)
+            self.history = self.history[:20]
+        return item
 
 
 class ModelCache:
@@ -634,7 +791,14 @@ class VideoUploadProcessor:
                 writer.release()
 
 
-def buat_handler(models: ModelCache, monitor: LiveMonitor, uploader: VideoUploadProcessor, default_model: str):
+def buat_handler(
+    models: ModelCache,
+    monitor: LiveMonitor,
+    uploader: VideoUploadProcessor,
+    photo_proc: PhotoUploadProcessor,
+    map_data: dict[str, Any],
+    default_model: str,
+):
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -725,7 +889,17 @@ def buat_handler(models: ModelCache, monitor: LiveMonitor, uploader: VideoUpload
                     "default_model": default_model,
                     "stream": monitor.get_status(),
                     "upload": uploader.get_status(),
+                    "photos": photo_proc.get_history(),
                 })
+                return
+
+            if path == "/api/map-data":
+                markers = [p for p in photo_proc.get_history() if p.get("gps")]
+                self._send_json({**map_data, "photo_markers": markers})
+                return
+
+            if path == "/api/photo/history":
+                self._send_json({"photos": photo_proc.get_history()})
                 return
 
             if path == "/api/cameras":
@@ -805,6 +979,36 @@ def buat_handler(models: ModelCache, monitor: LiveMonitor, uploader: VideoUpload
                     self._send_json(monitor.update_conf(float(d.get("conf", 0.35))))
                     return
 
+                if path == "/api/upload-photo":
+                    length = int(self.headers.get("Content-Length") or 0)
+                    if length <= 0:
+                        self._send_json({"error": "File foto kosong."}, status=400)
+                        return
+                    orig_name = urllib.parse.unquote(qs.get("filename", ["foto.jpg"])[0])
+                    model_path = qs.get("model", [default_model])[0]
+                    conf = float(qs.get("conf", ["0.35"])[0])
+                    ext = Path(orig_name).suffix.lower() or ".jpg"
+                    if ext not in (".jpg", ".jpeg", ".png", ".webp", ".bmp"):
+                        ext = ".jpg"
+
+                    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+                    stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")[:18]
+                    safe_stem = re.sub(r"[^a-zA-Z0-9_-]+", "_", Path(orig_name).stem)[:36] or "foto"
+                    dst = UPLOAD_DIR / f"{safe_stem}_{stamp}{ext}"
+
+                    rem = length
+                    with open(dst, "wb") as f:
+                        while rem > 0:
+                            chunk = self.rfile.read(min(131072, rem))
+                            if not chunk:
+                                break
+                            f.write(chunk)
+                            rem -= len(chunk)
+
+                    res = photo_proc.process(dst, orig_name, model_path, conf=conf)
+                    self._send_json(res)
+                    return
+
                 if path == "/api/upload":
                     length = int(self.headers.get("Content-Length") or 0)
                     if length <= 0:
@@ -852,7 +1056,9 @@ def jalankan_server(host: str = "127.0.0.1", port: int = 8080, default_model: st
     models = ModelCache()
     monitor = LiveMonitor(models)
     uploader = VideoUploadProcessor(models)
-    handler = buat_handler(models, monitor, uploader, default_model)
+    photo_proc = PhotoUploadProcessor(models)
+    map_data = muat_data_peta()
+    handler = buat_handler(models, monitor, uploader, photo_proc, map_data, default_model)
 
     server = ThreadingHTTPServer((host, port), handler)
     url = f"http://{host}:{port}"
