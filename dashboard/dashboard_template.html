@@ -3,169 +3,464 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sebaran Durian Baseh</title>
+<title>Sebaran Durian Desa Baseh</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
-  --kabut: #E4EBE5;
-  --kabut-2: #D6E0D8;
-  --daun: #18392B;
-  --daun-2: #21483A;
-  --daun-3: #2C5646;
-  --garis: #355E4E;
-  --teks-terang: #EEF3EC;
-  --teks-redup: #A9BFB1;
-  --durian: #F3C84B;
-  --durian-gelap: #B88A12;
-  --kandidat: #5EC2D9;
-  --tinta: #13221A;
-  --tinta-2: #3E5A4B;
+  --bg: #EEF3EF;
+  --surface: #FFFFFF;
+  --surface-2: #F6F9F7;
+  --border: #E2EAE4;
+  --border-strong: #CFDCD3;
+  --emerald: #1B5E42;
+  --emerald-hover: #144932;
+  --emerald-soft: #E8F3EE;
+  --emerald-mid: #2E7D5B;
+  --gold: #F0B400;
+  --gold-deep: #B57D00;
+  --gold-soft: #FEF7DF;
+  --sky: #0EA5E9;
+  --sky-soft: #E0F2FE;
+  --ink: #13221A;
+  --ink-2: #4A6355;
+  --ink-3: #7A9184;
+  --danger: #C53030;
+  --danger-soft: #FEEBEB;
+  --shadow-sm: 0 2px 8px rgba(19, 34, 26, .06);
+  --shadow-md: 0 8px 24px rgba(19, 34, 26, .10);
+  --shadow-lg: 0 16px 40px rgba(19, 34, 26, .16);
+  --radius: 14px;
+  --radius-sm: 10px;
 }
+
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--kabut); color: var(--tinta);
-  font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; font-size: 16px; line-height: 1.45; }
+html, body {
+  margin: 0; height: 100%;
+  background: var(--bg); color: var(--ink);
+  font-family: "Plus Jakarta Sans", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 14.5px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
 button, input { font: inherit; }
-:focus-visible { outline: 3px solid var(--durian); outline-offset: 2px; }
+:focus-visible { outline: 2.5px solid var(--gold); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
-/* ---------- kerangka ---------- */
-.app { display: grid; grid-template-columns: 380px 1fr; grid-template-rows: auto 1fr; height: 100vh; }
+/* ---------- Layout ---------- */
+.app {
+  display: grid;
+  grid-template-columns: 368px 1fr;
+  grid-template-rows: 60px 1fr;
+  height: 100vh;
+}
 .app > * { min-width: 0; }
-header { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; padding: 14px 22px;
-  background: var(--daun); color: var(--teks-terang); border-bottom: 1px solid var(--garis); }
-header h1 { margin: 0; font-size: 1.35rem; line-height: 1.2; letter-spacing: -0.01em; }
-header .sub { color: var(--teks-redup); font-size: .9rem; }
-header .kanan { margin-left: auto; display: flex; gap: 10px; align-items: center; }
-.contoh { padding: 4px 10px; border-radius: 6px; background: #8E2323; color: #fff; font-weight: 700; font-size: .85rem; white-space: nowrap; }
-.tanggal { color: var(--teks-redup); font-size: .85rem; white-space: nowrap; }
 
-/* ---------- panel kiri ---------- */
-.panel { background: var(--daun); color: var(--teks-terang); overflow-y: auto; padding: 20px 22px 32px; }
-.panel section { margin-top: 26px; }
-.panel > section:first-child { margin-top: 0; }
-.panel h2 { font-size: .98rem; margin: 0 0 10px; color: var(--teks-terang); }
-.redup { color: var(--teks-redup); font-size: .88rem; margin: 6px 0 0; }
+/* ---------- Header ---------- */
+header {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; gap: 14px;
+  padding: 0 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  z-index: 10;
+}
+.brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.brand-icon {
+  width: 36px; height: 36px; border-radius: 10px; flex: none;
+  background: linear-gradient(135deg, var(--emerald), var(--emerald-mid));
+  display: grid; place-items: center; color: var(--gold);
+  box-shadow: 0 3px 10px rgba(27, 94, 66, .22);
+}
+.brand-text { min-width: 0; }
+header h1 {
+  margin: 0; font-size: 1.05rem; font-weight: 800; letter-spacing: -.015em;
+  color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+header .sub {
+  font-size: .78rem; color: var(--ink-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.header-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
+.badge-demo {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px;
+  background: var(--danger-soft); color: var(--danger);
+  border: 1px solid #FAD2D2;
+  font-weight: 700; font-size: .76rem; white-space: nowrap;
+}
+.badge-demo::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--danger);
+}
+.chip-date {
+  padding: 5px 11px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--ink-2); font-size: .76rem; font-weight: 600; white-space: nowrap;
+}
 
-.angka-utama { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 1px; background: var(--garis);
-  border-radius: 12px; overflow: hidden; }
-.angka-utama div { background: var(--daun-2); padding: 12px 12px 10px; }
-.angka-utama b { display: block; font-size: 1.7rem; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.angka-utama div:first-child b { color: var(--durian); font-size: 2.1rem; }
-.angka-utama span { display: block; margin-top: 4px; font-size: .8rem; color: var(--teks-redup); line-height: 1.25; }
+/* ---------- Sidebar ---------- */
+.panel {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.panel-top { padding: 16px 18px 12px; border-bottom: 1px solid var(--border); flex: none; }
+.panel-scroll { flex: 1; overflow-y: auto; padding: 16px 18px 24px; }
+.panel-scroll::-webkit-scrollbar { width: 6px; }
+.panel-scroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
 
-/* papan progres blok */
+/* KPI Hero */
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kpi-hero {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, #164C35 0%, #236B4C 100%);
+  color: #fff; border-radius: var(--radius); padding: 14px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  box-shadow: 0 6px 18px rgba(27, 94, 66, .18);
+}
+.kpi-hero .label { font-size: .76rem; color: rgba(255, 255, 255, .78); font-weight: 500; }
+.kpi-hero .val {
+  font-size: 2rem; font-weight: 800; line-height: 1.05; letter-spacing: -.03em;
+  color: #FFE07D; font-variant-numeric: tabular-nums; margin-top: 2px;
+}
+.kpi-hero .pill {
+  padding: 5px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, .14); color: #fff;
+  font-size: .74rem; font-weight: 600; white-space: nowrap;
+  backdrop-filter: blur(4px);
+}
+.kpi-card {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 12px;
+}
+.kpi-card .val {
+  font-size: 1.18rem; font-weight: 800; color: var(--ink);
+  font-variant-numeric: tabular-nums; line-height: 1.15;
+}
+.kpi-card .label { font-size: .74rem; color: var(--ink-2); margin-top: 2px; }
+.prog-track {
+  margin-top: 7px; height: 5px; border-radius: 99px;
+  background: var(--border); overflow: hidden;
+}
+.prog-fill {
+  height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, var(--emerald-mid), var(--gold));
+  transition: width .25s ease;
+}
+
+/* Tabs */
+.tabs {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  gap: 4px; margin-top: 12px; padding: 4px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 11px;
+}
+.tabs button {
+  border: 0; border-radius: 8px; padding: 7px 8px;
+  background: transparent; color: var(--ink-2);
+  font-size: .8rem; font-weight: 700; cursor: pointer;
+  transition: background .15s, color .15s, box-shadow .15s;
+}
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] {
+  background: var(--surface); color: var(--emerald);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Sections & Cards */
+.card {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 13px 14px;
+  margin-bottom: 12px;
+}
+.card:last-child { margin-bottom: 0; }
+.sec-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 0 0 10px;
+}
+.sec-head h2 {
+  margin: 0; font-size: .84rem; font-weight: 800; color: var(--ink);
+  letter-spacing: -.01em;
+}
+.sec-head .hint { font-size: .74rem; color: var(--ink-3); font-weight: 600; }
+.muted { color: var(--ink-2); font-size: .8rem; margin: 6px 0 0; }
+
+/* Method Switcher & Controls */
+.seg {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 3px;
+}
+.seg button {
+  border: 0; border-radius: 7px; padding: 7px 8px;
+  background: transparent; color: var(--ink-2);
+  font-size: .8rem; font-weight: 700; cursor: pointer;
+  transition: all .15s;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--emerald); color: #fff;
+  box-shadow: 0 2px 6px rgba(27, 94, 66, .22);
+}
+.seg button:disabled { opacity: .4; cursor: not-allowed; }
+
+.slider-row { margin-top: 12px; }
+.slider-row label {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: .8rem; color: var(--ink-2); font-weight: 600; margin-bottom: 4px;
+}
+.slider-row .val-chip {
+  padding: 1px 8px; border-radius: 99px;
+  background: var(--emerald-soft); color: var(--emerald);
+  font-weight: 700; font-size: .76rem; font-variant-numeric: tabular-nums;
+}
+input[type="range"] {
+  width: 100%; accent-color: var(--emerald); cursor: pointer; margin: 2px 0;
+}
+.toggle-row {
+  margin-top: 8px; display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; font-size: .8rem; color: var(--ink-2); font-weight: 600; cursor: pointer;
+}
+.toggle-row input { accent-color: var(--sky); width: 16px; height: 16px; cursor: pointer; }
+
+.info-strip {
+  margin-top: 10px; padding: 8px 10px; border-radius: 9px;
+  background: var(--surface); border: 1px solid var(--border);
+  font-size: .78rem; color: var(--ink-2); line-height: 1.45;
+}
+.info-strip b { color: var(--ink); }
+
+/* Block Grid */
 .papan { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-.petak { aspect-ratio: 1; border-radius: 8px; border: 1.5px dashed var(--teks-redup); background: transparent;
-  color: var(--teks-redup); font-weight: 700; font-size: .95rem; cursor: pointer; display: grid; place-items: center;
-  font-variant-numeric: tabular-nums; padding: 0; position: relative; }
-.petak:hover { background: var(--daun-3); color: var(--teks-terang); }
-.petak.diolah { border: 0; background: var(--durian); color: var(--tinta); }
-.petak.diolah:hover { background: #F7D872; }
-.petak small { position: absolute; bottom: 3px; left: 0; right: 0; font-size: .62rem; font-weight: 400; }
-.legenda-papan { display: flex; gap: 14px; margin-top: 10px; font-size: .8rem; color: var(--teks-redup); }
+.petak {
+  aspect-ratio: 1; border-radius: 10px;
+  border: 1.5px dashed var(--border-strong); background: var(--surface);
+  color: var(--ink-2); font-weight: 700; font-size: .86rem;
+  cursor: pointer; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1px;
+  font-variant-numeric: tabular-nums; padding: 0;
+  transition: transform .12s, border-color .12s, background .12s, box-shadow .12s;
+}
+.petak:hover {
+  transform: translateY(-1px); border-color: var(--emerald);
+  color: var(--emerald); box-shadow: var(--shadow-sm);
+}
+.petak.diolah {
+  border: 1.5px solid var(--gold); background: var(--gold-soft);
+  color: var(--ink);
+}
+.petak.diolah:hover { background: #FDEEB8; border-color: var(--gold-deep); }
+.petak small { font-size: .64rem; font-weight: 700; color: var(--gold-deep); line-height: 1; }
+.legenda-papan {
+  display: flex; gap: 14px; margin-top: 10px; font-size: .76rem; color: var(--ink-2);
+}
 .legenda-papan span { display: inline-flex; gap: 6px; align-items: center; }
-.legenda-papan i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
-.legenda-papan i.b { border: 1.5px dashed var(--teks-redup); }
-.legenda-papan i.d { background: var(--durian); }
+.legenda-papan i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.legenda-papan i.b { border: 1.5px dashed var(--border-strong); background: var(--surface); }
+.legenda-papan i.d { border: 1.5px solid var(--gold); background: var(--gold-soft); }
 
-.metode { display: grid; grid-template-columns: 1fr 1fr; background: var(--daun-2); border-radius: 10px; padding: 4px; gap: 4px; }
-.metode button { border: 0; border-radius: 7px; padding: 8px 6px; background: transparent; color: var(--teks-redup);
-  cursor: pointer; font-weight: 700; font-size: .9rem; line-height: 1.2; }
-.metode button[aria-pressed="true"] { background: var(--durian); color: var(--tinta); }
-.ambang { margin-top: 12px; }
-.ambang label { display: flex; justify-content: space-between; font-size: .88rem; color: var(--teks-redup); }
-.ambang input { width: 100%; accent-color: var(--durian); }
-.ceklist { margin-top: 6px; font-size: .88rem; color: var(--teks-redup); display: flex; gap: 8px; align-items: center; cursor: pointer; }
-
+/* Bar List */
 .buku { list-style: none; margin: 0; padding: 0; }
-.buku li { padding: 9px 0; border-bottom: 1px solid var(--garis); }
-.buku li:last-child { border-bottom: 0; }
-.buku .baris { display: flex; justify-content: space-between; gap: 8px; font-size: .95rem; }
-.buku .baris button { background: none; border: 0; padding: 0; color: var(--teks-terang); font-weight: 700; cursor: pointer; text-align: left; }
-.buku .baris button:hover { text-decoration: underline; }
-.buku .angka { font-variant-numeric: tabular-nums; font-weight: 700; }
-.batang { position: relative; height: 10px; margin-top: 6px; background: var(--daun-2); border-radius: 3px; }
-.batang .isi { position: absolute; left: 0; top: 0; bottom: 0; background: var(--durian); border-radius: 3px; }
-.batang .lapangan { position: absolute; top: -4px; bottom: -4px; width: 3px; background: #fff; border-radius: 1px; }
-.batang .lain { position: absolute; top: 2px; bottom: 2px; width: 2px; background: var(--teks-redup); }
-.ket-batang { display: flex; gap: 14px; flex-wrap: wrap; font-size: .8rem; color: var(--teks-redup); margin: -2px 0 4px; }
-.ket-batang span { display: inline-flex; align-items: center; gap: 6px; }
-.ket-batang i { display: inline-block; width: 14px; height: 8px; background: var(--durian); border-radius: 2px; }
-.ket-batang i.l { width: 3px; height: 14px; background: #fff; }
-.ket-batang i.o { width: 2px; height: 10px; background: var(--teks-redup); }
-.galat { font-size: .8rem; color: var(--teks-redup); margin-top: 3px; }
+.buku li { padding: 9px 0; border-bottom: 1px solid var(--border); }
+.buku li:first-child { padding-top: 2px; }
+.buku li:last-child { border-bottom: 0; padding-bottom: 2px; }
+.buku .baris { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: .86rem; }
+.buku .baris button {
+  background: none; border: 0; padding: 0; color: var(--ink);
+  font-weight: 700; cursor: pointer; text-align: left;
+  transition: color .12s;
+}
+.buku .baris button:hover { color: var(--emerald); text-decoration: underline; }
+.buku .angka { font-variant-numeric: tabular-nums; font-weight: 800; color: var(--emerald); }
+.batang {
+  position: relative; height: 8px; margin-top: 6px;
+  background: var(--border); border-radius: 99px;
+}
+.batang .isi {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  background: linear-gradient(90deg, var(--emerald-mid), var(--gold));
+  border-radius: 99px;
+}
+.batang .lapangan {
+  position: absolute; top: -3px; bottom: -3px; width: 3px;
+  background: var(--ink); border-radius: 2px;
+}
+.batang .lain {
+  position: absolute; top: -2px; bottom: -2px; width: 2.5px;
+  background: var(--ink-3); border-radius: 2px;
+}
+.ket-batang { display: flex; gap: 12px; flex-wrap: wrap; font-size: .74rem; color: var(--ink-2); margin-bottom: 6px; }
+.ket-batang span { display: inline-flex; align-items: center; gap: 5px; }
+.ket-batang i { display: inline-block; width: 12px; height: 6px; background: var(--gold); border-radius: 99px; }
+.ket-batang i.l { width: 3px; height: 12px; background: var(--ink); border-radius: 2px; }
+.ket-batang i.o { width: 3px; height: 10px; background: var(--ink-3); border-radius: 2px; }
+.galat { font-size: .75rem; color: var(--ink-2); margin-top: 4px; }
 
-.kosong { background: var(--daun-2); border-radius: 10px; padding: 14px; font-size: .9rem; line-height: 1.5; }
-.kosong code { color: var(--durian); font-size: .85rem; }
-svg.histo { width: 100%; height: 118px; display: block; }
-table.eval { width: 100%; border-collapse: collapse; font-size: .86rem; }
-table.eval th, table.eval td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--garis); }
-table.eval th { color: var(--teks-redup); font-weight: 400; }
-table.eval td.n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+/* Histogram & Eval Table */
+svg.histo { width: 100%; height: 122px; display: block; }
+table.eval { width: 100%; border-collapse: collapse; font-size: .82rem; }
+table.eval th, table.eval td { text-align: left; padding: 7px 4px; border-bottom: 1px solid var(--border); }
+table.eval tr:last-child td { border-bottom: 0; }
+table.eval th { color: var(--ink-3); font-weight: 700; font-size: .74rem; text-transform: uppercase; letter-spacing: .03em; }
+table.eval td.n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; color: var(--ink); }
+table.eval td.n.best { color: var(--emerald); }
+
+/* Empty State & Download */
+.kosong {
+  background: var(--surface); border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm); padding: 13px;
+  font-size: .82rem; color: var(--ink-2); line-height: 1.55;
+}
+.kosong code {
+  display: inline-block; padding: 1px 6px; border-radius: 5px;
+  background: var(--emerald-soft); color: var(--emerald); font-weight: 700; font-size: .78rem;
+}
 .unduh { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.unduh button { border: 1.5px solid var(--durian); background: transparent; color: var(--durian); border-radius: 8px;
-  padding: 9px 10px; font-weight: 700; cursor: pointer; font-size: .88rem; line-height: 1.25; }
-.unduh button:hover { background: rgba(243,200,75,.12); }
-.kaki { margin-top: 26px; font-size: .78rem; color: var(--teks-redup); line-height: 1.45; }
+.unduh button {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  border: 1.5px solid var(--emerald); background: var(--surface); color: var(--emerald);
+  border-radius: 10px; padding: 9px 10px; font-weight: 700; cursor: pointer;
+  font-size: .8rem; transition: all .15s;
+}
+.unduh button:hover { background: var(--emerald); color: #fff; }
+.kaki {
+  margin: 14px 0 0; font-size: .73rem; color: var(--ink-3); line-height: 1.45;
+  padding: 0 2px;
+}
 
-/* ---------- peta ---------- */
-.peta { position: relative; overflow: hidden; touch-action: none; background: var(--kabut-2); }
+/* ---------- Map Area ---------- */
+.peta {
+  position: relative; overflow: hidden; touch-action: none;
+  background-color: #E7EEE8;
+  background-image: radial-gradient(rgba(27, 94, 66, .08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
 svg#map { width: 100%; height: 100%; display: block; cursor: grab; }
 svg#map.seret { cursor: grabbing; }
-.blok-path { transition: fill-opacity .12s; }
-.blok-path:hover { fill-opacity: .55; }
+.blok-path { transition: fill-opacity .15s; cursor: pointer; }
+.blok-path:hover { fill-opacity: .38; }
+circle[data-k] { cursor: pointer; }
 
-.kontrol { position: absolute; right: 14px; top: 14px; display: flex; flex-direction: column; border-radius: 10px;
-  overflow: hidden; box-shadow: 0 1px 4px rgba(19,34,26,.28); }
-.kontrol button { width: 40px; height: 40px; border: 0; border-bottom: 1px solid #E2E9E4; background: #fff; color: var(--daun);
-  font-size: 1.25rem; font-weight: 700; cursor: pointer; }
-.kontrol button:last-child { border-bottom: 0; }
-.kontrol button:hover { background: #F3F7F4; }
+/* Glass Floating Controls */
+.glass {
+  background: rgba(255, 255, 255, .88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, .75);
+  box-shadow: var(--shadow-md);
+}
 
-.kunci { position: absolute; left: 14px; top: 14px; background: rgba(255,255,255,.95); border-radius: 10px;
-  padding: 10px 14px; font-size: .86rem; box-shadow: 0 1px 4px rgba(19,34,26,.2); }
-.kunci .k { display: flex; align-items: center; gap: 8px; padding: 2px 0; color: var(--tinta-2); }
-.kunci label { display: flex; align-items: center; gap: 8px; padding: 2px 0; cursor: pointer; }
-.kunci hr { border: 0; border-top: 1px solid #E2E9E4; margin: 6px 0; }
+.kunci {
+  position: absolute; left: 16px; top: 16px;
+  border-radius: var(--radius); min-width: 196px;
+  font-size: .8rem; overflow: hidden;
+}
+.kunci-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 12px; cursor: pointer; user-select: none;
+  font-weight: 700; color: var(--ink); font-size: .8rem;
+}
+.kunci-head button {
+  border: 0; background: none; color: var(--ink-2); cursor: pointer;
+  padding: 0; display: grid; place-items: center; width: 22px; height: 22px;
+  border-radius: 6px;
+}
+.kunci-head button:hover { background: var(--surface-2); color: var(--ink); }
+.kunci-body { padding: 0 12px 11px; }
+.kunci.lipat .kunci-body { display: none; }
+.kunci .k { display: flex; align-items: center; gap: 8px; padding: 3px 0; color: var(--ink-2); }
+.kunci label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; color: var(--ink); font-weight: 500; }
+.kunci label input { accent-color: var(--emerald); cursor: pointer; }
+.kunci hr { border: 0; border-top: 1px solid var(--border); margin: 7px 0; }
 .titik { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }
-.titik.durian { background: var(--durian); border: 1.5px solid var(--tinta); }
-.titik.kandidat { border: 2px solid var(--kandidat); }
-.sw { width: 16px; height: 11px; flex: none; display: inline-block; border-radius: 2px; }
-.sw.belum { border: 1.5px dashed #fff; background: rgba(255,255,255,.35); outline: 1px solid #9FB3A6; }
-.sw.diolah { border: 2px solid var(--durian-gelap); background: rgba(243,200,75,.35); }
+.titik.durian { background: var(--gold); border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--emerald); }
+.titik.kandidat { border: 2px solid var(--sky); background: var(--sky-soft); }
+.sw { width: 16px; height: 11px; flex: none; display: inline-block; border-radius: 3px; }
+.sw.belum { border: 1.5px dashed #7D9688; background: rgba(255, 255, 255, .55); }
+.sw.diolah { border: 2px solid var(--gold-deep); background: rgba(240, 180, 0, .28); }
 
-.mini { position: absolute; right: 14px; bottom: 44px; width: 120px; height: 210px; background: rgba(255,255,255,.92);
-  border-radius: 10px; box-shadow: 0 1px 4px rgba(19,34,26,.25); cursor: pointer; overflow: hidden; }
+.kontrol {
+  position: absolute; right: 16px; top: 16px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.kontrol-grup {
+  display: flex; flex-direction: column; border-radius: 12px; overflow: hidden;
+}
+.kontrol button {
+  width: 38px; height: 38px; border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent; color: var(--ink);
+  display: grid; place-items: center; cursor: pointer;
+  transition: background .12s, color .12s;
+}
+.kontrol button:last-child { border-bottom: 0; }
+.kontrol button:hover { background: var(--emerald-soft); color: var(--emerald); }
+
+.mini {
+  position: absolute; right: 16px; bottom: 48px;
+  width: 112px; height: 186px; border-radius: var(--radius);
+  cursor: pointer; overflow: hidden; padding: 4px;
+}
 .mini svg { width: 100%; height: 100%; display: block; }
-.skala { position: absolute; right: 14px; bottom: 14px; font-size: .78rem; color: var(--daun); text-align: center; }
-.skala .garis { height: 6px; border: 2px solid var(--daun); border-top: 0; margin-bottom: 1px; }
 
-.tip { position: absolute; z-index: 4; pointer-events: none; background: var(--daun); color: var(--teks-terang);
-  border-radius: 8px; padding: 7px 10px; font-size: .82rem; line-height: 1.35; display: none; white-space: nowrap; }
-.tip b { color: var(--durian); }
+.skala {
+  position: absolute; right: 16px; bottom: 14px;
+  padding: 4px 10px; border-radius: 999px;
+  font-size: .74rem; font-weight: 700; color: var(--ink);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.skala .garis { height: 6px; border: 2px solid var(--emerald); border-top: 0; }
 
-.popup { position: absolute; z-index: 5; width: 260px; background: #fff; border-radius: 12px; padding: 12px 14px;
-  box-shadow: 0 8px 28px rgba(19,34,26,.3); font-size: .9rem; display: none; }
-.popup h3 { margin: 0 0 6px; font-size: 1rem; color: var(--daun); }
-.popup dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
-.popup dt { color: #5B7466; }
-.popup dd { margin: 0; font-weight: 700; }
-.popup .alasan { margin: 8px 0 6px; padding-top: 8px; border-top: 1px solid #E2E9E4; color: var(--tinta-2); }
-.popup .tutup { position: absolute; right: 6px; top: 4px; border: 0; background: none; font-size: 1.25rem; cursor: pointer; color: #5B7466; }
-.popup a { color: #1D6B8A; }
+.tip {
+  position: absolute; z-index: 4; pointer-events: none;
+  background: rgba(19, 34, 26, .92); color: #fff;
+  border-radius: 10px; padding: 7px 11px; font-size: .78rem; line-height: 1.4;
+  display: none; white-space: nowrap; box-shadow: var(--shadow-md);
+}
+.tip b { color: #FFE07D; }
 
+.popup {
+  position: absolute; z-index: 5; width: 274px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 14px 16px;
+  box-shadow: var(--shadow-lg); font-size: .84rem; display: none;
+}
+.popup-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding-right: 22px; }
+.popup-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.popup h3 { margin: 0; font-size: .94rem; font-weight: 800; color: var(--ink); }
+.popup dl {
+  margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  background: var(--surface-2); border-radius: 10px; padding: 9px 11px;
+}
+.popup .stat-item dt { font-size: .7rem; color: var(--ink-3); font-weight: 600; }
+.popup .stat-item dd { margin: 1px 0 0; font-size: .84rem; font-weight: 800; color: var(--ink); }
+.popup .stat-item.full { grid-column: 1 / -1; }
+.popup .alasan {
+  margin: 10px 0; font-size: .78rem; color: var(--ink-2); line-height: 1.45;
+}
+.popup .alasan b { color: var(--emerald); }
+.popup .tutup {
+  position: absolute; right: 10px; top: 10px; width: 26px; height: 26px;
+  border: 0; border-radius: 8px; background: var(--surface-2);
+  font-size: 1.1rem; line-height: 1; cursor: pointer; color: var(--ink-2);
+  display: grid; place-items: center;
+}
+.popup .tutup:hover { background: var(--border); color: var(--ink); }
+.popup .gmaps {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 12px; border-radius: 9px;
+  background: var(--emerald); color: #fff; text-decoration: none;
+  font-weight: 700; font-size: .8rem; transition: background .15s;
+}
+.popup .gmaps:hover { background: var(--emerald-hover); }
+
+/* ---------- Responsive ---------- */
 @media (max-width: 900px) {
-  .app { grid-template-columns: 1fr; grid-template-rows: auto 60vh auto; height: auto; }
-  header { flex-wrap: wrap; padding: 12px 16px; gap: 6px 12px; }
-  header h1 { font-size: 1.15rem; }
-  header .kanan { margin-left: 0; flex-wrap: wrap; }
-  .contoh, .tanggal { white-space: normal; }
-  .angka-utama b { font-size: 1.4rem; }
-  .angka-utama div:first-child b { font-size: 1.7rem; }
-  .peta { grid-row: 2; height: 60vh; }
-  .panel { grid-row: 3; padding: 18px 16px 28px; }
-  .kunci label, .kunci hr { display: none; }
+  .app { grid-template-columns: 1fr; grid-template-rows: auto 56vh auto; height: auto; }
+  header { flex-wrap: wrap; padding: 10px 14px; gap: 8px; }
+  .header-right { margin-left: 0; }
+  .peta { grid-row: 2; height: 56vh; }
+  .panel { grid-row: 3; border-right: 0; border-top: 1px solid var(--border); overflow: visible; }
+  .panel-scroll { overflow: visible; }
   .mini { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -174,64 +469,132 @@ svg#map.seret { cursor: grabbing; }
 <body>
 <div class="app">
   <header>
-    <div>
-      <h1 id="judul"></h1>
-      <div class="sub" id="subjudul"></div>
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22v-7"/>
+          <path d="M12 15c-4.5 0-7-2.8-7-6.5C5 5.2 8 3 12 2c4 1 7 3.2 7 6.5 0 3.7-2.5 6.5-7 6.5z"/>
+          <path d="M12 7v4"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 id="judul"></h1>
+        <div class="sub" id="subjudul"></div>
+      </div>
     </div>
-    <div class="kanan">
-      <span class="contoh" id="contoh" hidden>Contoh data sintetis, bukan hasil survei</span>
-      <span class="tanggal" id="tanggal"></span>
+    <div class="header-right">
+      <span class="badge-demo" id="contoh" hidden>Mode Demo (Data Sintetis)</span>
+      <span class="chip-date" id="tanggal"></span>
     </div>
   </header>
 
   <aside class="panel" aria-label="Ringkasan dan pengaturan">
-    <section>
-      <div class="angka-utama" id="angka-utama"></div>
-    </section>
-
-    <section>
-      <h2>Progres survei per blok</h2>
-      <div class="papan" id="papan"></div>
-      <div class="legenda-papan"><span><i class="b"></i>Belum diolah</span><span><i class="d"></i>Sudah diolah (jumlah pohon)</span></div>
-    </section>
-
-    <section id="kontrol-hitung">
-      <h2>Cara menghitung</h2>
-      <div class="metode" role="group" aria-label="Metode penghitungan">
-        <button id="m-fusi" aria-pressed="true">Fusi YOLO + tinggi tajuk</button>
-        <button id="m-yolo" aria-pressed="false">YOLO saja</button>
+    <div class="panel-top">
+      <div class="kpi-grid" id="angka-utama"></div>
+      <div class="tabs" id="tabs" role="tablist">
+        <button role="tab" id="tab-ringkasan" data-tab="ringkasan" aria-selected="true">Ringkasan</button>
+        <button role="tab" id="tab-blok" data-tab="blok" aria-selected="false">Blok (22)</button>
+        <button role="tab" id="tab-analisis" data-tab="analisis" aria-selected="false">Analisis</button>
       </div>
-      <div class="ambang">
-        <label for="conf"><span>Keyakinan minimum</span><span id="conf-teks"></span></label>
-        <input type="range" id="conf" min="0" max="0.9" step="0.05" value="0.25">
-      </div>
-      <label class="ceklist"><input type="checkbox" id="c-kandidat" checked> Tampilkan pohon yang perlu dicek</label>
-    </section>
+    </div>
 
-    <div id="isi"></div>
-    <p class="kaki" id="kaki"></p>
+    <div class="panel-scroll">
+      <!-- Tab Ringkasan -->
+      <div id="pane-ringkasan" role="tabpanel">
+        <div class="card" id="kontrol-hitung">
+          <div class="sec-head">
+            <h2>Metode Penghitungan</h2>
+            <span class="hint">YOLO11 + CHM</span>
+          </div>
+          <div class="seg" role="group" aria-label="Metode penghitungan">
+            <button id="m-fusi" aria-pressed="true">Fusi + Tinggi Tajuk</button>
+            <button id="m-yolo" aria-pressed="false">YOLO Saja</button>
+          </div>
+          <div class="slider-row">
+            <label for="conf">
+              <span>Keyakinan minimum</span>
+              <span class="val-chip" id="conf-teks">25%</span>
+            </label>
+            <input type="range" id="conf" min="0" max="0.9" step="0.05" value="0.25">
+          </div>
+          <label class="toggle-row" id="row-kandidat">
+            <span>Tampilkan kandidat perlu dicek</span>
+            <input type="checkbox" id="c-kandidat" checked>
+          </label>
+          <div id="ringkas-banding"></div>
+        </div>
+
+        <div id="isi-ringkasan"></div>
+      </div>
+
+      <!-- Tab Blok -->
+      <div id="pane-blok" role="tabpanel" hidden>
+        <div class="card">
+          <div class="sec-head">
+            <h2>Progres 22 Blok Survei</h2>
+            <span class="hint">Klik untuk zoom</span>
+          </div>
+          <div class="papan" id="papan"></div>
+          <div class="legenda-papan">
+            <span><i class="b"></i>Belum diolah</span>
+            <span><i class="d"></i>Sudah diolah</span>
+          </div>
+        </div>
+        <div id="isi-blok-daftar"></div>
+      </div>
+
+      <!-- Tab Analisis -->
+      <div id="pane-analisis" role="tabpanel" hidden>
+        <div id="isi-analisis"></div>
+      </div>
+
+      <p class="kaki" id="kaki"></p>
+    </div>
   </aside>
 
   <main class="peta" aria-label="Peta sebaran pohon durian">
     <svg id="map" role="img" aria-label="Peta relief, blok misi, dan titik pohon durian"></svg>
-    <div class="kunci">
-      <div class="k" id="k-durian"><span class="titik durian"></span> Pohon durian</div>
-      <div class="k" id="k-kandidat"><span class="titik kandidat"></span> Perlu dicek di lapangan</div>
-      <div class="k"><span class="sw diolah"></span> Blok sudah diolah</div>
-      <div class="k"><span class="sw belum"></span> Blok belum diolah</div>
-      <hr>
-      <label><input type="checkbox" id="l-relief" checked> Relief lereng</label>
-      <label id="lbl-ortho"><input type="checkbox" id="l-ortho" checked> Foto udara</label>
-      <label id="lbl-kebun"><input type="checkbox" id="l-kebun" checked> Batas kebun</label>
+
+    <div class="kunci glass" id="kunci">
+      <div class="kunci-head" id="kunci-toggle">
+        <span>Lapisan &amp; Legenda</span>
+        <button type="button" aria-label="Lipat legenda">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </div>
+      <div class="kunci-body">
+        <div class="k" id="k-durian"><span class="titik durian"></span> Pohon durian</div>
+        <div class="k" id="k-kandidat"><span class="titik kandidat"></span> Perlu dicek di lapangan</div>
+        <div class="k"><span class="sw diolah"></span> Blok sudah diolah</div>
+        <div class="k"><span class="sw belum"></span> Blok rencana survei</div>
+        <hr>
+        <label><input type="checkbox" id="l-relief" checked> Relief &amp; kontur DEM</label>
+        <label id="lbl-ortho"><input type="checkbox" id="l-ortho" checked> Foto udara (ortho)</label>
+        <label id="lbl-kebun"><input type="checkbox" id="l-kebun" checked> Batas kebun</label>
+      </div>
     </div>
+
     <div class="kontrol">
-      <button id="zin" aria-label="Perbesar">+</button>
-      <button id="zout" aria-label="Perkecil">&minus;</button>
-      <button id="fit-blok" aria-label="Tampilkan area blok" title="Area blok">&#x25A3;</button>
-      <button id="fit-desa" aria-label="Tampilkan seluruh desa" title="Seluruh desa">&#x2922;</button>
+      <div class="kontrol-grup glass">
+        <button id="zin" aria-label="Perbesar" title="Perbesar">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button id="zout" aria-label="Perkecil" title="Perkecil">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+      <div class="kontrol-grup glass">
+        <button id="fit-blok" aria-label="Tampilkan area blok" title="Fokus area blok">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>
+        </button>
+        <button id="fit-desa" aria-label="Tampilkan seluruh desa" title="Tampilkan seluruh desa">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
+      </div>
     </div>
-    <div class="mini" id="mini" title="Seluruh desa: klik untuk pindah"><svg id="mini-svg" aria-hidden="true"></svg></div>
-    <div class="skala"><div class="garis" id="skala-garis"></div><span id="skala-teks"></span></div>
+
+    <div class="mini glass" id="mini" title="Peta seluruh desa: klik untuk berpindah"><svg id="mini-svg" aria-hidden="true"></svg></div>
+    <div class="skala glass"><div class="garis" id="skala-garis"></div><span id="skala-teks"></span></div>
     <div class="tip" id="tip"></div>
     <div class="popup" id="popup" role="dialog" aria-live="polite"></div>
   </main>
@@ -239,8 +602,7 @@ svg#map.seret { cursor: grabbing; }
 
 <script>
 const DATA = /*__DATA__*/null;
-// Geser semua koordinat UTM ke titik asal lokal (pojok desa). Angka UTM utara (±9.190.000 m) terlalu besar untuk
-// presisi float browser, sehingga clip-path relief gagal digambar. Jarak dan skala tetap dalam meter.
+// Geser koordinat UTM ke titik asal lokal agar clip-path relief presisi di semua browser.
 (() => {
   const semua = DATA.batas.length ? DATA.batas.flat() : DATA.blok.flatMap(b => b.rings.flat());
   const OX = Math.min(...semua.map(p => p[0])), OY = Math.min(...semua.map(p => p[1]));
@@ -256,22 +618,28 @@ const DATA = /*__DATA__*/null;
     (DATA.relief.kontur || []).forEach(k => k.l.forEach(a => { for (let i = 0; i < a.length; i += 2) { a[i] -= OX; a[i + 1] -= OY; } }));
   }
 })();
+
 const fmt = new Intl.NumberFormat("id-ID");
 const fmt1 = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
 const NS = "http://www.w3.org/2000/svg";
 const KEPUTUSAN = [
-  ["Cocok", "Kotak deteksi durian berisi satu puncak tajuk di model tinggi. Posisi titik = puncak tajuk."],
-  ["Dipecah", "Satu kotak berisi beberapa puncak tajuk yang terpisah, jadi dihitung sebagai beberapa pohon."],
-  ["Tanpa puncak", "Terdeteksi sebagai durian dan cukup tinggi, tetapi tidak ada puncak tajuk yang jelas. Sebaiknya dicek."],
-  ["Perlu dicek", "Ada puncak pohon tinggi tanpa deteksi durian. Bisa durian yang terlewat atau pohon lain; tidak ikut dihitung."],
-  ["Deteksi YOLO", "Titik tengah kotak deteksi YOLO, tanpa memakai model tinggi tajuk."],
+  ["Cocok", "Kotak deteksi durian berisi satu puncak tajuk pada model tinggi (CHM). Titik ditempatkan di puncak tajuk."],
+  ["Dipecah", "Satu kotak deteksi memuat beberapa puncak tajuk terpisah, sehingga dipecah menjadi beberapa pohon."],
+  ["Tanpa puncak", "Terdeteksi sebagai durian dan cukup tinggi, namun puncak tajuk belum tegas. Disarankan pengecekan singkat."],
+  ["Perlu dicek", "Terdapat puncak pohon tinggi tanpa deteksi durian. Bisa durian terlewat atau pohon lain; tidak ikut dihitung."],
+  ["Deteksi YOLO", "Titik tengah kotak deteksi YOLO11 tanpa menggunakan model tinggi tajuk (CHM)."],
 ];
-const S = { metode: DATA.pohon.fusi.length || !DATA.pohon.yolo.length ? "fusi" : "yolo", conf: 0.25, kandidat: true };
+const S = {
+  metode: DATA.pohon.fusi.length || !DATA.pohon.yolo.length ? "fusi" : "yolo",
+  conf: 0.25,
+  kandidat: true,
+  tab: DATA.hasil.length ? "ringkasan" : "blok"
+};
 const svg = document.getElementById("map");
 let vb, lebarLalu = 0;
 
 /* ---------- geometri ---------- */
-const P = (x, y) => [x, -y];                      // UTM -> koordinat SVG (utara ke atas)
+const P = (x, y) => [x, -y];
 const pathOf = xy => "M" + xy.map(p => P(p[0], p[1]).join(",")).join("L") + "Z";
 function el(tag, attrs, parent) {
   const e = document.createElementNS(NS, tag);
@@ -298,48 +666,51 @@ function img(parent, o) {
   const [l, b, r, t] = o.b;
   el("image", { href: o.src, x: l, y: -t, width: r - l, height: t - b, preserveAspectRatio: "none" }, parent);
 }
-if (DATA.relief && DATA.batas.length) {      // relief + kontur hanya di dalam desa
+if (DATA.relief && DATA.batas.length) {
   const clip = el("clipPath", { id: "dalam-desa" }, defs);
   DATA.batas.forEach(xy => el("path", { d: pathOf(xy) }, clip));
   const dalam = el("g", { "clip-path": "url(#dalam-desa)" }, gRelief);
   img(dalam, DATA.relief);
   (DATA.relief.kontur || []).forEach(k => {
-    const indeks = k.z % 100 === 0;          // kontur indeks tiap 100 m lebih tebal
+    const indeks = k.z % 100 === 0;
     const d = k.l.map(a => { let s = "M"; for (let i = 0; i < a.length; i += 2) s += (i ? "L" : "") + a[i] + "," + (-a[i + 1]); return s; }).join("");
-    el("path", { d, fill: "none", stroke: "#2E5A44", "stroke-opacity": indeks ? .42 : .2, "stroke-width": indeks ? 1.2 : .7,
+    el("path", { d, fill: "none", stroke: "#1B5E42", "stroke-opacity": indeks ? .34 : .15, "stroke-width": indeks ? 1.15 : .65,
       "vector-effect": "non-scaling-stroke" }, dalam).appendChild(el("title", {})).textContent = k.z + " mdpl";
   });
 }
 DATA.hasil.forEach(h => { if (h.ortho) img(gOrtho, h.ortho); });
 DATA.batas.forEach(xy => {
-  el("path", { d: pathOf(xy), fill: "none", stroke: "#FFFFFF", "stroke-width": 7, "stroke-opacity": .75, "vector-effect": "non-scaling-stroke" }, gBatas);
-  el("path", { d: pathOf(xy), fill: "none", stroke: "var(--daun)", "stroke-width": 2.5, "vector-effect": "non-scaling-stroke" }, gBatas);
+  el("path", { d: pathOf(xy), fill: "none", stroke: "#FFFFFF", "stroke-width": 6, "stroke-opacity": .85, "vector-effect": "non-scaling-stroke" }, gBatas);
+  el("path", { d: pathOf(xy), fill: "none", stroke: "#1B5E42", "stroke-width": 2.4, "vector-effect": "non-scaling-stroke" }, gBatas);
 });
 
-const hitungBlok = new Map();   // indeks blok -> indeks hasil
+const hitungBlok = new Map();
 DATA.hasil.forEach((h, i) => { const b = cocokBlok(h); if (b >= 0) hitungBlok.set(b, i); });
 const tip = document.getElementById("tip");
 DATA.blok.forEach((b, i) => {
   const diolah = hitungBlok.has(i);
   const p = el("path", { d: b.rings.map(pathOf).join(""), class: "blok-path",
-    fill: diolah ? "rgba(243,200,75,1)" : "#FFFFFF", "fill-opacity": diolah ? .14 : .08,
-    stroke: diolah ? "var(--durian-gelap)" : "#FFFFFF", "stroke-width": diolah ? 2.2 : 1.4,
+    fill: diolah ? "#F0B400" : "#FFFFFF", "fill-opacity": diolah ? .18 : .10,
+    stroke: diolah ? "#B57D00" : "#FFFFFF", "stroke-width": diolah ? 2.2 : 1.4,
     "stroke-dasharray": diolah ? "" : "6 4", "vector-effect": "non-scaling-stroke" }, gBlok);
   p.addEventListener("pointermove", e => {
     const rect = svg.parentElement.getBoundingClientRect();
     tip.innerHTML = `<b>${b.nama}</b> · ${fmt1.format(b.luas)} ha${b.elev[0] ? `<br>${b.elev[0]}–${b.elev[1]} mdpl` : ""}<br>${diolah ? "Sudah diolah" : "Belum diolah"}`;
-    tip.style.display = "block"; tip.style.left = (e.clientX - rect.left + 14) + "px"; tip.style.top = (e.clientY - rect.top + 14) + "px";
+    tip.style.display = "block";
+    tip.style.left = (e.clientX - rect.left + 14) + "px";
+    tip.style.top = (e.clientY - rect.top + 14) + "px";
   });
   p.addEventListener("pointerleave", () => tip.style.display = "none");
+  p.addEventListener("click", () => { if (!dragged) zoomBlok(i); });
   const [cx, cy] = centroid(terbesar(b.rings));
   const t = el("text", { x: P(cx, cy)[0], y: P(cx, cy)[1], "text-anchor": "middle", "dominant-baseline": "middle",
-    fill: "var(--daun)", "font-weight": 700, "paint-order": "stroke", stroke: "rgba(255,255,255,.9)", "data-px": 12.5 }, gLabel);
+    fill: "#13221A", "font-weight": 800, "paint-order": "stroke", stroke: "rgba(255,255,255,.92)", "data-px": 12 }, gLabel);
   t.textContent = b.nama.replace("Blok ", "");
   const bb = boundsOf(b.rings);
-  t.dataset.tinggi = Math.min(bb[2] - bb[0], bb[3] - bb[1]);   // nomor disembunyikan kalau blok terlalu kecil di layar
+  t.dataset.tinggi = Math.min(bb[2] - bb[0], bb[3] - bb[1]);
 });
 DATA.kebun.forEach(k => {
-  el("path", { d: pathOf(k.xy), fill: "none", stroke: "#FFFFFF", "stroke-width": 2, "stroke-dasharray": "2 3", "vector-effect": "non-scaling-stroke" }, gKebun);
+  el("path", { d: pathOf(k.xy), fill: "rgba(255,255,255,.06)", stroke: "#FFFFFF", "stroke-width": 2, "stroke-dasharray": "4 4", "vector-effect": "non-scaling-stroke" }, gKebun);
 });
 
 /* ---------- area tampilan ---------- */
@@ -368,18 +739,18 @@ function fit(b, pad = 0.06) {
 function gambarTitik() {
   gTitik.textContent = "";
   const unit = vb.w / svg.clientWidth;
-  const r = Math.max(3.4, Math.min(7.5, 3.4 + Math.log2(Math.max(1, 1 / unit)))) * unit;
+  const r = Math.max(3.6, Math.min(8, 3.6 + Math.log2(Math.max(1, 1 / unit)))) * unit;
   if (S.kandidat && S.metode === "fusi") {
     DATA.pohon.kandidat.forEach((p, i) => {
       const [x, y] = P(p[0], p[1]);
-      el("circle", { cx: x, cy: y, r: r * 1.1, fill: "rgba(94,194,217,.15)", stroke: "var(--kandidat)", "stroke-width": 2.2,
+      el("circle", { cx: x, cy: y, r: r * 1.15, fill: "rgba(14,165,233,.20)", stroke: "#0EA5E9", "stroke-width": 2.2,
         "vector-effect": "non-scaling-stroke", "data-k": "kandidat", "data-i": i }, gTitik);
     });
   }
   DATA.pohon[S.metode].forEach((p, i) => {
     if (!(p[2] >= S.conf)) return;
     const [x, y] = P(p[0], p[1]);
-    el("circle", { cx: x, cy: y, r, fill: "var(--durian)", stroke: "var(--tinta)", "stroke-width": 1.3,
+    el("circle", { cx: x, cy: y, r, fill: "#F0B400", stroke: "#FFFFFF", "stroke-width": 2,
       "vector-effect": "non-scaling-stroke", "data-k": S.metode, "data-i": i }, gTitik);
   });
 }
@@ -389,7 +760,8 @@ function apply() {
   svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
   const unit = vb.w / svg.clientWidth;
   gLabel.querySelectorAll("text").forEach(t => {
-    t.setAttribute("font-size", t.dataset.px * unit); t.setAttribute("stroke-width", 3.5 * unit);
+    t.setAttribute("font-size", t.dataset.px * unit);
+    t.setAttribute("stroke-width", 3.6 * unit);
     t.style.display = t.dataset.tinggi / unit < 20 ? "none" : "";
   });
   gambarTitik();
@@ -428,7 +800,6 @@ document.getElementById("zin").onclick = () => zoomAt(1 / 1.5, ...tengah());
 document.getElementById("zout").onclick = () => zoomAt(1.5, ...tengah());
 document.getElementById("fit-desa").onclick = () => fit(extDesa);
 document.getElementById("fit-blok").onclick = () => fit(extBlok);
-// ukuran jendela berubah: pertahankan titik tengah dan skala (meter per piksel), jangan fit ulang
 window.addEventListener("resize", () => {
   const cw = svg.clientWidth, ch = svg.clientHeight;
   if (!lebarLalu || !cw || !ch) { lebarLalu = cw; return; }
@@ -438,22 +809,22 @@ window.addEventListener("resize", () => {
   apply();
 });
 function skala(unit) {
-  const target = 110 * unit, p10 = Math.pow(10, Math.floor(Math.log10(target)));
+  const target = 96 * unit, p10 = Math.pow(10, Math.floor(Math.log10(target)));
   const m = [1, 2, 5, 10].map(k => k * p10).filter(v => v <= target).pop() || p10;
   document.getElementById("skala-garis").style.width = (m / unit) + "px";
   document.getElementById("skala-teks").textContent = m >= 1000 ? fmt1.format(m / 1000) + " km" : fmt.format(m) + " m";
 }
 
-/* ---------- peta mini seluruh desa ---------- */
+/* ---------- peta mini ---------- */
 const mini = document.getElementById("mini-svg");
-const mPad = (extDesa[3] - extDesa[1]) * 0.04;
+const mPad = (extDesa[3] - extDesa[1]) * 0.05;
 mini.setAttribute("viewBox", `${extDesa[0] - mPad} ${-extDesa[3] - mPad} ${extDesa[2] - extDesa[0] + 2 * mPad} ${extDesa[3] - extDesa[1] + 2 * mPad}`);
 mini.setAttribute("preserveAspectRatio", "xMidYMid meet");
-DATA.batas.forEach(xy => el("path", { d: pathOf(xy), fill: "#DCE6DE", stroke: "var(--daun)", "stroke-width": 1.2, "vector-effect": "non-scaling-stroke" }, mini));
-DATA.blok.forEach((b, i) => el("path", { d: b.rings.map(pathOf).join(""), fill: hitungBlok.has(i) ? "var(--durian)" : "#FFFFFF",
-  stroke: "#7E978A", "stroke-width": .6, "vector-effect": "non-scaling-stroke" }, mini));
-const kotak = el("rect", { fill: "none", stroke: "#C0392B", "stroke-width": 2, "vector-effect": "non-scaling-stroke" }, mini);
-function miniKotak() {   // kotak area yang sedang dilihat, dipotong ke batas desa supaya tetap terlihat utuh
+DATA.batas.forEach(xy => el("path", { d: pathOf(xy), fill: "#DCEAE1", stroke: "#1B5E42", "stroke-width": 1.2, "vector-effect": "non-scaling-stroke" }, mini));
+DATA.blok.forEach((b, i) => el("path", { d: b.rings.map(pathOf).join(""), fill: hitungBlok.has(i) ? "#F0B400" : "#FFFFFF",
+  stroke: "#90A89B", "stroke-width": .6, "vector-effect": "non-scaling-stroke" }, mini));
+const kotak = el("rect", { fill: "rgba(27,94,66,.12)", stroke: "#1B5E42", "stroke-width": 2, "vector-effect": "non-scaling-stroke" }, mini);
+function miniKotak() {
   const x0 = Math.max(vb.x, extDesa[0] - mPad), x1 = Math.min(vb.x + vb.w, extDesa[2] + mPad);
   const y0 = Math.max(vb.y, -extDesa[3] - mPad), y1 = Math.min(vb.y + vb.h, -extDesa[1] + mPad);
   kotak.setAttribute("x", x0); kotak.setAttribute("y", y0);
@@ -474,44 +845,65 @@ svg.addEventListener("click", e => {
   const k = t.dataset.k, p = DATA.pohon[k][+t.dataset.i];
   const h = DATA.hasil[p[7]] || {}, kb = DATA.kebun[p[6]];
   const kep = KEPUTUSAN[p[5]] || KEPUTUSAN[4];
-  const baris = [["Blok", h.nama || "-"], kb ? ["Kebun", kb.nama] : null,
-    p[3] != null ? ["Tinggi", fmt1.format(p[3]) + " m"] : null, p[4] != null ? ["Lebar tajuk", fmt1.format(p[4]) + " m"] : null,
-    k !== "kandidat" ? ["Keyakinan", fmt.format(Math.round(p[2] * 100)) + "%"] : null,
-    ["Koordinat", p[9].toFixed(6) + ", " + p[8].toFixed(6)]].filter(Boolean);
-  popup.innerHTML = `<button class="tutup" aria-label="Tutup">&times;</button><h3>${k === "kandidat" ? "Pohon tinggi, perlu dicek" : "Pohon durian"}</h3>
-    <dl>${baris.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>
+  const items = [
+    ["Blok", h.nama || "-", false],
+    kb ? ["Kebun", kb.nama, false] : null,
+    p[3] != null ? ["Tinggi Tajuk", fmt1.format(p[3]) + " m", false] : null,
+    p[4] != null ? ["Lebar Tajuk", fmt1.format(p[4]) + " m", false] : null,
+    k !== "kandidat" ? ["Keyakinan", fmt.format(Math.round(p[2] * 100)) + "%", false] : null,
+    ["Koordinat", `${p[9].toFixed(6)}, ${p[8].toFixed(6)}`, true]
+  ].filter(Boolean);
+  const dotCol = k === "kandidat" ? "#0EA5E9" : "#F0B400";
+  popup.innerHTML = `<button class="tutup" aria-label="Tutup">&times;</button>
+    <div class="popup-head"><span class="popup-dot" style="background:${dotCol}"></span>
+      <h3>${k === "kandidat" ? "Kandidat Pohon Tinggi" : "Pohon Durian"}</h3></div>
+    <dl>${items.map(([a, b, full]) => `<div class="stat-item${full ? " full" : ""}"><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
     <p class="alasan"><b>${kep[0]}.</b> ${kep[1]}</p>
-    <a href="https://www.google.com/maps?q=${p[9]},${p[8]}" target="_blank" rel="noopener">Buka di Google Maps</a>`;
+    <a class="gmaps" href="https://www.google.com/maps?q=${p[9]},${p[8]}" target="_blank" rel="noopener">Buka di Google Maps &nearr;</a>`;
   const rect = svg.parentElement.getBoundingClientRect();
-  let x = e.clientX - rect.left + 12, y = e.clientY - rect.top + 12;
+  let x = e.clientX - rect.left + 14, y = e.clientY - rect.top + 14;
   popup.style.display = "block";
-  if (x + 270 > rect.width) x -= 290;
+  if (x + 284 > rect.width) x -= 300;
   if (y + popup.offsetHeight > rect.height) y -= popup.offsetHeight + 24;
-  popup.style.left = Math.max(8, x) + "px"; popup.style.top = Math.max(8, y) + "px";
+  popup.style.left = Math.max(10, x) + "px";
+  popup.style.top = Math.max(10, y) + "px";
   popup.querySelector(".tutup").onclick = () => popup.style.display = "none";
 });
 
-/* ---------- panel ---------- */
+/* ---------- tabs ---------- */
+function setTab(nama) {
+  S.tab = nama;
+  ["ringkasan", "blok", "analisis"].forEach(id => {
+    const btn = document.getElementById("tab-" + id);
+    const pane = document.getElementById("pane-" + id);
+    const aktif = id === nama;
+    if (btn) btn.setAttribute("aria-selected", aktif);
+    if (pane) pane.hidden = !aktif;
+  });
+}
+document.querySelectorAll("#tabs [data-tab]").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+/* ---------- panel helpers ---------- */
 function hitung(list, idx) { const out = new Map(); list.forEach(p => out.set(p[idx], (out.get(p[idx]) || 0) + 1)); return out; }
 function batang(n, maks, lain, lapangan) {
   const pct = v => Math.min(100, v / maks * 100);
   return `<div class="batang" aria-hidden="true"><div class="isi" style="width:${pct(n)}%"></div>` +
     (lain != null ? `<div class="lain" style="left:${pct(lain)}%"></div>` : "") +
-    (lapangan != null ? `<div class="lapangan" style="left:calc(${pct(lapangan)}% - 1px)"></div>` : "") + `</div>`;
+    (lapangan != null ? `<div class="lapangan" style="left:calc(${pct(lapangan)}% - 1.5px)"></div>` : "") + `</div>`;
 }
 function histogram(vals) {
   const hi = Math.ceil(Math.max(...vals) / 5) * 5, nb = Math.max(4, hi / 5);
   const bins = Array(nb).fill(0); vals.forEach(v => bins[Math.min(nb - 1, Math.floor(v / hi * nb))]++);
-  const W = 330, H = 92, bw = W / nb, mx = Math.max(...bins);
+  const W = 310, H = 92, bw = W / nb, mx = Math.max(...bins);
   let s = `<svg class="histo" viewBox="0 0 ${W} ${H + 22}" role="img" aria-label="Sebaran tinggi pohon">`;
   bins.forEach((c, i) => {
-    const h = c ? Math.max(3, c / mx * H) : 0;
-    s += `<rect x="${i * bw + 1.5}" y="${H - h}" width="${bw - 3}" height="${h}" fill="var(--durian)" rx="2"><title>${i * 5}–${i * 5 + 5} m: ${c} pohon</title></rect>`;
-    if (c) s += `<text x="${i * bw + bw / 2}" y="${H - h - 4}" fill="var(--teks-terang)" font-size="10" text-anchor="middle">${c}</text>`;
+    const h = c ? Math.max(4, c / mx * H) : 0;
+    s += `<rect x="${i * bw + 3}" y="${H - h}" width="${bw - 6}" height="${h}" fill="#2E7D5B" rx="4"><title>${i * 5}–${i * 5 + 5} m: ${c} pohon</title></rect>`;
+    if (c) s += `<text x="${i * bw + bw / 2}" y="${H - h - 5}" fill="#13221A" font-weight="700" font-size="10.5" text-anchor="middle">${c}</text>`;
   });
-  s += `<line x1="0" x2="${W}" y1="${H + .5}" y2="${H + .5}" stroke="var(--garis)"/>`;
+  s += `<line x1="0" x2="${W}" y1="${H + .5}" y2="${H + .5}" stroke="#CFDCD3"/>`;
   for (let i = 0; i <= nb; i += Math.max(1, Math.round(nb / 5)))
-    s += `<text x="${i * bw}" y="${H + 16}" fill="var(--teks-redup)" font-size="10.5" text-anchor="${i === 0 ? "start" : i === nb ? "end" : "middle"}">${i * 5} m</text>`;
+    s += `<text x="${i * bw}" y="${H + 16}" fill="#7A9184" font-size="10" font-weight="600" text-anchor="${i === 0 ? "start" : i === nb ? "end" : "middle"}">${i * 5} m</text>`;
   return s + "</svg>";
 }
 function ringkasEval(m) {
@@ -527,7 +919,7 @@ function ringkasEval(m) {
   if (dz.length) out.rmse = Math.sqrt(dz.reduce((a, d) => a + d * d, 0) / dz.length);
   return out;
 }
-function zoomBlok(i) { fit(boundsOf(DATA.blok[i].rings), 0.12); }
+function zoomBlok(i) { fit(boundsOf(DATA.blok[i].rings), 0.14); }
 function zoomHasil(i) {
   const b = cocokBlok(DATA.hasil[i]);
   if (b >= 0) return zoomBlok(b);
@@ -537,6 +929,7 @@ function zoomHasil(i) {
   if (pts.length) fit(boundsOf([pts]), 0.08);
 }
 
+/* ---------- render ---------- */
 function render() {
   const pts = DATA.pohon[S.metode].filter(p => p[2] >= S.conf);
   const perHasil = hitung(pts, 7);
@@ -548,101 +941,140 @@ function render() {
   });
   document.getElementById("k-kandidat").hidden = !(S.kandidat && S.metode === "fusi" && DATA.pohon.kandidat.length);
   document.getElementById("k-durian").hidden = !DATA.hasil.length;
+  document.getElementById("tab-blok").textContent = `Blok (${DATA.blok.length})`;
+  document.getElementById("tab-analisis").hidden = !DATA.hasil.length;
 
-  // angka utama
+  // KPI cards
   const luasBlok = DATA.blok.reduce((a, b) => a + b.luas, 0);
-  const luasOlah = DATA.hasil.reduce((a, h, i) => {
+  const luasOlah = DATA.hasil.reduce((a, h) => {
     const b = cocokBlok(h);
     if (b >= 0) return a + DATA.blok[b].luas;
     return a + (h.ortho ? (h.ortho.b[2] - h.ortho.b[0]) * (h.ortho.b[3] - h.ortho.b[1]) / 1e4 : 0);
   }, 0);
-  document.getElementById("angka-utama").innerHTML = DATA.hasil.length
-    ? `<div><b>${fmt.format(pts.length)}</b><span>pohon durian terpetakan</span></div>
-       <div><b>${hitungBlok.size}/${DATA.blok.length}</b><span>blok diolah</span></div>
-       <div><b>${fmt1.format(luasOlah)}</b><span>ha terpetakan</span></div>`
-    : `<div><b>0</b><span>pohon durian terpetakan</span></div>
-       <div><b>0/${DATA.blok.length}</b><span>blok diolah</span></div>
-       <div><b>${fmt.format(Math.round(luasBlok))}</b><span>ha rencana survei</span></div>`;
+  const pctBlok = DATA.blok.length ? Math.round(hitungBlok.size / DATA.blok.length * 100) : 0;
+  const metodeLabel = S.metode === "fusi" ? "Fusi + CHM" : "YOLO Saja";
+  document.getElementById("angka-utama").innerHTML = `
+    <div class="kpi-hero">
+      <div>
+        <div class="label">Pohon Durian Terpetakan</div>
+        <div class="val">${fmt.format(DATA.hasil.length ? pts.length : 0)}</div>
+      </div>
+      <span class="pill">${DATA.hasil.length ? metodeLabel : "Siap Survei"}</span>
+    </div>
+    <div class="kpi-card">
+      <div class="val">${hitungBlok.size}<span style="color:var(--ink-3);font-weight:600">/${DATA.blok.length}</span></div>
+      <div class="label">Blok Diolah (${pctBlok}%)</div>
+      <div class="prog-track"><div class="prog-fill" style="width:${pctBlok}%"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="val">${DATA.hasil.length ? fmt1.format(luasOlah) : fmt.format(Math.round(luasBlok))} <span style="font-size:.82rem;font-weight:600;color:var(--ink-2)">ha</span></div>
+      <div class="label">${DATA.hasil.length ? "Luas Terpetakan" : "Total Rencana Survei"}</div>
+    </div>`;
 
-  // papan progres
+  // Papan 22 blok
   document.getElementById("papan").innerHTML = DATA.blok.map((b, i) => {
     const hi = hitungBlok.get(i), n = hi != null ? perHasil.get(hi) || 0 : null;
     return `<button class="petak ${hi != null ? "diolah" : ""}" data-blok="${i}"
       title="${b.nama}: ${fmt1.format(b.luas)} ha${b.elev[0] ? `, ${b.elev[0]}–${b.elev[1]} mdpl` : ""}${n != null ? `, ${n} pohon` : ", belum diolah"}">
-      ${b.nama.replace("Blok ", "")}${n != null ? `<small>${fmt.format(n)}</small>` : ""}</button>`;
+      <span>${b.nama.replace("Blok ", "")}</span>${n != null ? `<small>${fmt.format(n)}</small>` : ""}</button>`;
   }).join("");
   document.querySelectorAll("#papan [data-blok]").forEach(btn => btn.onclick = () => zoomBlok(+btn.dataset.blok));
 
-  const isi = document.getElementById("isi");
+  const isiRing = document.getElementById("isi-ringkasan");
+  const isiBlokDaftar = document.getElementById("isi-blok-daftar");
+  const isiAnal = document.getElementById("isi-analisis");
+  const banding = document.getElementById("ringkas-banding");
+
   if (!DATA.hasil.length) {
-    isi.innerHTML = `<section><h2>Langkah berikutnya</h2><div class="kosong">Peta sudah berisi batas desa dan ${DATA.blok.length} blok misi
-      (${fmt1.format(luasBlok)} ha). Setelah satu blok diterbangkan dan diolah di WebODM, jalankan <code>proses_blok.py</code>.
-      Petak blok itu berubah kuning dan titik duriannya muncul di peta.</div></section>`;
+    banding.innerHTML = "";
+    isiRing.innerHTML = `<div class="card">
+      <div class="sec-head"><h2>Status Pemetaan</h2><span class="hint">Tahap Persiapan</span></div>
+      <div class="kosong">Peta sudah menampilkan batas Desa Baseh, relief kontur DEM, dan <b>${DATA.blok.length} blok misi</b> (${fmt1.format(luasBlok)} ha).<br><br>
+      Setelah blok diterbangkan &amp; diolah di WebODM, jalankan <code>proses_blok.py</code> agar titik durian dan statistik muncul otomatis di sini.</div>
+    </div>`;
+    isiBlokDaftar.innerHTML = "";
+    isiAnal.innerHTML = "";
     return;
   }
 
   const lain = S.metode === "fusi" ? "yolo" : "fusi";
   const ptsLain = DATA.pohon[lain].filter(p => p[2] >= S.conf);
   const perHasilLain = hitung(ptsLain, 7);
-  let html = "";
-  if (ptsLain.length || (S.metode === "fusi" && DATA.pohon.kandidat.length)) {
-    html += `<section><h2>Perbandingan metode</h2>`;
-    if (ptsLain.length) {
-      const sel = pts.length - ptsLain.length;
-      html += `<p class="redup" style="margin-top:0">${S.metode === "fusi" ? "YOLO saja" : "Fusi YOLO + tinggi tajuk"} menghitung
-        ${fmt.format(ptsLain.length)} pohon, selisih ${sel > 0 ? "+" : ""}${fmt.format(sel)} dari tampilan sekarang.</p>`;
-    }
-    if (S.metode === "fusi" && DATA.pohon.kandidat.length)
-      html += `<p class="redup">${fmt.format(DATA.pohon.kandidat.length)} pohon tinggi tanpa deteksi durian ditandai biru untuk dicek, dan tidak ikut dihitung.</p>`;
-    html += `</section>`;
+
+  let infoBanding = [];
+  if (ptsLain.length) {
+    const sel = pts.length - ptsLain.length;
+    infoBanding.push(`<b>${S.metode === "fusi" ? "YOLO saja" : "Fusi + CHM"}</b>: ${fmt.format(ptsLain.length)} pohon (selisih ${sel > 0 ? "+" : ""}${fmt.format(sel)}).`);
   }
+  if (S.metode === "fusi" && DATA.pohon.kandidat.length) {
+    infoBanding.push(`${fmt.format(DATA.pohon.kandidat.length)} kandidat tinggi ditandai biru (tidak ikut dihitung).`);
+  }
+  banding.innerHTML = infoBanding.length ? `<div class="info-strip">${infoBanding.join("<br>")}</div>` : "";
 
-  const maksH = Math.max(1, ...perHasil.values(), ...perHasilLain.values());
-  html += `<section><h2>Jumlah per blok</h2><div class="ket-batang"><span><i></i>${S.metode === "fusi" ? "Fusi" : "YOLO saja"}</span>
-    ${ptsLain.length ? `<span><i class="o"></i>${S.metode === "fusi" ? "YOLO saja" : "Fusi"}</span>` : ""}</div><ul class="buku">`;
-  DATA.hasil.forEach((h, i) => {
-    const n = perHasil.get(i) || 0, bi = cocokBlok(h), bl = DATA.blok[bi];
-    html += `<li><div class="baris"><button data-hasil="${i}">${bl ? bl.nama : h.nama}</button><span class="angka">${fmt.format(n)} pohon</span></div>
-      ${batang(n, maksH, ptsLain.length ? perHasilLain.get(i) || 0 : null, null)}
-      ${bl ? `<div class="galat">${fmt1.format(n / bl.luas)} pohon/ha dari ${fmt1.format(bl.luas)} ha</div>` : ""}</li>`;
-  });
-  html += `</ul></section>`;
-
+  // Ringkasan: Per Kebun + Per Blok
+  let ringHtml = "";
   if (DATA.kebun.length) {
     const perKebun = hitung(pts, 6);
     const maksK = Math.max(1, ...perKebun.values(), ...DATA.kebun.map(k => k.cacah || 0));
-    html += `<section><h2>Jumlah per kebun</h2><div class="ket-batang"><span><i></i>Hitungan sistem</span><span><i class="l"></i>Cacah lapangan</span></div><ul class="buku">`;
+    ringHtml += `<div class="card"><div class="sec-head"><h2>Sebaran per Kebun</h2><span class="hint">Klik untuk zoom</span></div>
+      <div class="ket-batang"><span><i></i>Sistem</span><span><i class="l"></i>Cacah lapangan</span></div><ul class="buku">`;
     DATA.kebun.forEach((k, i) => {
       const n = perKebun.get(i) || 0;
-      const galat = k.cacah ? `${n === k.cacah ? "Sama dengan" : `Selisih ${n - k.cacah > 0 ? "+" : ""}${fmt.format(n - k.cacah)} (${fmt1.format((n - k.cacah) / k.cacah * 100)}%) dari`} cacah lapangan ${fmt.format(k.cacah)} pohon` : "Belum ada cacah lapangan";
-      html += `<li><div class="baris"><button data-kebun="${i}">${k.nama}</button><span class="angka">${fmt.format(n)} pohon</span></div>
+      const galat = k.cacah
+        ? (n === k.cacah ? `Tepat sama dengan cacah lapangan (${fmt.format(k.cacah)})` : `Selisih ${n - k.cacah > 0 ? "+" : ""}${fmt.format(n - k.cacah)} (${fmt1.format((n - k.cacah) / k.cacah * 100)}%) vs lapangan ${fmt.format(k.cacah)}`)
+        : "Belum ada cacah lapangan";
+      ringHtml += `<li><div class="baris"><button data-kebun="${i}">${k.nama}</button><span class="angka">${fmt.format(n)} pohon</span></div>
         ${batang(n, maksK, null, k.cacah)}<div class="galat">${galat}</div></li>`;
     });
-    html += `</ul></section>`;
+    ringHtml += `</ul></div>`;
   }
 
+  const maksH = Math.max(1, ...perHasil.values(), ...perHasilLain.values());
+  const blokListHtml = `<div class="card"><div class="sec-head"><h2>Hasil per Blok</h2><span class="hint">${DATA.hasil.length} blok</span></div>
+    <div class="ket-batang"><span><i></i>${metodeLabel}</span>
+    ${ptsLain.length ? `<span><i class="o"></i>${S.metode === "fusi" ? "YOLO saja" : "Fusi + CHM"}</span>` : ""}</div><ul class="buku">` +
+    DATA.hasil.map((h, i) => {
+      const n = perHasil.get(i) || 0, bi = cocokBlok(h), bl = DATA.blok[bi];
+      return `<li><div class="baris"><button data-hasil="${i}">${bl ? bl.nama : h.nama}</button><span class="angka">${fmt.format(n)} pohon</span></div>
+        ${batang(n, maksH, ptsLain.length ? perHasilLain.get(i) || 0 : null, null)}
+        ${bl ? `<div class="galat">${fmt1.format(n / bl.luas)} pohon/ha · ${fmt1.format(bl.luas)} ha</div>` : ""}</li>`;
+    }).join("") + `</ul></div>`;
+
+  isiRing.innerHTML = ringHtml + blokListHtml;
+  isiBlokDaftar.innerHTML = blokListHtml;
+
+  // Analisis: Histogram + Evaluasi + Unduh
+  let analHtml = "";
   const tinggi = pts.map(p => p[3]).filter(v => v != null);
   if (tinggi.length >= 3) {
     const med = [...tinggi].sort((a, b) => a - b)[Math.floor(tinggi.length / 2)];
-    html += `<section><h2>Tinggi pohon</h2>${histogram(tinggi)}<p class="redup">Dari model tinggi tajuk. Median ${fmt1.format(med)} m.</p></section>`;
+    analHtml += `<div class="card"><div class="sec-head"><h2>Sebaran Tinggi Pohon</h2><span class="hint">Median ${fmt1.format(med)} m</span></div>
+      ${histogram(tinggi)}<p class="muted">Dihitung dari Canopy Height Model (CHM = DSM &minus; DTM).</p></div>`;
   }
 
   const ef = ringkasEval("fusi"), ey = ringkasEval("yolo");
   if (Object.keys(ef).length || Object.keys(ey).length) {
-    const row = (lbl, a, b, f) => `<tr><td>${lbl}</td><td class="n">${a != null ? f(a) : "–"}</td><td class="n">${b != null ? f(b) : "–"}</td></tr>`;
-    html += `<section><h2>Dibandingkan dengan data lapangan</h2><table class="eval"><tr><th></th><th>Fusi</th><th>YOLO saja</th></tr>
-      ${row("Galat jumlah per kebun", ef.mape, ey.mape, v => fmt1.format(v) + "%")}
-      ${row("Pohon acuan terdeteksi", ef.acuan, ey.acuan, v => fmt1.format(v * 100) + "%")}
-      ${row("Galat tinggi tajuk (RMSE)", ef.rmse, ey.rmse, v => fmt1.format(v) + " m")}</table></section>`;
+    const row = (lbl, a, b, f) => `<tr><td>${lbl}</td><td class="n best">${a != null ? f(a) : "–"}</td><td class="n">${b != null ? f(b) : "–"}</td></tr>`;
+    analHtml += `<div class="card"><div class="sec-head"><h2>Evaluasi vs Lapangan</h2><span class="hint">Fusi vs YOLO</span></div>
+      <table class="eval"><thead><tr><th>Metrik</th><th style="text-align:right">Fusi</th><th style="text-align:right">YOLO</th></tr></thead><tbody>
+      ${row("Galat jumlah (MAPE)", ef.mape, ey.mape, v => fmt1.format(v) + "%")}
+      ${row("Acuan terdeteksi", ef.acuan, ey.acuan, v => fmt1.format(v * 100) + "%")}
+      ${row("RMSE tinggi CHM", ef.rmse, ey.rmse, v => fmt1.format(v) + " m")}
+      </tbody></table></div>`;
   }
 
-  html += `<section><h2>Unduh data</h2><div class="unduh"><button id="dl-geo">Titik pohon<br>GeoJSON (QGIS)</button>
-    <button id="dl-csv">Daftar pohon<br>CSV (Excel)</button></div></section>`;
-  isi.innerHTML = html;
-  isi.querySelectorAll("[data-hasil]").forEach(btn => btn.onclick = () => zoomHasil(+btn.dataset.hasil));
-  isi.querySelectorAll("[data-kebun]").forEach(btn => btn.onclick = () => fit(boundsOf([DATA.kebun[+btn.dataset.kebun].xy]), 0.1));
-  document.getElementById("dl-geo").onclick = () => unduh("geojson", pts);
-  document.getElementById("dl-csv").onclick = () => unduh("csv", pts);
+  analHtml += `<div class="card"><div class="sec-head"><h2>Unduh Data</h2><span class="hint">${fmt.format(pts.length)} titik</span></div>
+    <div class="unduh">
+      <button id="dl-geo">GeoJSON (QGIS)</button>
+      <button id="dl-csv">CSV (Excel)</button>
+    </div></div>`;
+  isiAnal.innerHTML = analHtml;
+
+  document.querySelectorAll("[data-hasil]").forEach(btn => btn.onclick = () => zoomHasil(+btn.dataset.hasil));
+  document.querySelectorAll("[data-kebun]").forEach(btn => btn.onclick = () => fit(boundsOf([DATA.kebun[+btn.dataset.kebun].xy]), 0.12));
+  const bGeo = document.getElementById("dl-geo"), bCsv = document.getElementById("dl-csv");
+  if (bGeo) bGeo.onclick = () => unduh("geojson", pts);
+  if (bCsv) bCsv.onclick = () => unduh("csv", pts);
 }
 
 function unduh(jenis, pts) {
@@ -672,25 +1104,26 @@ document.getElementById("m-fusi").onclick = () => { S.metode = "fusi"; ulang(); 
 document.getElementById("m-yolo").onclick = () => { S.metode = "yolo"; ulang(); };
 document.getElementById("conf").oninput = e => { S.conf = +e.target.value; ulang(); };
 document.getElementById("c-kandidat").onchange = e => { S.kandidat = e.target.checked; ulang(); };
+document.getElementById("kunci-toggle").onclick = () => document.getElementById("kunci").classList.toggle("lipat");
+
 const lapis = { "l-relief": gRelief, "l-ortho": gOrtho, "l-kebun": gKebun };
 for (const id in lapis) document.getElementById(id).onchange = e => lapis[id].style.display = e.target.checked ? "" : "none";
 document.getElementById("lbl-kebun").hidden = !DATA.kebun.length;
 document.getElementById("lbl-ortho").hidden = !DATA.hasil.some(h => h.ortho);
 document.getElementById("kontrol-hitung").hidden = !DATA.hasil.length;
-document.getElementById("c-kandidat").parentElement.hidden = !DATA.pohon.kandidat.length;
+document.getElementById("row-kandidat").hidden = !DATA.pohon.kandidat.length;
 
 document.getElementById("judul").textContent = DATA.judul;
 document.getElementById("subjudul").textContent = DATA.hasil.length
-  ? "Klik petak blok atau titik pohon untuk melihat rinciannya."
-  : "Rencana survei drone. Titik durian muncul setelah blok diterbangkan dan diolah.";
+  ? "Klik titik pohon atau petak blok di peta untuk melihat detail"
+  : "Peta rencana survei 22 blok · Klik blok untuk fokus area";
 document.getElementById("tanggal").textContent = "Diperbarui " + DATA.dibuat;
 document.getElementById("contoh").hidden = !DATA.contoh;
-document.getElementById("kaki").textContent = `Dari foto drone dengan model YOLO11 dan model tinggi tajuk (CHM). ` +
-  `Hanya pohon yang tampak dari udara yang terhitung. Koordinat ${DATA.crs} (UTM).` +
-  (DATA.relief ? ` Relief dari DEM ${DATA.relief.zmin}–${DATA.relief.zmax} mdpl.` : "");
+document.getElementById("kaki").textContent = `Pemetaan foto drone dengan YOLO11 & CHM · ${DATA.crs}` +
+  (DATA.relief ? ` · Elevasi DEM ${DATA.relief.zmin}–${DATA.relief.zmax} mdpl.` : ".");
 document.getElementById("conf").value = S.conf;
 
-// tampilan awal: blok yang sudah diolah; kalau belum ada, seluruh area blok misi
+setTab(S.tab);
 const awal = location.hash === "#desa" ? extDesa : extHasil() || extBlok;
 fit(awal, extHasil() ? 0.08 : 0.04);
 render();
