@@ -14,7 +14,7 @@ pip install -r requirements.txt
 python scripts/check_env.py
 python tests/jalankan_uji.py --cepat
 ```
-Perintah terakhir menjalankan 10 uji otomatis. Kalau semuanya **LULUS**, instalasi benar. Pipeline sudah diuji di RTX 4050 Laptop (6 GB), PyTorch 2.14 CUDA 12.6, Ultralytics 8.4, dan Windows 11. Software fotogrametri: **WebODM 3.3** (installer Windows gratis, lihat [panduan_webodm.md](docs/panduan_webodm.md)).
+Perintah terakhir menjalankan 11 uji otomatis. Kalau semuanya **LULUS**, instalasi benar. Pipeline sudah diuji di RTX 4050 Laptop (6 GB), PyTorch 2.14 CUDA 12.6, Ultralytics 8.4, dan Windows 11. Software fotogrametri: **WebODM 3.3** (installer Windows gratis, lihat [panduan_webodm.md](docs/panduan_webodm.md)).
 
 ## Cara pakai cepat
 
@@ -45,6 +45,16 @@ Perintah ini menjalankan deteksi YOLO11, CHM, puncak pohon, fusi, evaluasi lapan
 - `blok_A_pohon_fusi.geojson`: hasil **fusi** (hasil utama),
 - `evaluasi_yolo/` dan `evaluasi_fusi/`: perbandingan dengan cacah lapangan,
 - `rekap/`: **peta PDF/PNG, Excel rekap, KML Google Earth** untuk mitra.
+
+### Dashboard desa (satu file HTML, tanpa internet)
+```
+python scripts/buat_dashboard.py
+```
+Hasilnya `outputs/dashboard/dashboard_baseh.html`. File ini dibuka dengan browser biasa, tanpa server dan tanpa internet, jadi bisa dikirim lewat WhatsApp atau flashdisk ke Pemdes. Isinya:
+- **Peta:** relief lereng dari DEM, batas desa, dan 22 blok misi. Untuk setiap blok yang sudah diproses: orthomosaic, titik durian, dan titik yang perlu dicek. Klik titik untuk melihat tinggi, lebar tajuk, dan alasan keputusannya.
+- **Panel:** jumlah per blok dan per kebun (dibandingkan dengan cacah lapangan), pilihan **Fusi vs YOLO saja**, ambang keyakinan, histogram tinggi, ringkasan evaluasi, dan tombol unduh GeoJSON/CSV.
+
+`proses_blok.py` memperbarui dashboard ini otomatis (semua `outputs/*/info_blok.json`). Untuk melihat tampilan lengkap sebelum ada hasil survei, jalankan `python tests/buat_demo_dashboard.py`. Hasilnya `outputs/dashboard/dashboard_contoh.html`, berisi data sintetis dengan tanda **"Contoh"**. Tambahkan `#hasil` di akhir alamat file untuk langsung membuka peta di blok yang sudah diolah.
 
 ### D. Mode real-time (pemantauan di lapangan)
 ```
@@ -86,8 +96,9 @@ Video dari DJI RC 2 dikirim lewat RTMP ke laptop. Panduan lengkapnya ada di [pan
 | | `kalibrasi_fusi.py` | Grid search parameter fusi (kebun test tidak dipakai) |
 | | `uji_ketelitian.py` | RMSE, CE90, kelas Perka BIG 15/2014 |
 | Hasil | `rekap_peta.py` | Peta PDF/PNG, Excel rekap per kebun/dusun, KML, GeoJSON |
+| | `buat_dashboard.py` + `dashboard_template.html` | Dashboard desa: satu file HTML offline (peta, jumlah per blok/kebun, evaluasi, unduh) |
 | Bantuan | `geo_utils.py`, `photo_meta.py` | Fungsi bersama (UTM, KML/GeoJSON, metadata DJI) |
-| Uji | `make_test_ortho.py`, `tests/` | Data sintetis + 13 uji otomatis |
+| Uji | `make_test_ortho.py`, `tests/` | Data sintetis + 14 uji otomatis |
 
 ## Dokumen
 
@@ -125,7 +136,7 @@ Folder data, model, `runs/`, dan `outputs/` **tidak** diunggah ke GitHub (lihat 
 - **Jumlah pohon = pohon yang tampak dari udara.** Pohon yang tertutup penuh tajuk lain tidak terhitung (batasan CD-1).
 - **Mode real-time adalah perkiraan cepat**: pohon yang terlihat lagi di jalur berikutnya bisa terhitung ulang. Hitungan akurat tetap dari `proses_blok.py`.
 - Kalau laptop terasa berat saat training, pakai `--workers 0`. Untuk kecepatan penuh, nyalakan mode performa laptop (lihat panduan real-time).
-- **Status:** semua skrip lulus 13 uji otomatis dengan data sintetis. **Belum ada yang diuji pada foto, video, atau orthomosaic asli Baseh**, dan model durian Baseh belum dilatih.
+- **Status:** semua skrip lulus 14 uji otomatis dengan data sintetis. **Belum ada yang diuji pada foto, video, atau orthomosaic asli Baseh**, dan model durian Baseh belum dilatih.
 
 ## Sumber data luar
 
