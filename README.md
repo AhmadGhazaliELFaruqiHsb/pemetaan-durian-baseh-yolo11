@@ -54,7 +54,7 @@ Hasilnya `outputs/dashboard/dashboard_baseh.html`. File ini dibuka dengan browse
 - **Peta:** relief lereng dari DEM, batas desa, dan 22 blok misi. Untuk setiap blok yang sudah diproses: orthomosaic, titik durian, dan titik yang perlu dicek. Klik titik untuk melihat tinggi, lebar tajuk, dan alasan keputusannya.
 - **Panel:** jumlah per blok dan per kebun (dibandingkan dengan cacah lapangan), pilihan **Fusi vs YOLO saja**, ambang keyakinan, histogram tinggi, ringkasan evaluasi, dan tombol unduh GeoJSON/CSV.
 
-`proses_blok.py` memperbarui dashboard ini otomatis (semua `outputs/*/info_blok.json`). Untuk melihat tampilan lengkap sebelum ada hasil survei, jalankan `python tests/buat_demo_dashboard.py`. Hasilnya `outputs/dashboard/dashboard_contoh.html`, berisi data sintetis dengan tanda **"Contoh"**. Tambahkan `#hasil` di akhir alamat file untuk langsung membuka peta di blok yang sudah diolah.
+`proses_blok.py` memperbarui dashboard ini otomatis (semua `outputs/*/info_blok.json`). Untuk melihat tampilan lengkap sebelum ada hasil survei, jalankan `python tests/buat_demo_dashboard.py`. Hasilnya `outputs/dashboard/dashboard_contoh.html`, berisi data sintetis dengan tanda **"Contoh"**. Peta otomatis membuka blok yang sudah diolah (atau seluruh area blok misi kalau belum ada). Tambahkan `#desa` di akhir alamat file untuk membuka seluruh desa.
 
 ### D. Mode real-time (pemantauan di lapangan)
 ```

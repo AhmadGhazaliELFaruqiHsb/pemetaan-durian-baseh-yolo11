@@ -99,11 +99,31 @@ def relief(dem_path, crs):
     az, alt = np.radians(315), np.radians(45)
     shade = np.clip(np.sin(alt) * np.sin(slope) + np.cos(alt) * np.cos(slope) * np.cos(az - aspect), 0, 1)
     t = (z - z.min()) / max(np.ptp(z), 1)
-    low, high = np.array([206, 220, 204]), np.array([238, 241, 236])   # hijau kabut -> kabut terang di ketinggian
-    rgb = (low[None, None] * (1 - t[..., None]) + high[None, None] * t[..., None]) * (0.62 + 0.38 * shade[..., None])
+    low, high = np.array([172, 198, 166]), np.array([231, 236, 226])   # hijau lembah -> kabut terang di ketinggian
+    rgb = (low[None, None] * (1 - t[..., None]) + high[None, None] * t[..., None]) * (0.55 + 0.45 * shade[..., None])
     a = np.where(valid, 255, 0).astype(np.uint8)
     img = Image.fromarray(np.dstack([rgb.clip(0, 255).astype(np.uint8), a]), "RGBA")
-    return {"src": data_uri(img, quality=70), "b": b, "zmin": round(float(z.min())), "zmax": round(float(z.max()))}
+    return {"src": data_uri(img, quality=75), "b": b, "zmin": round(float(z.min())), "zmax": round(float(z.max())),
+            "kontur": kontur(z, b, res)}
+
+
+def kontur(z, b, res, step=25):
+    """Garis kontur tiap `step` m dari DEM (UTM) -> [{"z": tinggi, "l": [[x, y, x, y, ...], ...]}]."""
+    from contourpy import contour_generator
+    xs = b[0] + (np.arange(z.shape[1]) + 0.5) * res
+    ys = b[3] - (np.arange(z.shape[0]) + 0.5) * res
+    gen = contour_generator(xs, ys, z)
+    out = []
+    for lv in range(int(np.ceil(z.min() / step) * step), int(z.max()) + 1, step):
+        lines = []
+        for ln in gen.lines(lv):
+            if len(ln) < 4:
+                continue
+            ln = ln[::2] if len(ln) > 40 else ln          # cukup halus untuk tampilan, file tetap kecil
+            lines.append([round(float(v)) for v in ln.ravel()])
+        if lines:
+            out.append({"z": lv, "l": lines})
+    return out
 
 
 def read_csv(path):
