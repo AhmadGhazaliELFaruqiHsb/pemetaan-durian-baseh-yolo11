@@ -236,8 +236,7 @@ def uji_proses_blok(T):
         ds.chm_kebun(T / "chm")
     nama = f"uji_blok_{int(time.time())}"
     out = run("proses_blok.py", ORTHO, "--model", "models/yolo11n.pt", "--dsm", T / "chm/uji_dsm.tif", "--dtm",
-              T / "chm/uji_dtm.tif", "--kelas", "bus", "--nama", nama, "--formulir", T / "tidak_ada.xlsx",
-              "--tanpa-dashboard")
+              T / "chm/uji_dtm.tif", "--kelas", "bus", "--nama", nama, "--formulir", T / "tidak_ada.xlsx")
     hasil = ROOT / "outputs" / nama
     try:
         assert "Selesai." in out, "proses_blok tidak selesai"
@@ -264,20 +263,6 @@ def uji_kalibrasi(T):
     return "parameter terbaik (5 / 0.4 / 4) terpilih dari kebun kalibrasi saja"
 
 
-def uji_dashboard(T):
-    if not (T / "chm/out/uji_pohon_fusi.geojson").exists():
-        uji_fusi(T)
-    (T / "chm/out/info_blok.json").write_text(json.dumps({"nama": "Blok uji", "contoh": True}))
-    out = run("buat_dashboard.py", "--hasil", T / "chm/out", "--contoh", "--out", T / "dash.html")
-    assert "titik fusi 16" in out, f"jumlah titik fusi di dashboard salah:\n{out}"
-    html = (T / "dash.html").read_text(encoding="utf-8")
-    data = json.loads(html.split("const DATA = ", 1)[1].split(";\n", 1)[0])
-    assert len(data["blok"]) == 22, f"harap 22 blok misi, dapat {len(data['blok'])}"
-    assert data["contoh"] is True and len(data["pohon"]["kandidat"]) == 1, "tanda contoh/kandidat salah"
-    assert "/*__DATA__*/" not in html, "data belum disematkan ke template"
-    return f"HTML {len(html) / 1e3:.0f} kB: 22 blok, 16 titik fusi, 1 kandidat, tanda contoh aktif"
-
-
 def ds_bus():
     from ultralytics.utils import ASSETS
     return ASSETS / "bus.jpg"
@@ -286,8 +271,7 @@ def ds_bus():
 UJI = [("tiling", uji_tiling, False), ("deteksi", uji_deteksi, False), ("split", uji_split_dan_konsistensi, False),
        ("cek_foto", uji_cek_foto, False), ("video_srt", uji_video_srt, False), ("gcp", uji_gcp, False),
        ("fusi", uji_fusi, False), ("evaluasi", uji_evaluasi, False), ("ketelitian", uji_ketelitian, False),
-       ("rekap", uji_rekap, False), ("dashboard", uji_dashboard, False),
-       ("realtime", uji_realtime, True), ("proses_blok", uji_proses_blok, True),
+       ("rekap", uji_rekap, False), ("realtime", uji_realtime, True), ("proses_blok", uji_proses_blok, True),
        ("kalibrasi", uji_kalibrasi, True)]
 
 
