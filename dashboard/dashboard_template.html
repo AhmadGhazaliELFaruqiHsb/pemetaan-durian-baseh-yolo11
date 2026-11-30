@@ -8,28 +8,28 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #EEF3EF;
-  --surface: #FFFFFF;
-  --surface-2: #F6F9F7;
-  --border: #E2EAE4;
-  --border-strong: #CFDCD3;
-  --emerald: #1B5E42;
-  --emerald-hover: #144932;
-  --emerald-soft: #E8F3EE;
-  --emerald-mid: #2E7D5B;
-  --gold: #F0B400;
-  --gold-deep: #B57D00;
-  --gold-soft: #FEF7DF;
-  --sky: #0EA5E9;
+  --bg: #FBF7EA;
+  --surface: #FFFDF8;
+  --surface-2: #FCF6E3;
+  --border: #EFE4C4;
+  --border-strong: #DFCE9B;
+  --emerald: #C98200;
+  --emerald-hover: #A96B00;
+  --emerald-soft: #FEF3C7;
+  --emerald-mid: #E5A000;
+  --gold: #F6BE18;
+  --gold-deep: #9E6300;
+  --gold-soft: #FEF4C7;
+  --sky: #0284C7;
   --sky-soft: #E0F2FE;
-  --ink: #13221A;
-  --ink-2: #4A6355;
-  --ink-3: #7A9184;
+  --ink: #261C0A;
+  --ink-2: #665535;
+  --ink-3: #968562;
   --danger: #C53030;
   --danger-soft: #FEEBEB;
-  --shadow-sm: 0 2px 8px rgba(19, 34, 26, .06);
-  --shadow-md: 0 8px 24px rgba(19, 34, 26, .10);
-  --shadow-lg: 0 16px 40px rgba(19, 34, 26, .16);
+  --shadow-sm: 0 2px 8px rgba(74, 52, 10, .07);
+  --shadow-md: 0 8px 24px rgba(74, 52, 10, .11);
+  --shadow-lg: 0 16px 40px rgba(74, 52, 10, .17);
   --radius: 14px;
   --radius-sm: 10px;
 }
@@ -66,10 +66,10 @@ header {
 }
 .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
 .brand-icon {
-  width: 36px; height: 36px; border-radius: 10px; flex: none;
-  background: linear-gradient(135deg, var(--emerald), var(--emerald-mid));
-  display: grid; place-items: center; color: var(--gold);
-  box-shadow: 0 3px 10px rgba(27, 94, 66, .22);
+  width: 36px; height: 36px; border-radius: 11px; flex: none;
+  background: linear-gradient(135deg, #FFD447, #E09600);
+  display: grid; place-items: center; color: #3D2800;
+  box-shadow: 0 3px 10px rgba(224, 150, 0, .28);
 }
 .brand-text { min-width: 0; }
 header h1 {
@@ -113,20 +113,20 @@ header .sub {
 .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .kpi-hero {
   grid-column: 1 / -1;
-  background: linear-gradient(135deg, #164C35 0%, #236B4C 100%);
-  color: #fff; border-radius: var(--radius); padding: 14px 16px;
+  background: linear-gradient(135deg, #FBD13D 0%, #E8A200 100%);
+  color: #2B1D04; border-radius: var(--radius); padding: 14px 16px;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  box-shadow: 0 6px 18px rgba(27, 94, 66, .18);
+  box-shadow: 0 6px 18px rgba(217, 144, 0, .24);
 }
-.kpi-hero .label { font-size: .76rem; color: rgba(255, 255, 255, .78); font-weight: 500; }
+.kpi-hero .label { font-size: .76rem; color: rgba(43, 29, 4, .75); font-weight: 700; }
 .kpi-hero .val {
   font-size: 2rem; font-weight: 800; line-height: 1.05; letter-spacing: -.03em;
-  color: #FFE07D; font-variant-numeric: tabular-nums; margin-top: 2px;
+  color: #261903; font-variant-numeric: tabular-nums; margin-top: 2px;
 }
 .kpi-hero .pill {
   padding: 5px 10px; border-radius: 999px;
-  background: rgba(255, 255, 255, .14); color: #fff;
-  font-size: .74rem; font-weight: 600; white-space: nowrap;
+  background: rgba(255, 253, 245, .72); color: #5C3A00;
+  font-size: .74rem; font-weight: 700; white-space: nowrap;
   backdrop-filter: blur(4px);
 }
 .kpi-card {
@@ -198,8 +198,8 @@ header .sub {
   transition: all .15s;
 }
 .seg button[aria-pressed="true"] {
-  background: var(--emerald); color: #fff;
-  box-shadow: 0 2px 6px rgba(27, 94, 66, .22);
+  background: linear-gradient(135deg, #F7C72A, #E29B00); color: #261903;
+  box-shadow: 0 2px 6px rgba(217, 144, 0, .25);
 }
 .seg button:disabled { opacity: .4; cursor: not-allowed; }
 
@@ -317,11 +317,11 @@ table.eval td.n.best { color: var(--emerald); }
 .unduh { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .unduh button {
   display: flex; align-items: center; justify-content: center; gap: 7px;
-  border: 1.5px solid var(--emerald); background: var(--surface); color: var(--emerald);
+  border: 1.5px solid var(--gold-deep); background: var(--surface); color: var(--gold-deep);
   border-radius: 10px; padding: 9px 10px; font-weight: 700; cursor: pointer;
   font-size: .8rem; transition: all .15s;
 }
-.unduh button:hover { background: var(--emerald); color: #fff; }
+.unduh button:hover { background: var(--gold); border-color: var(--gold); color: #261903; }
 .kaki {
   margin: 14px 0 0; font-size: .73rem; color: var(--ink-3); line-height: 1.45;
   padding: 0 2px;
@@ -330,8 +330,8 @@ table.eval td.n.best { color: var(--emerald); }
 /* ---------- Map Area ---------- */
 .peta {
   position: relative; overflow: hidden; touch-action: none;
-  background-color: #E7EEE8;
-  background-image: radial-gradient(rgba(27, 94, 66, .08) 1px, transparent 1px);
+  background-color: #F6F0DE;
+  background-image: radial-gradient(rgba(180, 122, 0, .12) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 svg#map { width: 100%; height: 100%; display: block; cursor: grab; }
@@ -412,11 +412,11 @@ circle[data-k] { cursor: pointer; }
 
 .tip {
   position: absolute; z-index: 4; pointer-events: none;
-  background: rgba(19, 34, 26, .92); color: #fff;
+  background: rgba(38, 28, 10, .93); color: #FFFDF8;
   border-radius: 10px; padding: 7px 11px; font-size: .78rem; line-height: 1.4;
   display: none; white-space: nowrap; box-shadow: var(--shadow-md);
 }
-.tip b { color: #FFE07D; }
+.tip b { color: #FFD859; }
 
 .popup {
   position: absolute; z-index: 5; width: 274px;
@@ -448,10 +448,10 @@ circle[data-k] { cursor: pointer; }
 .popup .gmaps {
   display: flex; align-items: center; justify-content: center; gap: 6px;
   padding: 8px 12px; border-radius: 9px;
-  background: var(--emerald); color: #fff; text-decoration: none;
-  font-weight: 700; font-size: .8rem; transition: background .15s;
+  background: linear-gradient(135deg, #F6C324, #E09900); color: #261903; text-decoration: none;
+  font-weight: 800; font-size: .8rem; transition: filter .15s;
 }
-.popup .gmaps:hover { background: var(--emerald-hover); }
+.popup .gmaps:hover { filter: brightness(.95); }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
@@ -471,10 +471,12 @@ circle[data-k] { cursor: pointer; }
   <header>
     <div class="brand">
       <div class="brand-icon" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 22v-7"/>
-          <path d="M12 15c-4.5 0-7-2.8-7-6.5C5 5.2 8 3 12 2c4 1 7 3.2 7 6.5 0 3.7-2.5 6.5-7 6.5z"/>
-          <path d="M12 7v4"/>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v3"/>
+          <path d="M12 6l2.4 1.2 2.6-.3 1.2 2.3 2.1 1.6-.6 2.5.9 2.4-2.1 1.5-.8 2.4-2.6.1L12 21l-3.1-1.3-2.6-.1-.8-2.4-2.1-1.5.9-2.4-.6-2.5 2.1-1.6L7 6.9l2.6.3L12 6z"/>
+          <circle cx="10.2" cy="12.5" r=".9" fill="currentColor"/>
+          <circle cx="13.8" cy="12.5" r=".9" fill="currentColor"/>
+          <circle cx="12" cy="15.5" r=".9" fill="currentColor"/>
         </svg>
       </div>
       <div class="brand-text">
@@ -674,14 +676,14 @@ if (DATA.relief && DATA.batas.length) {
   (DATA.relief.kontur || []).forEach(k => {
     const indeks = k.z % 100 === 0;
     const d = k.l.map(a => { let s = "M"; for (let i = 0; i < a.length; i += 2) s += (i ? "L" : "") + a[i] + "," + (-a[i + 1]); return s; }).join("");
-    el("path", { d, fill: "none", stroke: "#1B5E42", "stroke-opacity": indeks ? .34 : .15, "stroke-width": indeks ? 1.15 : .65,
+    el("path", { d, fill: "none", stroke: "#8A5E00", "stroke-opacity": indeks ? .34 : .15, "stroke-width": indeks ? 1.15 : .65,
       "vector-effect": "non-scaling-stroke" }, dalam).appendChild(el("title", {})).textContent = k.z + " mdpl";
   });
 }
 DATA.hasil.forEach(h => { if (h.ortho) img(gOrtho, h.ortho); });
 DATA.batas.forEach(xy => {
-  el("path", { d: pathOf(xy), fill: "none", stroke: "#FFFFFF", "stroke-width": 6, "stroke-opacity": .85, "vector-effect": "non-scaling-stroke" }, gBatas);
-  el("path", { d: pathOf(xy), fill: "none", stroke: "#1B5E42", "stroke-width": 2.4, "vector-effect": "non-scaling-stroke" }, gBatas);
+  el("path", { d: pathOf(xy), fill: "none", stroke: "#FFFFFF", "stroke-width": 6, "stroke-opacity": .88, "vector-effect": "non-scaling-stroke" }, gBatas);
+  el("path", { d: pathOf(xy), fill: "none", stroke: "#9E6300", "stroke-width": 2.4, "vector-effect": "non-scaling-stroke" }, gBatas);
 });
 
 const hitungBlok = new Map();
@@ -820,10 +822,10 @@ const mini = document.getElementById("mini-svg");
 const mPad = (extDesa[3] - extDesa[1]) * 0.05;
 mini.setAttribute("viewBox", `${extDesa[0] - mPad} ${-extDesa[3] - mPad} ${extDesa[2] - extDesa[0] + 2 * mPad} ${extDesa[3] - extDesa[1] + 2 * mPad}`);
 mini.setAttribute("preserveAspectRatio", "xMidYMid meet");
-DATA.batas.forEach(xy => el("path", { d: pathOf(xy), fill: "#DCEAE1", stroke: "#1B5E42", "stroke-width": 1.2, "vector-effect": "non-scaling-stroke" }, mini));
-DATA.blok.forEach((b, i) => el("path", { d: b.rings.map(pathOf).join(""), fill: hitungBlok.has(i) ? "#F0B400" : "#FFFFFF",
-  stroke: "#90A89B", "stroke-width": .6, "vector-effect": "non-scaling-stroke" }, mini));
-const kotak = el("rect", { fill: "rgba(27,94,66,.12)", stroke: "#1B5E42", "stroke-width": 2, "vector-effect": "non-scaling-stroke" }, mini);
+DATA.batas.forEach(xy => el("path", { d: pathOf(xy), fill: "#F9ECC5", stroke: "#9E6300", "stroke-width": 1.2, "vector-effect": "non-scaling-stroke" }, mini));
+DATA.blok.forEach((b, i) => el("path", { d: b.rings.map(pathOf).join(""), fill: hitungBlok.has(i) ? "#F6BE18" : "#FFFFFF",
+  stroke: "#B8A26A", "stroke-width": .6, "vector-effect": "non-scaling-stroke" }, mini));
+const kotak = el("rect", { fill: "rgba(217,144,0,.16)", stroke: "#9E6300", "stroke-width": 2, "vector-effect": "non-scaling-stroke" }, mini);
 function miniKotak() {
   const x0 = Math.max(vb.x, extDesa[0] - mPad), x1 = Math.min(vb.x + vb.w, extDesa[2] + mPad);
   const y0 = Math.max(vb.y, -extDesa[3] - mPad), y1 = Math.min(vb.y + vb.h, -extDesa[1] + mPad);
@@ -898,12 +900,12 @@ function histogram(vals) {
   let s = `<svg class="histo" viewBox="0 0 ${W} ${H + 22}" role="img" aria-label="Sebaran tinggi pohon">`;
   bins.forEach((c, i) => {
     const h = c ? Math.max(4, c / mx * H) : 0;
-    s += `<rect x="${i * bw + 3}" y="${H - h}" width="${bw - 6}" height="${h}" fill="#2E7D5B" rx="4"><title>${i * 5}–${i * 5 + 5} m: ${c} pohon</title></rect>`;
-    if (c) s += `<text x="${i * bw + bw / 2}" y="${H - h - 5}" fill="#13221A" font-weight="700" font-size="10.5" text-anchor="middle">${c}</text>`;
+    s += `<rect x="${i * bw + 3}" y="${H - h}" width="${bw - 6}" height="${h}" fill="#E8A200" rx="4"><title>${i * 5}–${i * 5 + 5} m: ${c} pohon</title></rect>`;
+    if (c) s += `<text x="${i * bw + bw / 2}" y="${H - h - 5}" fill="#261C0A" font-weight="700" font-size="10.5" text-anchor="middle">${c}</text>`;
   });
-  s += `<line x1="0" x2="${W}" y1="${H + .5}" y2="${H + .5}" stroke="#CFDCD3"/>`;
+  s += `<line x1="0" x2="${W}" y1="${H + .5}" y2="${H + .5}" stroke="#DFCE9B"/>`;
   for (let i = 0; i <= nb; i += Math.max(1, Math.round(nb / 5)))
-    s += `<text x="${i * bw}" y="${H + 16}" fill="#7A9184" font-size="10" font-weight="600" text-anchor="${i === 0 ? "start" : i === nb ? "end" : "middle"}">${i * 5} m</text>`;
+    s += `<text x="${i * bw}" y="${H + 16}" fill="#968562" font-size="10" font-weight="600" text-anchor="${i === 0 ? "start" : i === nb ? "end" : "middle"}">${i * 5} m</text>`;
   return s + "</svg>";
 }
 function ringkasEval(m) {
