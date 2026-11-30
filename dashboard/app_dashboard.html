@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Deteksi Pohon Durian — YOLO11</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FBF7EA;
+  --surface: #FFFDF8;
+  --surface-2: #FCF6E3;
+  --border: #EFE4C4;
+  --border-strong: #DFCE9B;
+  --gold: #F6BE18;
+  --gold-bright: #FFD23F;
+  --gold-deep: #A66800;
+  --gold-soft: #FEF3C7;
+  --green: #1F7A4C;
+  --green-soft: #E6F6EC;
+  --red: #C53030;
+  --red-soft: #FEEBEB;
+  --ink: #261C0A;
+  --ink-2: #665535;
+  --ink-3: #968562;
+  --shadow-sm: 0 2px 10px rgba(74, 52, 10, .06);
+  --shadow-md: 0 10px 30px rgba(74, 52, 10, .10);
+  --radius: 16px;
+  --radius-sm: 11px;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; min-height: 100%;
+  background: var(--bg); color: var(--ink);
+  font-family: "Plus Jakarta Sans", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 14.5px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; }
+:focus-visible { outline: 2.5px solid var(--gold); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* ---------- Header ---------- */
+header {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(255, 253, 248, .92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  max-width: 1280px; margin: 0 auto;
+  padding: 10px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand { display: flex; align-items: center; gap: 11px; }
+.brand-icon {
+  width: 38px; height: 38px; border-radius: 12px; flex: none;
+  background: linear-gradient(135deg, var(--gold-bright), #E09600);
+  display: grid; place-items: center; color: #3A2500;
+  box-shadow: 0 4px 12px rgba(224, 150, 0, .28);
+}
+.brand h1 { margin: 0; font-size: 1.04rem; font-weight: 800; letter-spacing: -.015em; }
+.brand .sub { font-size: .76rem; color: var(--ink-2); }
+
+.mode-nav {
+  display: inline-flex; gap: 4px; padding: 4px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.mode-nav button {
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 0; border-radius: 9px; padding: 8px 15px;
+  background: transparent; color: var(--ink-2);
+  font-size: .84rem; font-weight: 700; cursor: pointer;
+  transition: all .15s;
+}
+.mode-nav button:hover { color: var(--ink); }
+.mode-nav button[aria-selected="true"] {
+  background: linear-gradient(135deg, #FBD13D, #E8A200);
+  color: #261903; box-shadow: 0 2px 8px rgba(217, 144, 0, .25);
+}
+
+.hw-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  font-size: .76rem; font-weight: 700; color: var(--ink-2); white-space: nowrap;
+}
+.hw-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+
+/* ---------- Main Grid ---------- */
+main {
+  max-width: 1280px; margin: 0 auto;
+  padding: 20px;
+  display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+  gap: 20px; align-items: start;
+}
+
+/* ---------- Left Stage ---------- */
+.stage-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.verdict {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 15px; border-radius: 12px; margin-bottom: 12px;
+  background: var(--surface-2); border: 1.5px solid var(--border);
+  transition: all .2s;
+}
+.verdict.ada {
+  background: linear-gradient(135deg, #FDE047 0%, #F5B700 100%);
+  border-color: #D99200; color: #261903;
+  box-shadow: 0 4px 16px rgba(232, 162, 0, .24);
+}
+.verdict.tidak {
+  background: var(--surface-2); border-color: var(--border-strong); color: var(--ink-2);
+}
+.verdict.error {
+  background: var(--red-soft); border-color: #F5B7B7; color: var(--red);
+}
+.verdict-left { display: flex; align-items: center; gap: 10px; }
+.verdict-dot {
+  width: 11px; height: 11px; border-radius: 50%; flex: none;
+  background: var(--ink-3);
+}
+.verdict.ada .verdict-dot {
+  background: #261903; box-shadow: 0 0 0 4px rgba(38, 25, 3, .16);
+}
+.verdict.error .verdict-dot { background: var(--red); }
+.verdict-title { font-weight: 800; font-size: .95rem; line-height: 1.2; }
+.verdict-sub { font-size: .78rem; opacity: .82; margin-top: 1px; }
+.verdict-pill {
+  padding: 5px 11px; border-radius: 999px;
+  background: rgba(255, 253, 245, .75); color: var(--ink);
+  font-size: .78rem; font-weight: 800; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.viewport {
+  position: relative; aspect-ratio: 16 / 9; width: 100%;
+  background: #1B160C; border-radius: 13px; overflow: hidden;
+  display: grid; place-items: center;
+}
+.viewport img, .viewport video {
+  width: 100%; height: 100%; object-fit: contain; display: block;
+}
+.live-badge {
+  position: absolute; left: 12px; top: 12px;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: 999px;
+  background: rgba(27, 22, 12, .78); color: #fff;
+  font-size: .74rem; font-weight: 800; letter-spacing: .04em;
+  backdrop-filter: blur(6px);
+}
+.live-badge i {
+  width: 8px; height: 8px; border-radius: 50%; background: #EF4444;
+  animation: pulse 1.3s infinite;
+}
+.fps-badge {
+  position: absolute; right: 12px; top: 12px;
+  padding: 5px 10px; border-radius: 999px;
+  background: rgba(27, 22, 12, .76); color: #FFE07D;
+  font-size: .74rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(6px);
+}
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+.empty-stage {
+  text-align: center; color: #EAE0C8; padding: 24px; max-width: 420px;
+}
+.empty-stage .icon-ring {
+  width: 58px; height: 58px; margin: 0 auto 12px; border-radius: 18px;
+  background: rgba(246, 190, 24, .16); color: var(--gold-bright);
+  display: grid; place-items: center;
+}
+.empty-stage h3 { margin: 0 0 6px; font-size: 1rem; color: #FFFDF8; }
+.empty-stage p { margin: 0; font-size: .82rem; color: #BFB295; }
+
+/* Upload Dropzone */
+.dropzone {
+  width: 100%; height: 100%; padding: 28px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; cursor: pointer;
+  background: #FFFDF6; color: var(--ink);
+  border: 2px dashed var(--border-strong); border-radius: 13px;
+  transition: all .15s;
+}
+.dropzone:hover, .dropzone.drag {
+  background: var(--gold-soft); border-color: var(--gold-deep);
+}
+.dropzone .icon-ring {
+  width: 58px; height: 58px; border-radius: 18px; margin-bottom: 12px;
+  background: linear-gradient(135deg, var(--gold-bright), #E8A200);
+  color: #2B1D04; display: grid; place-items: center;
+  box-shadow: 0 6px 16px rgba(232, 162, 0, .24);
+}
+.dropzone h3 { margin: 0 0 5px; font-size: 1rem; font-weight: 800; }
+.dropzone p { margin: 0; font-size: .82rem; color: var(--ink-2); }
+.dropzone .formats {
+  margin-top: 12px; padding: 4px 12px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  font-size: .74rem; font-weight: 700; color: var(--ink-2);
+}
+
+.proc-bar-wrap {
+  margin-top: 12px; padding: 10px 12px; border-radius: 11px;
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+.proc-top {
+  display: flex; justify-content: space-between; font-size: .8rem; font-weight: 700;
+  margin-bottom: 6px;
+}
+.prog-track {
+  height: 8px; border-radius: 99px; background: var(--border); overflow: hidden;
+}
+.prog-fill {
+  height: 100%; width: 0%; border-radius: 99px;
+  background: linear-gradient(90deg, #E8A200, #FFD23F);
+  transition: width .2s ease;
+}
+
+/* ---------- Right Sidebar Cards ---------- */
+.side { display: flex; flex-direction: column; gap: 14px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.card h2 {
+  margin: 0 0 12px; font-size: .88rem; font-weight: 800; color: var(--ink);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card h2 .subtag { font-size: .74rem; color: var(--ink-3); font-weight: 600; }
+
+/* Stats */
+.kpi-hero {
+  background: linear-gradient(135deg, #FBD13D 0%, #E8A200 100%);
+  color: #261903; border-radius: 13px; padding: 14px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 10px;
+  box-shadow: 0 5px 16px rgba(217, 144, 0, .22);
+}
+.kpi-hero .lbl { font-size: .76rem; font-weight: 700; opacity: .78; }
+.kpi-hero .big {
+  font-size: 1.95rem; font-weight: 800; line-height: 1.08;
+  font-variant-numeric: tabular-nums; margin-top: 2px;
+}
+.kpi-hero .tag {
+  padding: 5px 10px; border-radius: 999px;
+  background: rgba(255, 253, 245, .74); color: #5C3A00;
+  font-size: .74rem; font-weight: 800; white-space: nowrap;
+}
+.mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mini-box {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 12px;
+}
+.mini-box .num {
+  font-size: 1.2rem; font-weight: 800; color: var(--ink);
+  font-variant-numeric: tabular-nums; line-height: 1.15;
+}
+.mini-box .lbl { font-size: .74rem; color: var(--ink-2); margin-top: 2px; }
+
+/* Form controls */
+.field { margin-bottom: 12px; }
+.field:last-child { margin-bottom: 0; }
+.field label {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: .8rem; font-weight: 700; color: var(--ink-2); margin-bottom: 5px;
+}
+select, input[type="text"] {
+  width: 100%; padding: 9px 11px; border-radius: 10px;
+  border: 1.5px solid var(--border-strong); background: var(--surface);
+  color: var(--ink); font-size: .83rem; font-weight: 600;
+}
+select:focus, input[type="text"]:focus { border-color: var(--gold-deep); outline: none; }
+.row-inline { display: flex; gap: 7px; }
+.row-inline select { flex: 1; min-width: 0; }
+
+.val-chip {
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--gold-soft); color: var(--gold-deep);
+  font-size: .75rem; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+input[type="range"] { width: 100%; accent-color: #D99000; cursor: pointer; }
+
+.check-row {
+  display: flex; align-items: center; gap: 8px;
+  font-size: .81rem; font-weight: 600; color: var(--ink-2);
+  cursor: pointer; margin: 10px 0 14px;
+}
+.check-row input { width: 16px; height: 16px; accent-color: #D99000; cursor: pointer; }
+
+.note-box {
+  margin-top: 8px; padding: 9px 11px; border-radius: 10px;
+  background: var(--gold-soft); border: 1px solid #F3D97C;
+  font-size: .76rem; color: #5C3A00; line-height: 1.45;
+}
+
+/* Buttons */
+.btn-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 10px 14px; border-radius: 11px; border: 0;
+  font-size: .84rem; font-weight: 800; cursor: pointer;
+  transition: transform .1s, filter .15s, background .15s;
+  text-decoration: none;
+}
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .48; cursor: not-allowed; }
+.btn-primary {
+  background: linear-gradient(135deg, #FBD13D, #E29B00); color: #261903;
+  box-shadow: 0 4px 14px rgba(226, 155, 0, .28);
+}
+.btn-primary:hover:not(:disabled) { filter: brightness(.96); }
+.btn-danger {
+  background: var(--red); color: #fff;
+  box-shadow: 0 4px 14px rgba(197, 48, 48, .24);
+}
+.btn-danger:hover:not(:disabled) { filter: brightness(.94); }
+.btn-soft {
+  background: var(--surface-2); color: var(--ink);
+  border: 1.5px solid var(--border-strong);
+}
+.btn-soft:hover:not(:disabled) { background: var(--gold-soft); border-color: var(--gold-deep); }
+.btn-dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+/* Guide Steps */
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.steps li {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: .8rem; color: var(--ink-2); line-height: 1.4;
+}
+.steps span {
+  width: 22px; height: 22px; border-radius: 50%; flex: none;
+  background: var(--gold-soft); color: var(--gold-deep);
+  font-size: .74rem; font-weight: 800; display: grid; place-items: center;
+}
+
+@media (max-width: 960px) {
+  .header-inner { flex-wrap: wrap; }
+  main { grid-template-columns: 1fr; padding: 14px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v3"/>
+          <path d="M12 6l2.4 1.2 2.6-.3 1.2 2.3 2.1 1.6-.6 2.5.9 2.4-2.1 1.5-.8 2.4-2.6.1L12 21l-3.1-1.3-2.6-.1-.8-2.4-2.1-1.5.9-2.4-.6-2.5 2.1-1.6L7 6.9l2.6.3L12 6z"/>
+          <circle cx="10.2" cy="12.5" r=".9" fill="currentColor"/>
+          <circle cx="13.8" cy="12.5" r=".9" fill="currentColor"/>
+          <circle cx="12" cy="15.5" r=".9" fill="currentColor"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Dashboard Deteksi Pohon Durian</h1>
+        <div class="sub">Monitoring Drone (USB-to-HDMI) &amp; Upload Video &middot; YOLO11</div>
+      </div>
+    </div>
+
+    <nav class="mode-nav" role="tablist" aria-label="Mode Dashboard">
+      <button role="tab" id="nav-live" aria-selected="true" onclick="pilihMode('live')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="15" height="10" rx="2"/><polygon points="22 7 17 12 22 17 22 7"/></svg>
+        Monitoring Drone
+      </button>
+      <button role="tab" id="nav-upload" aria-selected="false" onclick="pilihMode('upload')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Upload Video
+      </button>
+    </nav>
+
+    <div class="hw-chip" id="hw-chip"><span class="hw-dot"></span>Memuat...</div>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== KOLOM KIRI: LAYAR VIDEO ==================== -->
+  <section class="stage-card">
+    <div class="verdict" id="verdict">
+      <div class="verdict-left">
+        <span class="verdict-dot"></span>
+        <div>
+          <div class="verdict-title" id="verdict-title">Siap Monitoring Drone</div>
+          <div class="verdict-sub" id="verdict-sub">Sambungkan remote drone via USB-to-HDMI lalu klik Mulai Monitoring</div>
+        </div>
+      </div>
+      <span class="verdict-pill" id="verdict-pill">Standby</span>
+    </div>
+
+    <!-- Stage Live -->
+    <div id="stage-live">
+      <div class="viewport">
+        <div class="empty-stage" id="live-empty">
+          <div class="icon-ring">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="15" height="10" rx="2"/><polygon points="22 7 17 12 22 17 22 7"/></svg>
+          </div>
+          <h3>Tampilan Drone Belum Aktif</h3>
+          <p>Hubungkan kabel HDMI dari remote drone ke USB Capture Card di laptop, pilih perangkat di panel kanan, lalu tekan <b>Mulai Monitoring</b>.</p>
+        </div>
+        <img id="live-img" alt="Live stream deteksi pohon durian" hidden>
+        <span class="live-badge" id="live-badge" hidden><i></i>LIVE DRONE</span>
+        <span class="fps-badge" id="fps-badge" hidden>0 FPS</span>
+      </div>
+    </div>
+
+    <!-- Stage Upload -->
+    <div id="stage-upload" hidden>
+      <div class="viewport" id="upload-viewport">
+        <label class="dropzone" id="dropzone" for="file-input">
+          <div class="icon-ring">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <h3>Pilih atau Seret Video Drone ke Sini</h3>
+          <p>Sistem akan mendeteksi otomatis apakah terdapat pohon durian di dalam video</p>
+          <span class="formats">MP4 &middot; MOV &middot; AVI &middot; MKV</span>
+        </label>
+        <input type="file" id="file-input" accept="video/*,.mp4,.mov,.avi,.mkv" hidden>
+        <img id="upload-preview" alt="Pratinjau deteksi video" hidden>
+        <video id="upload-video" controls playsinline hidden></video>
+      </div>
+
+      <div class="proc-bar-wrap" id="proc-wrap" hidden>
+        <div class="proc-top">
+          <span id="proc-text">Memproses video dengan YOLO11...</span>
+          <span id="proc-pct">0%</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="proc-fill"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== KOLOM KANAN: KONTROL & STATISTIK ==================== -->
+  <aside class="side">
+    <!-- Card 1: Ringkasan Deteksi -->
+    <div class="card">
+      <h2>Hasil Deteksi <span class="subtag" id="stat-mode-tag">Real-Time</span></h2>
+      <div class="kpi-hero">
+        <div>
+          <div class="lbl" id="kpi-lbl">Durian Terdeteksi di Layar</div>
+          <div class="big" id="kpi-big">0</div>
+        </div>
+        <span class="tag" id="kpi-tag">Menunggu</span>
+      </div>
+      <div class="mini-stats">
+        <div class="mini-box">
+          <div class="num" id="stat-1-num">0</div>
+          <div class="lbl" id="stat-1-lbl">Total Durian Unik</div>
+        </div>
+        <div class="mini-box">
+          <div class="num" id="stat-2-num">0%</div>
+          <div class="lbl" id="stat-2-lbl">Keyakinan Tertinggi</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Pengaturan & Aksi -->
+    <div class="card">
+      <h2>Pengaturan Deteksi <span class="subtag">YOLO11</span></h2>
+
+      <div class="field">
+        <label for="model-sel">Model YOLO11</label>
+        <select id="model-sel"></select>
+        <div class="note-box" id="model-note" hidden>
+          <b>Catatan:</b> <code>yolo11n.pt</code> adalah bobot dasar COCO (80 benda umum). Untuk mendeteksi khusus kelas <b>durian</b>, pilih model terlatih (<code>best.pt</code>) atau latih <code>yolo11n.pt</code> dengan dataset durian.
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="conf-slider">
+          <span>Ambang Keyakinan (Confidence)</span>
+          <span class="val-chip" id="conf-val">35%</span>
+        </label>
+        <input type="range" id="conf-slider" min="0.1" max="0.9" step="0.05" value="0.35">
+      </div>
+
+      <!-- Kontrol Khusus Live -->
+      <div id="ctrl-live">
+        <div class="field">
+          <label for="cam-sel">Input Remote Drone (USB-to-HDMI)</label>
+          <div class="row-inline">
+            <select id="cam-sel">
+              <option value="1">Device 1 — USB-to-HDMI Capture Card</option>
+              <option value="0">Device 0 — Webcam Laptop / Kamera Utama</option>
+              <option value="2">Device 2 — Perangkat Video #2</option>
+              <option value="custom">Input Manual (Indeks / URL RTMP)...</option>
+            </select>
+            <button type="button" class="btn btn-soft" id="btn-scan" onclick="scanKamera()" title="Pindai kamera & USB Capture Card">Pindai</button>
+          </div>
+        </div>
+
+        <div class="field" id="custom-src-wrap" hidden>
+          <label for="custom-src">Sumber Manual (angka indeks atau rtmp://...)</label>
+          <input type="text" id="custom-src" placeholder="Contoh: 1 atau rtmp://127.0.0.1:1935/drone">
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" id="chk-save">
+          Simpan rekaman hasil monitoring (.mp4)
+        </label>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-toggle-live" onclick="toggleLive()">
+            Mulai Monitoring
+          </button>
+          <button type="button" class="btn btn-soft" id="btn-reset" onclick="resetHitungan()" title="Reset total hitungan">
+            Reset
+          </button>
+        </div>
+
+        <div id="live-saved-wrap" style="margin-top:10px" hidden>
+          <a class="btn btn-soft" id="live-saved-link" style="width:100%" download>Unduh Rekaman Live (.mp4)</a>
+        </div>
+      </div>
+
+      <!-- Kontrol Khusus Upload -->
+      <div id="ctrl-upload" hidden>
+        <button type="button" class="btn btn-primary" id="btn-pick-file" style="width:100%" onclick="document.getElementById('file-input').click()">
+          Pilih File Video &amp; Deteksi
+        </button>
+        <div class="btn-dl" id="upload-dl" hidden>
+          <a class="btn btn-soft" id="dl-video" download>Unduh Video (.mp4)</a>
+          <a class="btn btn-soft" id="dl-csv" download>Unduh Log (.csv)</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Panduan USB-to-HDMI -->
+    <div class="card" id="card-guide">
+      <h2>Sambung Remote Drone <span class="subtag">USB-to-HDMI</span></h2>
+      <ol class="steps">
+        <li><span>1</span>Hubungkan kabel HDMI dari port <b>HDMI Out</b> remote drone ke <b>USB-to-HDMI Capture Card</b>.</li>
+        <li><span>2</span>Colokkan USB Capture Card ke port USB laptop, lalu klik tombol <b>Pindai</b> di atas.</li>
+        <li><span>3</span>Pilih perangkat Capture Card (biasanya <b>Device 1</b>) dan tekan <b>Mulai Monitoring</b>.</li>
+      </ol>
+    </div>
+  </aside>
+</main>
+
+<script>
+const S = { mode: "live", liveRunning: false, pollLive: null, pollUpload: null, models: [] };
+
+const $ = id => document.getElementById(id);
+
+function pilihMode(mode) {
+  S.mode = mode;
+  $("nav-live").setAttribute("aria-selected", mode === "live");
+  $("nav-upload").setAttribute("aria-selected", mode === "upload");
+  $("stage-live").hidden = mode !== "live";
+  $("stage-upload").hidden = mode !== "upload";
+  $("ctrl-live").hidden = mode !== "live";
+  $("ctrl-upload").hidden = mode !== "upload";
+  $("card-guide").hidden = mode !== "live";
+  $("stat-mode-tag").textContent = mode === "live" ? "Real-Time" : "Video Manual";
+
+  if (mode === "live") {
+    $("kpi-lbl").textContent = "Durian Terdeteksi di Layar";
+    $("stat-1-lbl").textContent = "Total Durian Unik";
+    $("stat-2-lbl").textContent = "Keyakinan Tertinggi";
+    refreshLiveStatus();
+  } else {
+    $("kpi-lbl").textContent = "Total Pohon Durian (Video)";
+    $("stat-1-lbl").textContent = "Frame Berisi Durian";
+    $("stat-2-lbl").textContent = "Rata-rata Keyakinan";
+    refreshUploadStatus();
+  }
+}
+
+function setVerdict(kind, title, sub, pill) {
+  const v = $("verdict");
+  v.className = "verdict" + (kind ? " " + kind : "");
+  $("verdict-title").textContent = title;
+  $("verdict-sub").textContent = sub;
+  $("verdict-pill").textContent = pill;
+}
+
+function cekCatatanModel() {
+  const sel = $("model-sel").value;
+  const m = S.models.find(x => x.path === sel);
+  $("model-note").hidden = !m || m.is_trained;
+}
+
+async function muatInfo() {
+  const r = await fetch("/api/info");
+  const d = await r.json();
+  $("hw-chip").innerHTML = `<span class="hw-dot"></span>${d.device}: ${d.gpu_name}`;
+  S.models = d.models || [];
+  const sel = $("model-sel");
+  sel.innerHTML = S.models.map(m =>
+    `<option value="${m.path}">${m.label} (${m.size_mb} MB)</option>`
+  ).join("");
+  if (d.default_model) sel.value = d.default_model;
+  cekCatatanModel();
+  if (d.stream && d.stream.running) {
+    tampilkanLiveAktif();
+  }
+  scanKamera(true);
+}
+
+async function scanKamera(diam = false) {
+  const btn = $("btn-scan");
+  btn.disabled = true;
+  btn.textContent = "...";
+  try {
+    const r = await fetch("/api/cameras");
+    const d = await r.json();
+    const sel = $("cam-sel");
+    const prev = sel.value;
+    const opts = (d.cameras || []).map(c => `<option value="${c.index}">${c.label}</option>`);
+    if (!opts.length) {
+      opts.push(`<option value="1">Device 1 — USB-to-HDMI Capture Card (Default)</option>`);
+      opts.push(`<option value="0">Device 0 — Webcam Laptop</option>`);
+    }
+    opts.push(`<option value="custom">Input Manual (Indeks / URL RTMP)...</option>`);
+    sel.innerHTML = opts.join("");
+    if (d.cameras && d.cameras.length > 1) {
+      sel.value = String(d.cameras[1].index); // Utamakan Capture Card (device ke-2) jika terdeteksi
+    } else if (prev && [...sel.options].some(o => o.value === prev)) {
+      sel.value = prev;
+    }
+    if (!diam && d.cameras) {
+      setVerdict("", `Ditemukan ${d.cameras.length} perangkat video`,
+        d.cameras.length ? "Pilih perangkat USB-to-HDMI lalu klik Mulai Monitoring." : "Belum ada perangkat terdeteksi; pastikan USB-to-HDMI terpasang.",
+        "Scan Selesai");
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Pindai";
+  }
+}
+
+$("cam-sel").onchange = () => {
+  $("custom-src-wrap").hidden = $("cam-sel").value !== "custom";
+};
+$("model-sel").onchange = cekCatatanModel;
+$("conf-slider").oninput = () => {
+  const v = +$("conf-slider").value;
+  $("conf-val").textContent = Math.round(v * 100) + "%";
+  if (S.liveRunning) {
+    fetch("/api/stream/config", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ conf: v })
+    });
+  }
+};
+
+function tampilkanLiveAktif() {
+  S.liveRunning = true;
+  const btn = $("btn-toggle-live");
+  btn.textContent = "Berhenti Monitoring";
+  btn.className = "btn btn-danger";
+  $("live-empty").hidden = true;
+  $("live-img").hidden = false;
+  $("live-img").src = "/api/stream/feed?t=" + Date.now();
+  $("live-badge").hidden = false;
+  $("fps-badge").hidden = false;
+  if (!S.pollLive) S.pollLive = setInterval(refreshLiveStatus, 450);
+}
+
+function tampilkanLiveBerhenti() {
+  S.liveRunning = false;
+  const btn = $("btn-toggle-live");
+  btn.textContent = "Mulai Monitoring";
+  btn.className = "btn btn-primary";
+  $("live-img").hidden = true;
+  $("live-img").src = "";
+  $("live-empty").hidden = false;
+  $("live-badge").hidden = true;
+  $("fps-badge").hidden = true;
+  if (S.pollLive) { clearInterval(S.pollLive); S.pollLive = null; }
+}
+
+async function toggleLive() {
+  if (S.liveRunning) {
+    await fetch("/api/stream/stop", { method: "POST" });
+    tampilkanLiveBerhenti();
+    await refreshLiveStatus();
+    return;
+  }
+  const src = $("cam-sel").value === "custom" ? $("custom-src").value.trim() : $("cam-sel").value;
+  if (!src) {
+    setVerdict("error", "Sumber video kosong", "Masukkan indeks perangkat atau URL RTMP terlebih dahulu.", "Periksa Input");
+    return;
+  }
+  $("live-saved-wrap").hidden = true;
+  setVerdict("", "Menghubungkan perangkat...", "Memuat model YOLO11 dan membuka sinyal USB-to-HDMI...", "Memulai");
+  const r = await fetch("/api/stream/start", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      source: src,
+      model: $("model-sel").value,
+      conf: +$("conf-slider").value,
+      save_video: $("chk-save").checked
+    })
+  });
+  const d = await r.json();
+  if (d.error) {
+    setVerdict("error", "Gagal memulai monitoring", d.error, "Error");
+    return;
+  }
+  tampilkanLiveAktif();
+}
+
+async function resetHitungan() {
+  await fetch("/api/stream/reset", { method: "POST" });
+  refreshLiveStatus();
+}
+
+async function refreshLiveStatus() {
+  if (S.mode !== "live") return;
+  const r = await fetch("/api/stream/status");
+  const st = await r.json();
+
+  if (st.saved_video) {
+    $("live-saved-wrap").hidden = false;
+    $("live-saved-link").href = st.saved_video;
+  }
+
+  if (st.error) {
+    tampilkanLiveBerhenti();
+    setVerdict("error", "Koneksi Terputus / Gagal", st.error, "Error");
+    return;
+  }
+  if (!st.running) {
+    if (S.liveRunning) tampilkanLiveBerhenti();
+    $("kpi-big").textContent = "0";
+    $("kpi-tag").textContent = "Standby";
+    $("stat-1-num").textContent = String(st.total_durian_unik || 0);
+    $("stat-2-num").textContent = "0%";
+    setVerdict("", "Siap Monitoring Drone", "Sambungkan remote drone via USB-to-HDMI lalu klik Mulai Monitoring", "Standby");
+    return;
+  }
+
+  $("fps-badge").textContent = `${st.fps} FPS · ${st.latency_ms} ms`;
+  $("stat-1-num").textContent = String(st.total_durian_unik);
+  $("stat-2-num").textContent = Math.round((st.max_conf || 0) * 100) + "%";
+
+  if (!st.has_durian_class) {
+    $("kpi-big").textContent = String(st.objek_umum || 0);
+    $("kpi-tag").textContent = "Mode COCO";
+    setVerdict("tidak",
+      st.objek_umum ? `Terdeteksi ${st.objek_umum} objek umum (${(st.label_umum || []).join(", ")})` : "Menunggu objek pada kamera...",
+      "Model yolo11n.pt dasar belum memiliki kelas durian — pilih model best.pt untuk klasifikasi durian.",
+      `${st.fps} FPS`);
+  } else if (st.durian_terdeteksi) {
+    $("kpi-big").textContent = String(st.durian_di_layar);
+    $("kpi-tag").textContent = "DURIAN TERDETEKSI";
+    setVerdict("ada",
+      `POHON DURIAN TERDETEKSI (${st.durian_di_layar} di layar)`,
+      `Total unik terpantau: ${st.total_durian_unik} pohon · Pohon lain di layar: ${st.pohon_lain_di_layar}`,
+      `${Math.round(st.max_conf * 100)}% yakin`);
+  } else {
+    $("kpi-big").textContent = "0";
+    $("kpi-tag").textContent = "Tidak Ada";
+    setVerdict("tidak",
+      "Tidak Terdeteksi Pohon Durian",
+      `Pohon non-durian di layar: ${st.pohon_lain_di_layar} · Total durian unik: ${st.total_durian_unik}`,
+      `${st.fps} FPS`);
+  }
+}
+
+/* ==================== UPLOAD VIDEO MANUAL ==================== */
+const dz = $("dropzone");
+dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("drag"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+dz.addEventListener("drop", e => {
+  e.preventDefault(); dz.classList.remove("drag");
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) unggahVideo(e.dataTransfer.files[0]);
+});
+$("file-input").onchange = e => {
+  if (e.target.files && e.target.files[0]) unggahVideo(e.target.files[0]);
+  e.target.value = "";
+};
+
+async function unggahVideo(file) {
+  pilihMode("upload");
+  $("upload-dl").hidden = true;
+  $("upload-video").hidden = true;
+  $("upload-video").src = "";
+  $("dropzone").hidden = true;
+  $("upload-preview").hidden = false;
+  $("proc-wrap").hidden = false;
+  $("proc-fill").style.width = "4%";
+  $("proc-pct").textContent = "Mengunggah...";
+  $("proc-text").textContent = `Mengunggah ${file.name}...`;
+  $("btn-pick-file").disabled = true;
+  setVerdict("", `Mengunggah ${file.name}`, "Video dikirim ke backend YOLO11 untuk dianalisis...", "Upload");
+
+  const qs = new URLSearchParams({
+    filename: file.name,
+    model: $("model-sel").value,
+    conf: $("conf-slider").value
+  });
+  const r = await fetch("/api/upload?" + qs.toString(), {
+    method: "POST",
+    headers: { "Content-Type": "application/octet-stream" },
+    body: file
+  });
+  const d = await r.json();
+  if (!r.ok || d.error) {
+    $("btn-pick-file").disabled = false;
+    $("dropzone").hidden = false;
+    $("upload-preview").hidden = true;
+    $("proc-wrap").hidden = true;
+    setVerdict("error", "Gagal mengunggah video", d.error || "Terjadi kesalahan saat upload.", "Error");
+    return;
+  }
+  if (!S.pollUpload) S.pollUpload = setInterval(refreshUploadStatus, 550);
+  refreshUploadStatus();
+}
+
+async function refreshUploadStatus() {
+  if (S.mode !== "upload") return;
+  const r = await fetch("/api/upload/status");
+  const st = await r.json();
+
+  if (st.status === "idle") {
+    $("dropzone").hidden = false;
+    $("upload-preview").hidden = true;
+    $("upload-video").hidden = true;
+    $("proc-wrap").hidden = true;
+    $("upload-dl").hidden = true;
+    $("kpi-big").textContent = "0";
+    $("kpi-tag").textContent = "Siap Upload";
+    $("stat-1-num").textContent = "0";
+    $("stat-2-num").textContent = "0%";
+    setVerdict("", "Upload Video Manual", "Pilih file video drone (.mp4/.mov/.avi) untuk mendeteksi pohon durian", "Menunggu File");
+    return;
+  }
+
+  if (st.status === "processing") {
+    $("btn-pick-file").disabled = true;
+    $("dropzone").hidden = true;
+    $("upload-video").hidden = true;
+    $("upload-preview").hidden = false;
+    $("upload-preview").src = "/api/upload/preview?t=" + Date.now();
+    $("proc-wrap").hidden = false;
+    $("proc-fill").style.width = (st.progress || 5) + "%";
+    $("proc-pct").textContent = (st.progress || 0) + "%";
+    $("proc-text").textContent = `Mendeteksi ${st.filename} · Frame ${st.frame_now}/${st.total_frames || "?"}`;
+    $("kpi-big").textContent = String(st.total_durian_unik || 0);
+    $("kpi-tag").textContent = "Memproses...";
+    $("stat-1-num").textContent = String(st.frame_berisi_durian || 0);
+    $("stat-2-num").textContent = (st.progress || 0) + "%";
+    setVerdict("", `Menganalisis Video (${st.progress || 0}%)`,
+      `Frame ${st.frame_now} dari ${st.total_frames || "?"} · Durian sementara: ${st.total_durian_unik || 0}`,
+      "Proses YOLO11");
+    return;
+  }
+
+  if (S.pollUpload) { clearInterval(S.pollUpload); S.pollUpload = null; }
+  $("btn-pick-file").disabled = false;
+
+  if (st.status === "error") {
+    $("dropzone").hidden = false;
+    $("upload-preview").hidden = true;
+    $("proc-wrap").hidden = true;
+    setVerdict("error", "Deteksi Video Gagal", st.error || "Format video tidak didukung.", "Error");
+    return;
+  }
+
+  if (st.status === "done") {
+    $("dropzone").hidden = true;
+    $("upload-preview").hidden = true;
+    $("proc-wrap").hidden = true;
+    $("upload-video").hidden = false;
+    if ($("upload-video").dataset.src !== st.video_url) {
+      $("upload-video").dataset.src = st.video_url;
+      $("upload-video").src = st.video_url;
+    }
+    $("upload-dl").hidden = false;
+    $("dl-video").href = st.video_url;
+    $("dl-csv").href = st.csv_url;
+
+    $("kpi-big").textContent = String(st.total_durian_unik || 0);
+    $("stat-1-num").textContent = `${st.persen_frame_durian || 0}%`;
+    $("stat-2-num").textContent = `${st.rata_conf_pct || 0}%`;
+
+    if (!st.has_durian_class) {
+      $("kpi-tag").textContent = "Mode COCO";
+      setVerdict("tidak",
+        `Video selesai diproses (${st.waktu_proses_detik} dtk)`,
+        `Model yolo11n.pt dasar mendeteksi objek: ${(st.label_umum || []).join(", ") || "tidak ada"}. Pilih model best.pt untuk deteksi khusus durian.`,
+        "Selesai");
+    } else if (st.durian_terdeteksi) {
+      $("kpi-tag").textContent = "ADA DURIAN";
+      setVerdict("ada",
+        `YA — POHON DURIAN TERDETEKSI (${st.total_durian_unik} pohon)`,
+        `Muncul di ${st.frame_berisi_durian}/${st.total_frames} frame (${st.persen_frame_durian}%) · Diproses dalam ${st.waktu_proses_detik} dtk`,
+        `Rata-rata ${st.rata_conf_pct}%`);
+    } else {
+      $("kpi-tag").textContent = "BUKAN DURIAN";
+      setVerdict("tidak",
+        "TIDAK — Tidak Terdeteksi Pohon Durian",
+        `Diperiksa ${st.total_frames} frame (${st.durasi_detik} dtk) dalam ${st.waktu_proses_detik} dtk.`,
+        "0 Durian");
+    }
+  }
+}
+
+muatInfo();
+</script>
+</body>
+</html>

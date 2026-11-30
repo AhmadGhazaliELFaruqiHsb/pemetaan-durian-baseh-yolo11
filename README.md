@@ -17,24 +17,27 @@ python tests/jalankan_uji.py --cepat
 
 Perintah terakhir menjalankan 11 uji otomatis cepat (total 14 uji lengkap). Kalau semuanya **LULUS**, instalasi benar. Software fotogrametri: **WebODM 3.3** (lihat [panduan_webodm.md](docs/panduan_webodm.md)).
 
-## Menjalankan Dashboard Desa Baseh
+## Menjalankan Dashboard Deteksi Pohon Durian
 
-Dashboard berupa satu file HTML offline yang menyematkan relief DEM, kontur, batas desa, 22 blok misi, orthomosaic, titik durian (Fusi vs YOLO saja), grafik tinggi tajuk, evaluasi lapangan, dan tombol unduh GeoJSON/CSV.
+Dashboard lokal bertema kuning durian dengan dua fitur utama:
+1. **Monitoring Drone Real-Time** dari remote drone via **USB-to-HDMI Capture Card** (terbaca sebagai input kamera di Windows) menggunakan **YOLO11**.
+2. **Upload Video Manual** (`.mp4`, `.mov`, `.avi`, `.mkv`) untuk mendeteksi apakah ada pohon durian atau tidak, lengkap dengan pemutar video hasil deteksi dan unduh log CSV.
 
 ```powershell
-# 1. Bangun & buka dashboard Desa Baseh di browser default Windows
+# 1. Jalankan dashboard Monitoring Drone & Upload Video (http://127.0.0.1:8080)
 .\.venv\Scripts\python.exe dashboard\jalankan_dashboard.py
 
-# 2. Bangun & buka dashboard DEMO (data sintetis: 16 durian, 2 kebun, evaluasi)
-.\.venv\Scripts\python.exe dashboard\jalankan_dashboard.py --demo
+# 2. Jalankan langsung dengan model spesifik (mis. models/yolo11n.pt)
+.\.venv\Scripts\python.exe dashboard\jalankan_dashboard.py --model models/yolo11n.pt
 
-# 3. Opsional: jalankan lewat server HTTP lokal (http://127.0.0.1:8080)
-.\.venv\Scripts\python.exe dashboard\jalankan_dashboard.py --demo --serve --port 8080
+# 3. Opsional: buka peta sebaran durian offline Desa Baseh / versi demo sintetis
+.\.venv\Scripts\python.exe dashboard\jalankan_dashboard.py --peta
+.\.venv\Scripts\python.exe dashboard\jalankan_dashboard.py --demo
 ```
 
 Atau klik ganda file launcher di folder `launchers/`:
-- `launchers\buka_dashboard.bat` (dashboard asli)
-- `launchers\buka_dashboard_demo.bat` (dashboard contoh data sintetis)
+- `launchers\buka_dashboard.bat` (dashboard Monitoring Drone & Upload Video)
+- `launchers\buka_dashboard_demo.bat` (peta offline contoh data sintetis)
 
 ## Cara pakai cepat
 
