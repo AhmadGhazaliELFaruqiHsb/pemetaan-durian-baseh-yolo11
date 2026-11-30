@@ -3,485 +3,717 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pemetaan Durian Baseh — YOLO11</title>
+<title>Peta & Deteksi Durian — Desa Baseh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("durian-baseh-tema"); } catch (e) {}
+    if (t !== "terang" && t !== "gelap") t = "terang";
+    document.documentElement.dataset.tema = t;
+  })();
+</script>
 <style>
 :root {
-  --bg: #F3F2EE;
-  --panel: #FFFFFF;
-  --panel-alt: #F8F7F3;
-  --line: #DFDDD5;
-  --line-strong: #C9C5B9;
-  --ink: #1C1917;
-  --ink-2: #57534E;
-  --ink-3: #8A847C;
-  --yellow: #EAB308;
-  --yellow-hover: #D49F06;
-  --yellow-dark: #A16207;
-  --yellow-tint: #FEFCE8;
-  --yellow-line: #E8D575;
-  --red: #B91C1C;
-  --red-tint: #FEF2F2;
-  --mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  --tinta: #1E2329;
+  --tinta-2: #262C34;
+  --tinta-3: #313944;
+  --garis: #3A434E;
+  --teks: #EEF0F2;
+  --redup: #A9B2BC;
+  --durian: #F2B705;
+  --durian-gelap: #B88600;
+  --durian-teks: #1E2329;
+  --hijau: #2E9E4F;
+  --merah: #D63A2F;
+  --pilih: #00E5FF;
+  --aksen: #F2B705;
+  --aksen-teks: #1E2329;
+  --aksen-hover: #FFCB2B;
+  --peta-latar: #11151A;
+  --kaca: rgba(30, 35, 41, .90);
+  --kaca-kuat: rgba(30, 35, 41, .96);
+  --saran-tepi: #4A5562;
+  --saran-aktif: #3D4753;
+  --placeholder: #7D8794;
+  --bayangan: rgba(0, 0, 0, .42);
+  color-scheme: dark;
+  --lebar-sisi: 380px;
+  --tinggi-kepala: 56px;
+  --f-badan: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --f-judul: "Barlow Condensed", "Barlow", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+:root[data-tema="terang"] {
+  --tinta: #FFFFFF;
+  --tinta-2: #F4F6F8;
+  --tinta-3: #E7EBEF;
+  --garis: #D5DBE1;
+  --teks: #1E2329;
+  --redup: #5F6B78;
+  --pilih: #2D3BFF;
+  --aksen: #F2B705;
+  --aksen-teks: #1E2329;
+  --aksen-hover: #E0A800;
+  --peta-latar: #E8ECF0;
+  --kaca: rgba(255, 255, 255, .92);
+  --kaca-kuat: rgba(255, 255, 255, .97);
+  --saran-tepi: #C3CAD2;
+  --saran-aktif: #E7EBEF;
+  --placeholder: #8A94A0;
+  --bayangan: rgba(0, 0, 0, .16);
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
-html, body {
-  margin: 0; height: 100%;
-  background: var(--bg); color: var(--ink);
-  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-  font-size: 13.5px; line-height: 1.45;
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--tinta); color: var(--teks);
+  font: 400 15px/1.45 var(--f-badan);
+  display: flex; flex-direction: column;
+  -webkit-font-smoothing: antialiased;
 }
-button, input, select { font: inherit; color: inherit; }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--aksen); outline-offset: 2px; }
 [hidden] { display: none !important; }
-
-/* ---------- Kerangka Utama ---------- */
-.shell {
-  display: grid;
-  grid-template-rows: 48px 1fr;
-  height: 100vh;
-}
-
-/* ---------- Top Toolbar ---------- */
-.topbar {
-  background: var(--panel);
-  border-top: 3px solid var(--yellow);
-  border-bottom: 1px solid var(--line);
-  padding: 0 14px;
-  display: flex; align-items: center; gap: 16px;
-}
-.title-wrap { display: flex; align-items: center; gap: 8px; flex: none; }
-.title-mark {
-  width: 10px; height: 10px; background: var(--yellow);
-  border: 1.5px solid var(--yellow-dark); border-radius: 2px;
-}
-.title-wrap h1 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
-.hw-tag {
-  font-family: var(--mono); font-size: 11px; color: var(--ink-2);
-  background: var(--panel-alt); border: 1px solid var(--line);
-  padding: 2px 7px; border-radius: 3px; white-space: nowrap;
-}
-
-.tabs {
-  display: flex; align-items: stretch; height: 100%; gap: 2px;
-  margin-left: 8px;
-}
-.tabs button {
-  background: none; border: 0; border-bottom: 2.5px solid transparent;
-  padding: 0 13px; cursor: pointer;
-  font-size: 13px; font-weight: 600; color: var(--ink-2);
-  display: inline-flex; align-items: center;
-}
-.tabs button:hover { color: var(--ink); background: var(--panel-alt); }
-.tabs button[aria-selected="true"] {
-  color: var(--ink); border-bottom-color: var(--yellow-dark);
-  background: var(--yellow-tint);
-}
-
-.top-controls {
-  margin-left: auto; display: flex; align-items: center; gap: 12px;
-}
-.ctrl-inline { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); }
-.ctrl-inline select {
-  padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: 4px;
-  background: var(--panel); font-size: 12px; max-width: 245px;
-}
-.ctrl-inline input[type="range"] { width: 82px; accent-color: var(--yellow-dark); cursor: pointer; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
-/* ---------- Workspace 2 Kolom ---------- */
-.workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(360px, 1fr);
-  min-height: 0;
-}
-
-.pane-left {
-  display: flex; flex-direction: column; min-height: 0;
-  border-right: 1px solid var(--line);
-  background: var(--panel);
-}
-.pane-right {
-  display: flex; flex-direction: column; min-height: 0;
-  background: var(--panel-alt);
-}
-
-/* ---------- Action Bar & Status ---------- */
-.actionbar {
-  padding: 8px 12px;
-  background: var(--panel-alt);
-  border-bottom: 1px solid var(--line);
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-}
-.actionbar select, .actionbar input[type="text"] {
-  padding: 5px 8px; border: 1px solid var(--line-strong); border-radius: 4px;
-  background: var(--panel); font-size: 12.5px;
-}
-.actionbar .grow { flex: 1; min-width: 180px; }
-
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  padding: 5px 11px; border-radius: 4px; font-size: 12.5px; font-weight: 600;
-  border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink);
-  cursor: pointer; text-decoration: none; white-space: nowrap;
-}
-.btn:hover:not(:disabled) { background: var(--panel-alt); border-color: var(--ink-3); }
-.btn:disabled { opacity: .45; cursor: not-allowed; }
-.btn-yellow {
-  background: var(--yellow); border-color: var(--yellow-dark); color: #1C1917;
-}
-.btn-yellow:hover:not(:disabled) { background: var(--yellow-hover); border-color: var(--yellow-dark); }
-.btn-red {
-  background: var(--red); border-color: #991B1B; color: #fff;
-}
-.btn-red:hover:not(:disabled) { background: #991B1B; }
-.btn-sm { padding: 3px 8px; font-size: 12px; }
-
-.chk { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--ink-2); cursor: pointer; user-select: none; }
-.chk input { accent-color: var(--yellow-dark); cursor: pointer; margin: 0; }
-
-/* Status Strip */
-.statusbar {
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--line);
-  border-left: 4px solid var(--line-strong);
-  background: var(--panel);
+/* ---------- Kepala (Header) ---------- */
+.kepala {
+  height: var(--tinggi-kepala); flex: none;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 0 16px; border-bottom: 1px solid var(--garis);
+  background: var(--tinta); position: relative; z-index: 1200;
 }
-.statusbar.ada { border-left-color: var(--yellow); background: var(--yellow-tint); }
-.statusbar.error { border-left-color: var(--red); background: var(--red-tint); color: var(--red); }
-.st-main { font-weight: 700; font-size: 13px; }
-.st-sub { font-size: 12px; color: var(--ink-2); }
-.statusbar.error .st-sub { color: var(--red); }
-.st-metrics { display: flex; gap: 14px; flex: none; }
-.st-m { text-align: right; }
-.st-m b { display: block; font-family: var(--mono); font-size: 14px; line-height: 1.15; }
-.st-m span { font-size: 11px; color: var(--ink-3); }
+.merek { display: flex; align-items: center; gap: 11px; color: inherit; text-decoration: none; flex: none; }
+.merek h1 { margin: 0; font: 700 24px/1 var(--f-judul); letter-spacing: .04em; }
+.merek p { margin: 2px 0 0; font-size: 12.5px; color: var(--redup); line-height: 1.1; }
+.garis-logo { display: flex; flex-direction: column; gap: 3px; }
+.garis-logo i { display: block; width: 24px; height: 5px; border-radius: 2px; }
+.garis-logo i:nth-child(1) { background: #F2B705; }
+.garis-logo i:nth-child(2) { background: #D99B00; }
+.garis-logo i:nth-child(3) { background: #2E9E4F; }
 
-/* Note bar untuk COCO */
-.coco-note {
-  padding: 6px 12px; font-size: 12px; color: #713F12;
-  background: #FEF9C3; border-bottom: 1px solid var(--yellow-line);
+.nav-situs { display: flex; align-items: center; gap: 2px; margin: 0 auto 0 24px; }
+.nav-situs button {
+  background: none; border: 0; cursor: pointer;
+  color: var(--redup); font-weight: 500; padding: 7px 13px; border-radius: 6px;
+  white-space: nowrap; position: relative;
 }
-
-/* ---------- Area Viewer ---------- */
-.viewer-wrap {
-  flex: 1; min-height: 240px; padding: 12px;
-  display: flex; flex-direction: column; gap: 8px;
-  overflow: auto; background: var(--bg);
-}
-.media-box {
-  position: relative; flex: 1; min-height: 260px;
-  background: #171614; border: 1px solid var(--line-strong); border-radius: 5px;
-  display: flex; align-items: center; justify-content: center;
-  overflow: hidden;
-}
-.media-box img, .media-box video {
-  max-width: 100%; max-height: 100%; width: 100%; height: 100%;
-  object-fit: contain; display: block;
-}
-.hud-live {
-  position: absolute; left: 10px; top: 10px;
-  background: rgba(20, 18, 15, .82); color: #fff;
-  font-family: var(--mono); font-size: 11px; padding: 3px 7px; border-radius: 3px;
-  border-left: 3px solid #EF4444;
-}
-.hud-fps {
-  position: absolute; right: 10px; top: 10px;
-  background: rgba(20, 18, 15, .82); color: #FDE047;
-  font-family: var(--mono); font-size: 11px; padding: 3px 7px; border-radius: 3px;
+.nav-situs button:hover { color: var(--teks); background: var(--tinta-2); }
+.nav-situs button[aria-current="page"] { color: var(--teks); font-weight: 600; }
+.nav-situs button[aria-current="page"]::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: -11px;
+  height: 3px; border-radius: 2px; background: var(--durian);
 }
 
-.empty-msg {
-  color: #D6D3CD; text-align: center; padding: 24px; max-width: 440px;
-}
-.empty-msg b { color: #FDE047; }
-.empty-msg p { margin: 6px 0 0; font-size: 12.5px; color: #A8A29E; }
-
-.dropzone {
-  width: 100%; height: 100%; min-height: 260px;
-  background: var(--panel); color: var(--ink);
-  border: 1.5px dashed var(--line-strong); border-radius: 4px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; cursor: pointer; padding: 20px;
-}
-.dropzone:hover, .dropzone.drag {
-  background: var(--yellow-tint); border-color: var(--yellow-dark);
-}
-.dropzone strong { font-size: 14px; }
-.dropzone span { margin-top: 4px; font-size: 12px; color: var(--ink-2); }
-
-/* Progress Video */
-.progress-box {
-  background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
-  padding: 8px 10px;
-}
-.progress-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
-.progress-track { height: 6px; background: var(--line); border-radius: 2px; overflow: hidden; }
-.progress-fill { height: 100%; width: 0; background: var(--yellow); transition: width .15s; }
-
-/* Riwayat Foto & Detail Deteksi */
-.subpanel {
-  background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
-  overflow: hidden; flex: none;
-}
-.subpanel-head {
-  padding: 6px 10px; background: var(--panel-alt); border-bottom: 1px solid var(--line);
-  font-size: 12px; font-weight: 700; color: var(--ink-2);
-  display: flex; justify-content: space-between; align-items: center;
-}
-.det-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-.det-table th, .det-table td {
-  padding: 5px 10px; border-bottom: 1px solid var(--line); text-align: left;
-}
-.det-table tr:last-child td { border-bottom: 0; }
-.det-table th { color: var(--ink-3); font-weight: 600; background: var(--panel-alt); }
-.det-table tbody tr { cursor: pointer; }
-.det-table tbody tr:hover { background: var(--yellow-tint); }
-.tag-ya {
-  display: inline-block; padding: 1px 6px; border-radius: 3px;
-  background: var(--yellow); color: #1C1917; font-weight: 700; font-size: 11px;
-}
-.tag-tidak {
-  display: inline-block; padding: 1px 6px; border-radius: 3px;
-  background: var(--panel-alt); border: 1px solid var(--line-strong); color: var(--ink-2); font-size: 11px;
+.kepala-aksi { display: flex; align-items: center; gap: 8px; flex: none; }
+.hw-tag {
+  font-family: var(--mono); font-size: 11.5px; color: var(--redup);
+  background: var(--tinta-2); border: 1px solid var(--garis);
+  padding: 4px 8px; border-radius: 5px; white-space: nowrap;
 }
 
-/* ---------- Panel Kanan: OpenStreetMap ---------- */
-.map-bar {
-  padding: 7px 12px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--line);
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+.tombol {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 6px 12px; border-radius: 6px; border: 1px solid var(--garis);
+  background: var(--tinta-2); color: var(--teks); cursor: pointer;
+  font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap;
 }
-.map-bar .map-title { font-weight: 700; font-size: 13px; margin-right: auto; }
-.seg-map { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 4px; overflow: hidden; }
-.seg-map button {
-  border: 0; background: var(--panel); padding: 3px 9px; font-size: 12px; font-weight: 600;
-  color: var(--ink-2); cursor: pointer;
+.tombol:hover:not(:disabled) { background: var(--tinta-3); }
+.tombol:disabled { opacity: .45; cursor: not-allowed; }
+.tombol-isi {
+  background: var(--durian); color: var(--durian-teks); border-color: var(--durian-gelap);
+  font-weight: 600;
 }
-.seg-map button + button { border-left: 1px solid var(--line-strong); }
-.seg-map button.aktif { background: var(--yellow); color: #1C1917; }
+.tombol-isi:hover:not(:disabled) { background: var(--aksen-hover); }
+.tombol-merah { background: var(--merah); color: #fff; border-color: #B42C22; font-weight: 600; }
+.tombol-merah:hover:not(:disabled) { filter: brightness(.92); }
+.tombol-kecil { padding: 4px 9px; font-size: 13px; }
+.tombol[aria-pressed="true"] { background: var(--durian); color: var(--durian-teks); border-color: var(--durian-gelap); font-weight: 600; }
 
-.map-container { position: relative; flex: 1; min-height: 280px; background: #E9E7DF; }
-#osm-map { width: 100%; height: 100%; }
-.coord-box {
-  position: absolute; left: 8px; bottom: 8px; z-index: 500;
-  background: rgba(255, 255, 255, .92); border: 1px solid var(--line-strong);
-  padding: 2px 7px; border-radius: 3px; font-family: var(--mono); font-size: 11px; color: var(--ink);
+/* ---------- Ruang Kerja ---------- */
+.ruang {
+  flex: 1; min-height: 0; display: flex; position: relative; overflow: hidden;
+}
+
+/* ---------- Sidebar (Sisi Kiri seperti SIKOJAB) ---------- */
+.sisi {
+  width: var(--lebar-sisi); flex: none;
+  background: var(--tinta); border-right: 1px solid var(--garis);
+  display: flex; flex-direction: column; min-height: 0;
+  transition: margin-left .2s ease; z-index: 600;
+}
+.sisi.lipat { margin-left: calc(var(--lebar-sisi) * -1); }
+.sisi-isi { flex: 1; overflow-y: auto; padding: 16px; }
+.sisi-isi::-webkit-scrollbar { width: 6px; }
+.sisi-isi::-webkit-scrollbar-thumb { background: var(--garis); border-radius: 99px; }
+
+.tab-daftar {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  border-bottom: 1px solid var(--garis); background: var(--tinta); flex: none;
+}
+.tab-daftar button {
+  background: none; border: 0; border-bottom: 2.5px solid transparent;
+  padding: 10px 8px; cursor: pointer; color: var(--redup); font-weight: 500;
+}
+.tab-daftar button:hover { color: var(--teks); background: var(--tinta-2); }
+.tab-daftar button[aria-selected="true"] {
+  color: var(--teks); font-weight: 600; border-bottom-color: var(--durian);
+}
+
+/* Ringkas Angka Besar ala SIKOJAB */
+.ringkas { padding-bottom: 14px; border-bottom: 1px solid var(--garis); }
+.angka-besar {
+  margin: 0; font: 700 54px/.92 var(--f-judul); font-variant-numeric: tabular-nums;
+  letter-spacing: -.01em; color: var(--teks);
+}
+.angka-besar small { font-size: 24px; margin-left: 4px; color: var(--redup); font-weight: 600; }
+.angka-besar.ada { color: var(--durian); }
+.angka-ket { margin: 6px 0 12px; color: var(--redup); font-size: 14px; }
+.angka-ket span { color: var(--teks); font-weight: 600; }
+
+.tiga {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  margin: 0; padding-top: 10px; border-top: 1px solid var(--garis);
+}
+.tiga div { min-width: 0; }
+.tiga dt { font-size: 12.5px; color: var(--redup); }
+.tiga dd { margin: 0; font: 600 22px/1.15 var(--f-judul); font-variant-numeric: tabular-nums; }
+
+/* Form & Kelompok */
+.kelompok { border: 0; margin: 18px 0 0; padding: 0; min-width: 0; }
+.kelompok legend, .judul-kecil {
+  padding: 0; margin: 0 0 8px; font: 600 17px/1.2 var(--f-judul); letter-spacing: .02em;
+}
+.bidang { margin-top: 14px; }
+.bidang label { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 13.5px; color: var(--redup); font-weight: 500; }
+
+select, input[type="search"], input[type="text"] {
+  width: 100%; background: var(--tinta-2); border: 1px solid var(--garis);
+  border-radius: 6px; padding: 7px 10px; color: var(--teks);
+}
+input[type="range"] { width: 100%; accent-color: var(--durian); cursor: pointer; }
+input::placeholder { color: var(--placeholder); }
+
+.centang { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; font-size: 14px; }
+.centang input { width: 16px; height: 16px; accent-color: var(--durian); margin: 0; cursor: pointer; }
+
+.pilihan-dasar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.pilihan-dasar button {
+  padding: 6px 4px; background: var(--tinta-2); border: 1px solid var(--garis);
+  border-radius: 6px; cursor: pointer; font-size: 13px;
+}
+.pilihan-dasar button[aria-pressed="true"] {
+  background: var(--durian); color: var(--durian-teks); border-color: var(--durian-gelap); font-weight: 600;
+}
+
+.alat { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--garis); }
+.bantu { margin: 0 0 10px; color: var(--redup); font-size: 13.5px; }
+.baris-alat { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; }
+.baris-alat .penuh { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+.peringatan {
+  margin-top: 10px; padding: 8px 10px; border-radius: 6px;
+  background: rgba(242, 183, 5, .14); border: 1px solid rgba(242, 183, 5, .45);
+  font-size: 12.5px; color: var(--teks); line-height: 1.4;
+}
+.peringatan-merah {
+  margin-top: 10px; padding: 8px 10px; border-radius: 6px;
+  background: rgba(214, 58, 47, .14); border: 1px solid rgba(214, 58, 47, .5);
+  font-size: 13px; color: var(--teks);
+}
+
+/* Daftar Hasil / Blok / Foto */
+.daftar-item { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 5px; }
+.daftar-item li {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7px 10px; border: 1px solid var(--garis); border-radius: 6px;
+  background: var(--tinta-2); cursor: pointer; font-size: 13.5px;
+}
+.daftar-item li:hover { background: var(--tinta-3); border-color: var(--durian-gelap); }
+.daftar-item small { display: block; color: var(--redup); font-size: 12px; }
+.lencana-ya {
+  padding: 2px 7px; border-radius: 4px; background: var(--durian);
+  color: var(--durian-teks); font-weight: 700; font-size: 11.5px; white-space: nowrap;
+}
+.lencana-no {
+  padding: 2px 7px; border-radius: 4px; background: var(--tinta-3);
+  color: var(--redup); font-weight: 600; font-size: 11.5px; white-space: nowrap;
+}
+
+/* ---------- Area Utama Kanan (Peta atau Stage Deteksi) ---------- */
+.utama {
+  flex: 1; min-width: 0; position: relative; background: var(--peta-latar);
+  display: flex; flex-direction: column;
+}
+#peta { width: 100%; height: 100%; background: var(--peta-latar); }
+.mode-titik { cursor: crosshair !important; }
+.dasar-osm { filter: saturate(.88); }
+.dasar-redup { filter: saturate(.72) contrast(.96); }
+
+/* Kotak Cari & Chip Melayang di Atas Peta (persis gaya SIKOJAB) */
+.atas-peta {
+  position: absolute; top: 12px; left: 12px; right: 60px; z-index: 800;
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px;
   pointer-events: none;
 }
-.map-footer {
-  padding: 6px 12px; background: var(--panel); border-top: 1px solid var(--line);
-  font-size: 11.5px; color: var(--ink-2);
-  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
-}
-.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
-.dot.d-ya { background: var(--yellow); border: 1.5px solid var(--yellow-dark); }
-.dot.d-no { background: #78716C; border: 1.5px solid #44403C; }
-.dot.d-blok { background: rgba(234, 179, 8, .28); border: 1.5px solid var(--yellow-dark); border-radius: 2px; }
+.atas-peta > * { pointer-events: auto; }
 
-.map-offline {
-  position: absolute; inset: 0; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; text-align: center;
-  padding: 20px; color: var(--ink-2); font-size: 13px;
+.kotak-cari {
+  position: relative; display: flex; align-items: center;
+  width: 310px; max-width: 100%; height: 42px;
+  background: var(--kaca-kuat); border: 1px solid var(--garis);
+  border-radius: 8px; box-shadow: 0 4px 16px var(--bayangan);
+  backdrop-filter: blur(8px);
+}
+.tombol-ikon {
+  width: 40px; height: 40px; flex: none; border: 0; background: none;
+  display: grid; place-items: center; cursor: pointer; color: var(--teks);
+  border-radius: 7px;
+}
+.tombol-ikon:hover { background: var(--tinta-2); }
+.tombol-ikon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.kotak-cari input {
+  flex: 1; min-width: 0; height: 100%; border: 0; background: transparent;
+  padding: 0 34px 0 4px; font-size: 14px;
+}
+.kotak-cari input:focus { outline: none; }
+.ikon-cari {
+  position: absolute; right: 11px; width: 16px; height: 16px;
+  fill: none; stroke: var(--redup); stroke-width: 2; pointer-events: none;
+}
+.saran {
+  list-style: none; margin: 4px 0 0; padding: 4px;
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 900;
+  background: var(--tinta); border: 1px solid var(--saran-tepi);
+  border-radius: 8px; box-shadow: 0 10px 28px var(--bayangan);
+  max-height: 240px; overflow-y: auto;
+}
+.saran li { padding: 7px 10px; border-radius: 5px; cursor: pointer; font-size: 13.5px; }
+.saran li:hover { background: var(--saran-aktif); }
+.saran li small { display: block; color: var(--redup); font-size: 12px; }
+
+.chip-peta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip-peta button {
+  display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px;
+  border-radius: 999px; border: 1px solid var(--garis);
+  background: var(--kaca-kuat); color: var(--teks); font-size: 13px; font-weight: 500;
+  cursor: pointer; box-shadow: 0 3px 12px var(--bayangan); backdrop-filter: blur(8px);
+}
+.chip-peta button:hover { background: var(--tinta-2); }
+.chip-peta button[aria-pressed="false"] { opacity: .52; }
+.chip-peta i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+.koordinat-peta {
+  position: absolute; left: 12px; bottom: 26px; z-index: 700;
+  padding: 3px 8px; border-radius: 5px;
+  background: var(--kaca); border: 1px solid var(--garis);
+  font-family: var(--mono); font-size: 11.5px; color: var(--teks);
+  pointer-events: none;
 }
 
-@media (max-width: 980px) {
-  .shell { height: auto; grid-template-rows: auto auto; }
-  .topbar { flex-wrap: wrap; padding: 8px 12px; height: auto; }
-  .tabs { height: 36px; margin-left: 0; }
-  .top-controls { margin-left: 0; width: 100%; flex-wrap: wrap; }
-  .workspace { grid-template-columns: 1fr; }
-  .pane-left { border-right: 0; border-bottom: 1px solid var(--line); }
-  .map-container { height: 420px; }
+/* ---------- Stage Deteksi (Live / Foto / Video) ---------- */
+.stage-wrap {
+  width: 100%; height: 100%; padding: 16px;
+  display: flex; flex-direction: column; gap: 12px;
+  background: var(--tinta-2); overflow: auto;
+}
+.stage-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 14px; border-radius: 8px;
+  background: var(--tinta); border: 1px solid var(--garis);
+  border-left: 4px solid var(--garis);
+}
+.stage-top.ada { border-left-color: var(--durian); }
+.stage-top.error { border-left-color: var(--merah); }
+.stage-top strong { font-size: 15px; display: block; }
+.stage-top span { font-size: 13px; color: var(--redup); }
+
+.media-frame {
+  position: relative; flex: 1; min-height: 320px;
+  background: #121519; border: 1px solid var(--garis); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.media-frame img, .media-frame video {
+  width: 100%; height: 100%; object-fit: contain; display: block;
+}
+.hud-live {
+  position: absolute; left: 12px; top: 12px;
+  background: rgba(18, 21, 25, .86); color: #fff;
+  font-family: var(--mono); font-size: 11.5px; padding: 4px 8px; border-radius: 4px;
+  border-left: 3px solid var(--merah);
+}
+.hud-fps {
+  position: absolute; right: 12px; top: 12px;
+  background: rgba(18, 21, 25, .86); color: var(--durian);
+  font-family: var(--mono); font-size: 11.5px; padding: 4px 8px; border-radius: 4px;
+}
+.kosong-stage {
+  text-align: center; color: #D5DBE1; padding: 24px; max-width: 440px;
+}
+.kosong-stage strong { color: var(--durian); font-size: 16px; display: block; margin-bottom: 6px; }
+.kosong-stage p { margin: 0; font-size: 13.5px; color: #9AA5B1; }
+
+.dropzone {
+  width: 100%; height: 100%; min-height: 320px;
+  background: var(--tinta); color: var(--teks);
+  border: 2px dashed var(--garis); border-radius: 7px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; cursor: pointer; padding: 24px;
+}
+.dropzone:hover, .dropzone.drag { border-color: var(--durian); background: var(--tinta-2); }
+.dropzone strong { font-size: 15.5px; }
+.dropzone span { margin-top: 5px; font-size: 13px; color: var(--redup); }
+
+.prog-box {
+  background: var(--tinta); border: 1px solid var(--garis); border-radius: 8px; padding: 10px 12px;
+}
+.prog-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+.prog-bar { height: 7px; background: var(--tinta-3); border-radius: 4px; overflow: hidden; }
+.prog-isi { height: 100%; width: 0; background: var(--durian); transition: width .15s; }
+
+/* Leaflet Popup disesuaikan tema */
+.leaflet-popup-content-wrapper {
+  background: var(--tinta); color: var(--teks); border: 1px solid var(--garis);
+  border-radius: 8px; box-shadow: 0 8px 24px var(--bayangan);
+}
+.leaflet-popup-tip { background: var(--tinta); }
+.leaflet-container a { color: var(--durian-gelap); }
+:root[data-tema="gelap"] .leaflet-container a { color: var(--durian); }
+
+@media (max-width: 900px) {
+  .kepala { height: auto; flex-wrap: wrap; padding: 8px 12px; }
+  .nav-situs { margin: 0; order: 3; width: 100%; overflow-x: auto; }
+  .nav-situs button[aria-current="page"]::after { bottom: 0; }
+  .sisi { position: absolute; left: 0; top: 0; bottom: 0; max-width: 88vw; box-shadow: 4px 0 24px var(--bayangan); }
+  .hw-tag { display: none; }
 }
 </style>
 </head>
 <body>
-<div class="shell">
-  <!-- ==================== TOP BAR ==================== -->
-  <header class="topbar">
-    <div class="title-wrap">
-      <span class="title-mark" aria-hidden="true"></span>
-      <h1>Pemetaan Durian Baseh</h1>
-      <span class="hw-tag" id="hw-tag">...</span>
-    </div>
+  <header class="kepala">
+    <a class="merek" href="#" onclick="setHal('peta');return false;">
+      <span class="garis-logo" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div>
+        <h1>DURIAN BASEH</h1>
+        <p>Peta OpenStreetMap &amp; Deteksi YOLO11</p>
+      </div>
+    </a>
 
-    <nav class="tabs" role="tablist">
-      <button role="tab" id="tab-live" aria-selected="true" onclick="setMode('live')">Live Drone</button>
-      <button role="tab" id="tab-photo" aria-selected="false" onclick="setMode('photo')">Upload Foto</button>
-      <button role="tab" id="tab-video" aria-selected="false" onclick="setMode('video')">Upload Video</button>
+    <nav class="nav-situs" aria-label="Menu utama">
+      <button type="button" id="nav-peta" aria-current="page" onclick="setHal('peta')">Peta</button>
+      <button type="button" id="nav-live" onclick="setHal('live')">Live Drone</button>
+      <button type="button" id="nav-photo" onclick="setHal('photo')">Upload Foto</button>
+      <button type="button" id="nav-video" onclick="setHal('video')">Upload Video</button>
     </nav>
 
-    <div class="top-controls">
-      <label class="ctrl-inline">
-        <span>Model</span>
-        <select id="model-sel"></select>
-      </label>
-      <label class="ctrl-inline">
-        <span>Conf</span>
-        <input type="range" id="conf-slider" min="0.1" max="0.9" step="0.05" value="0.35">
-        <span class="mono" id="conf-val">35%</span>
-      </label>
+    <div class="kepala-aksi">
+      <span class="hw-tag" id="hw-tag">...</span>
+      <button type="button" id="btnPanel" class="tombol tombol-kecil" aria-expanded="true" onclick="togglePanel()">Panel</button>
+      <button type="button" id="btnTema" class="tombol tombol-kecil" onclick="toggleTema()">Gelap</button>
     </div>
   </header>
 
-  <!-- ==================== WORKSPACE 2 KOLOM ==================== -->
-  <div class="workspace">
-    <!-- ========== KIRI: LIVE DRONE / UPLOAD FOTO / UPLOAD VIDEO ========== -->
-    <section class="pane-left">
-      <div class="coco-note" id="coco-note" hidden>
-        Model <b>yolo11n.pt</b> bawaan adalah bobot dasar COCO (80 benda umum, belum memiliki kelas <b>durian</b>). Pilih <b>best.pt</b> untuk deteksi kelas durian, atau latih <code>yolo11n.pt</code> dengan dataset durian Baseh.
-      </div>
-
-      <!-- Baris Kontrol: LIVE DRONE -->
-      <div class="actionbar" id="bar-live">
-        <select id="cam-sel" class="grow">
-          <option value="1">Device 1 — USB-to-HDMI Capture Card</option>
-          <option value="0">Device 0 — Webcam Laptop</option>
-          <option value="custom">Input manual (indeks / URL RTMP)...</option>
-        </select>
-        <input type="text" id="custom-src" placeholder="Indeks atau rtmp://..." style="width:180px" hidden>
-        <button type="button" class="btn" id="btn-scan" onclick="scanKamera()">Pindai</button>
-        <label class="chk"><input type="checkbox" id="chk-save"> Rekam MP4</label>
-        <button type="button" class="btn btn-yellow" id="btn-live" onclick="toggleLive()">Mulai</button>
-        <button type="button" class="btn" onclick="resetLive()">Reset</button>
-        <a class="btn btn-sm" id="live-dl" download hidden>Unduh Rekaman</a>
-      </div>
-
-      <!-- Baris Kontrol: UPLOAD FOTO -->
-      <div class="actionbar" id="bar-photo" hidden>
-        <button type="button" class="btn btn-yellow" id="btn-pick-photo" onclick="$('photo-input').click()">Pilih Foto</button>
-        <input type="file" id="photo-input" accept="image/*,.jpg,.jpeg,.png,.webp" multiple hidden>
-        <span style="font-size:12px;color:var(--ink-2)">Bisa pilih satu atau beberapa foto sekaligus. GPS EXIF drone otomatis ditandai di peta.</span>
-        <a class="btn btn-sm" id="photo-dl" style="margin-left:auto" download hidden>Unduh Hasil (.jpg)</a>
-      </div>
-
-      <!-- Baris Kontrol: UPLOAD VIDEO -->
-      <div class="actionbar" id="bar-video" hidden>
-        <button type="button" class="btn btn-yellow" id="btn-pick-video" onclick="$('video-input').click()">Pilih Video</button>
-        <input type="file" id="video-input" accept="video/*,.mp4,.mov,.avi,.mkv" hidden>
-        <span style="font-size:12px;color:var(--ink-2)">Format MP4, MOV, AVI, atau MKV.</span>
-        <div style="margin-left:auto;display:flex;gap:6px" id="video-dl-wrap" hidden>
-          <a class="btn btn-sm" id="dl-video" download>Unduh MP4</a>
-          <a class="btn btn-sm" id="dl-csv" download>Unduh CSV</a>
+  <div class="ruang">
+    <!-- ==================== SIDEBAR KIRI ==================== -->
+    <aside class="sisi" id="sisi" aria-label="Panel kontrol dan informasi">
+      <!-- ===== PANEL: PETA (Gaya SIKOJAB) ===== -->
+      <div id="side-peta" style="display:flex;flex-direction:column;flex:1;min-height:0">
+        <div class="tab-daftar" role="tablist">
+          <button role="tab" id="ptab-peta" aria-selected="true" onclick="setPetaTab('peta')">Peta</button>
+          <button role="tab" id="ptab-blok" aria-selected="false" onclick="setPetaTab('blok')">Blok (22)</button>
+          <button role="tab" id="ptab-foto" aria-selected="false" onclick="setPetaTab('foto')">Titik Foto</button>
         </div>
-      </div>
 
-      <!-- Status Strip -->
-      <div class="statusbar" id="statusbar">
-        <div>
-          <div class="st-main" id="st-main">Standby — Live Drone</div>
-          <div class="st-sub" id="st-sub">Sambungkan remote drone via USB-to-HDMI Capture Card, klik Pindai, lalu Mulai.</div>
-        </div>
-        <div class="st-metrics">
-          <div class="st-m"><b id="m1-val">0</b><span id="m1-lbl">Durian</span></div>
-          <div class="st-m"><b id="m2-val">0</b><span id="m2-lbl">Unik</span></div>
-          <div class="st-m"><b id="m3-val">0%</b><span id="m3-lbl">Keyakinan</span></div>
-        </div>
-      </div>
-
-      <!-- Area Tampilan Media -->
-      <div class="viewer-wrap">
-        <!-- VIEW LIVE -->
-        <div id="view-live" style="display:flex;flex-direction:column;flex:1;gap:8px">
-          <div class="media-box">
-            <div class="empty-msg" id="live-empty">
-              <b>Monitor USB-to-HDMI belum aktif</b>
-              <p>1. Sambungkan HDMI Out remote drone ke USB-to-HDMI Capture Card.<br>
-                 2. Colokkan ke port USB laptop lalu klik <b>Pindai</b>.<br>
-                 3. Pilih perangkat Capture Card dan tekan <b>Mulai</b>.</p>
+        <div class="sisi-isi">
+          <!-- Sub-tab Peta -->
+          <div id="ppane-peta">
+            <div class="ringkas">
+              <p class="angka-besar" id="peta-angka">22<small>blok</small></p>
+              <p class="angka-ket">rencana pemetaan di <span>Desa Baseh, Kedungbanteng</span></p>
+              <dl class="tiga">
+                <div><dt>Luas misi</dt><dd id="peta-luas">–</dd></div>
+                <div><dt>Foto GPS</dt><dd id="peta-nfoto">0</dd></div>
+                <div><dt>Durian foto</dt><dd id="peta-ndurian">0</dd></div>
+              </dl>
             </div>
-            <img id="live-img" alt="Live feed drone" hidden>
-            <span class="hud-live" id="hud-live" hidden>LIVE</span>
-            <span class="hud-fps" id="hud-fps" hidden>0 FPS</span>
-          </div>
-        </div>
 
-        <!-- VIEW UPLOAD FOTO -->
-        <div id="view-photo" style="display:flex;flex-direction:column;flex:1;gap:8px" hidden>
-          <div class="media-box" id="photo-box">
-            <label class="dropzone" id="photo-drop" for="photo-input">
-              <strong>Klik atau seret foto ke sini untuk deteksi pohon durian</strong>
-              <span>Mendukung JPG, PNG, WEBP &middot; Foto drone ber-GPS otomatis muncul di OpenStreetMap</span>
-            </label>
-            <img id="photo-img" alt="Hasil deteksi foto" hidden>
+            <fieldset class="kelompok">
+              <legend>Lapisan</legend>
+              <label class="centang"><input type="checkbox" id="lap-batas" checked> Batas Desa Baseh</label>
+              <label class="centang"><input type="checkbox" id="lap-blok" checked> 22 Blok misi terbang</label>
+              <label class="centang"><input type="checkbox" id="lap-foto" checked> Titik hasil upload foto (GPS)</label>
+            </fieldset>
+
+            <fieldset class="kelompok">
+              <legend>Peta dasar</legend>
+              <div class="pilihan-dasar" id="pilihDasar">
+                <button type="button" data-dasar="osm" aria-pressed="true" onclick="ubahDasar('osm')">OSM</button>
+                <button type="button" data-dasar="standar" aria-pressed="false" onclick="ubahDasar('standar')">Standar</button>
+                <button type="button" data-dasar="satelit" aria-pressed="false" onclick="ubahDasar('satelit')">Satelit</button>
+                <button type="button" data-dasar="terang" aria-pressed="false" onclick="ubahDasar('terang')">Terang</button>
+              </div>
+            </fieldset>
+
+            <section class="alat">
+              <h2 class="judul-kecil">Cek titik &amp; radius di peta</h2>
+              <p class="bantu">Pilih satu titik di peta atau gunakan lokasi perangkat untuk melihat jarak ke blok dan titik foto terdekat.</p>
+              <div class="baris-alat">
+                <label for="sel-radius" style="font-size:14px">Radius</label>
+                <select id="sel-radius" style="width:auto">
+                  <option value="250">250 m</option>
+                  <option value="500" selected>500 m</option>
+                  <option value="1000">1 km</option>
+                  <option value="2000">2 km</option>
+                </select>
+                <div class="penuh">
+                  <button type="button" id="btnTitik" class="tombol tombol-isi" aria-pressed="false" onclick="togglePilihTitik()">Pilih titik di peta</button>
+                  <button type="button" id="btnLokasi" class="tombol" onclick="pakaiLokasiSaya()">Lokasi saya</button>
+                </div>
+              </div>
+              <p id="infoRadius" class="bantu" style="margin-top:8px"></p>
+              <ul id="hasilRadius" class="daftar-item"></ul>
+            </section>
           </div>
 
-          <div class="subpanel" id="photo-history-panel" hidden>
-            <div class="subpanel-head">
-              <span>Riwayat Foto Sesi Ini (klik baris untuk lihat &amp; fokus peta)</span>
-              <span class="mono" id="photo-count-tag">0 foto</span>
+          <!-- Sub-tab Blok -->
+          <div id="ppane-blok" hidden>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <strong class="judul-kecil" style="margin:0">Daftar 22 Blok Survei</strong>
+              <button type="button" class="tombol tombol-kecil" onclick="fokusBaseh()">Seluruh Desa</button>
             </div>
-            <div style="max-height:150px;overflow:auto">
-              <table class="det-table">
-                <thead>
-                  <tr><th>File</th><th>Status</th><th>Durian</th><th>Conf</th><th>GPS</th><th>Waktu</th></tr>
-                </thead>
-                <tbody id="photo-tbody"></tbody>
-              </table>
-            </div>
+            <ul id="daftar-blok" class="daftar-item"></ul>
           </div>
-        </div>
 
-        <!-- VIEW UPLOAD VIDEO -->
-        <div id="view-video" style="display:flex;flex-direction:column;flex:1;gap:8px" hidden>
-          <div class="media-box">
-            <label class="dropzone" id="video-drop" for="video-input">
-              <strong>Klik atau seret file video drone ke sini</strong>
-              <span>Sistem memproses frame dengan YOLO11 dan menghasilkan video beranotasi + log CSV</span>
-            </label>
-            <img id="video-preview" alt="Pratinjau proses video" hidden>
-            <video id="video-player" controls playsinline hidden></video>
-          </div>
-          <div class="progress-box" id="video-prog" hidden>
-            <div class="progress-top">
-              <span id="prog-text">Memproses video...</span>
-              <span class="mono" id="prog-pct">0%</span>
+          <!-- Sub-tab Titik Foto -->
+          <div id="ppane-foto" hidden>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <strong class="judul-kecil" style="margin:0">Foto Ber-GPS di Peta</strong>
+              <button type="button" class="tombol tombol-isi tombol-kecil" onclick="setHal('photo')">+ Upload Foto</button>
             </div>
-            <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+            <p class="bantu" id="ket-foto-peta">Unggah foto drone DJI di menu Upload Foto agar titik GPS muncul otomatis di sini dan di peta OpenStreetMap.</p>
+            <ul id="daftar-foto-peta" class="daftar-item"></ul>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- ========== KANAN: OPENSTREETMAP DESA BASEH ========== -->
-    <aside class="pane-right">
-      <div class="map-bar">
-        <span class="map-title">Peta Desa Baseh</span>
-        <div class="seg-map" role="group" aria-label="Tipe peta">
-          <button type="button" id="btn-osm" class="aktif" onclick="setBaseMap('osm')">OpenStreetMap</button>
-          <button type="button" id="btn-sat" onclick="setBaseMap('sat')">Satelit</button>
+      <!-- ===== PANEL: DETEKSI (LIVE / FOTO / VIDEO) ===== -->
+      <div id="side-deteksi" style="display:flex;flex-direction:column;flex:1;min-height:0" hidden>
+        <div class="sisi-isi">
+          <div class="ringkas">
+            <p class="angka-besar" id="det-angka">0</p>
+            <p class="angka-ket" id="det-ket">pohon durian terdeteksi</p>
+            <dl class="tiga">
+              <div><dt id="d1-lbl">Unik</dt><dd id="d1-val">0</dd></div>
+              <div><dt id="d2-lbl">Non-durian</dt><dd id="d2-val">0</dd></div>
+              <div><dt id="d3-lbl">Conf</dt><dd id="d3-val">0%</dd></div>
+            </dl>
+          </div>
+
+          <fieldset class="kelompok">
+            <legend>Model YOLO11</legend>
+            <select id="model-sel"></select>
+            <div class="peringatan" id="coco-note" hidden>
+              <b>Catatan:</b> <code>yolo11n.pt</code> bawaan adalah model COCO (80 benda umum, tanpa kelas <b>durian</b>). Pilih <b>best.pt</b> untuk klasifikasi durian.
+            </div>
+            <div class="bidang">
+              <label for="conf-slider"><span>Keyakinan minimum</span><span class="mono" id="conf-val">35%</span></label>
+              <input type="range" id="conf-slider" min="0.1" max="0.9" step="0.05" value="0.35">
+            </div>
+          </fieldset>
+
+          <!-- Kontrol khusus Live Drone -->
+          <div id="ctrl-live">
+            <fieldset class="kelompok">
+              <legend>Remote Drone (USB-to-HDMI)</legend>
+              <div style="display:flex;gap:6px">
+                <select id="cam-sel">
+                  <option value="1">Device 1 — USB-to-HDMI Capture Card</option>
+                  <option value="0">Device 0 — Webcam Laptop</option>
+                  <option value="custom">Input manual (indeks / RTMP)...</option>
+                </select>
+                <button type="button" class="tombol" id="btn-scan" onclick="scanKamera()">Pindai</button>
+              </div>
+              <div class="bidang" id="custom-wrap" hidden>
+                <input type="text" id="custom-src" placeholder="Indeks kamera atau rtmp://...">
+              </div>
+              <label class="centang" style="margin-top:8px"><input type="checkbox" id="chk-save"> Rekam hasil monitoring (.mp4)</label>
+              <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:10px">
+                <button type="button" class="tombol tombol-isi" id="btn-live" onclick="toggleLive()">Mulai Monitoring</button>
+                <button type="button" class="tombol" onclick="resetLive()">Reset</button>
+              </div>
+              <a class="tombol" id="live-dl" style="width:100%;margin-top:8px" download hidden>Unduh Rekaman Live (.mp4)</a>
+            </fieldset>
+          </div>
+
+          <!-- Kontrol khusus Upload Foto -->
+          <div id="ctrl-photo" hidden>
+            <fieldset class="kelompok">
+              <legend>Upload Foto Langsung</legend>
+              <button type="button" class="tombol tombol-isi" id="btn-pick-photo" style="width:100%" onclick="$('photo-input').click()">Pilih Foto (JPG / PNG / WEBP)</button>
+              <input type="file" id="photo-input" accept="image/*,.jpg,.jpeg,.png,.webp" multiple hidden>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px" id="photo-actions" hidden>
+                <a class="tombol" id="photo-dl" download>Unduh (.jpg)</a>
+                <button type="button" class="tombol" id="btn-ke-peta" onclick="lihatFotoDiPeta()">Lihat di Peta</button>
+              </div>
+            </fieldset>
+            <div class="alat" id="photo-hist-wrap" hidden>
+              <h2 class="judul-kecil">Riwayat Foto Sesi Ini</h2>
+              <ul class="daftar-item" id="photo-list"></ul>
+            </div>
+          </div>
+
+          <!-- Kontrol khusus Upload Video -->
+          <div id="ctrl-video" hidden>
+            <fieldset class="kelompok">
+              <legend>Upload Video Manual</legend>
+              <button type="button" class="tombol tombol-isi" id="btn-pick-video" style="width:100%" onclick="$('video-input').click()">Pilih File Video (.mp4 / .mov / .avi)</button>
+              <input type="file" id="video-input" accept="video/*,.mp4,.mov,.avi,.mkv" hidden>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px" id="video-dl-wrap" hidden>
+                <a class="tombol" id="dl-video" download>Unduh MP4</a>
+                <a class="tombol" id="dl-csv" download>Unduh CSV</a>
+              </div>
+            </fieldset>
+          </div>
         </div>
-        <label class="chk"><input type="checkbox" id="chk-batas" checked> Batas</label>
-        <label class="chk"><input type="checkbox" id="chk-blok" checked> Blok</label>
-        <button type="button" class="btn btn-sm" onclick="fokusBaseh()">Fokus Baseh</button>
-      </div>
-
-      <div class="map-container">
-        <div id="osm-map"></div>
-        <div class="coord-box" id="coord-box">-7.35950, 109.18500</div>
-        <div class="map-offline" id="map-offline" hidden>
-          <b>Peta OpenStreetMap membutuhkan koneksi internet.</b>
-          <span style="margin-top:4px">Fitur Live Drone, Upload Foto, dan Upload Video tetap berjalan 100% offline.</span>
-        </div>
-      </div>
-
-      <div class="map-footer">
-        <span><i class="dot d-ya"></i>Foto terdeteksi durian</span>
-        <span><i class="dot d-no"></i>Foto bukan durian</span>
-        <span><i class="dot d-blok"></i>22 Blok misi Desa Baseh</span>
       </div>
     </aside>
+
+    <!-- ==================== AREA UTAMA ==================== -->
+    <main class="utama">
+      <!-- ===== VIEW PETA OPENSTREETMAP ===== -->
+      <div id="view-peta" style="width:100%;height:100%;position:relative">
+        <div id="peta" aria-label="Peta OpenStreetMap Desa Baseh"></div>
+
+        <div class="atas-peta">
+          <div class="kotak-cari" role="search">
+            <button type="button" class="tombol-ikon" onclick="togglePanel()" title="Tampilkan atau sembunyikan panel">
+              <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <label for="cariBlok" class="sr">Cari blok survei</label>
+            <input id="cariBlok" type="search" autocomplete="off" placeholder="Cari blok, mis. Blok 05">
+            <svg class="ikon-cari" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+            <ul id="saranBlok" class="saran" hidden></ul>
+          </div>
+
+          <div class="chip-peta">
+            <button type="button" id="chip-blok" aria-pressed="true" onclick="toggleLayerChip('blok')">
+              <i style="background:#F2B705"></i>Blok Misi (22)
+            </button>
+            <button type="button" id="chip-durian" aria-pressed="true" onclick="toggleLayerChip('durian')">
+              <i style="background:#2E9E4F"></i>Foto Durian
+            </button>
+            <button type="button" id="chip-bukan" aria-pressed="true" onclick="toggleLayerChip('bukan')">
+              <i style="background:#8A94A0"></i>Bukan Durian
+            </button>
+          </div>
+        </div>
+
+        <div class="koordinat-peta" id="coord-peta">-7.35950, 109.18500</div>
+      </div>
+
+      <!-- ===== VIEW LIVE DRONE ===== -->
+      <div id="view-live" class="stage-wrap" hidden>
+        <div class="stage-top" id="live-top">
+          <div>
+            <strong id="live-title">Monitoring Drone — Standby</strong>
+            <span id="live-sub">Sambungkan remote drone via USB-to-HDMI Capture Card lalu klik Mulai Monitoring.</span>
+          </div>
+        </div>
+        <div class="media-frame">
+          <div class="kosong-stage" id="live-empty">
+            <strong>Tampilan Drone Belum Aktif</strong>
+            <p>1. Hubungkan HDMI Out remote drone ke USB-to-HDMI Capture Card.<br>
+               2. Colokkan ke laptop lalu klik <b>Pindai</b> di panel kiri.<br>
+               3. Pilih perangkat Capture Card (biasanya Device 1) dan klik <b>Mulai Monitoring</b>.</p>
+          </div>
+          <img id="live-img" alt="Live drone stream" hidden>
+          <span class="hud-live" id="hud-live" hidden>LIVE</span>
+          <span class="hud-fps" id="hud-fps" hidden>0 FPS</span>
+        </div>
+      </div>
+
+      <!-- ===== VIEW UPLOAD FOTO ===== -->
+      <div id="view-photo" class="stage-wrap" hidden>
+        <div class="stage-top" id="photo-top">
+          <div>
+            <strong id="photo-title">Upload Foto Langsung</strong>
+            <span id="photo-sub">Unggah foto drone atau gambar tajuk pohon untuk langsung mendeteksi durian dengan YOLO11.</span>
+          </div>
+        </div>
+        <div class="media-frame">
+          <label class="dropzone" id="photo-drop" for="photo-input">
+            <strong>Klik atau seret foto ke sini</strong>
+            <span>Format JPG, PNG, WEBP &middot; Foto drone DJI ber-GPS otomatis ditandai di Peta OpenStreetMap</span>
+          </label>
+          <img id="photo-img" alt="Hasil deteksi foto" hidden>
+        </div>
+      </div>
+
+      <!-- ===== VIEW UPLOAD VIDEO ===== -->
+      <div id="view-video" class="stage-wrap" hidden>
+        <div class="stage-top" id="video-top">
+          <div>
+            <strong id="video-title">Upload Video Manual</strong>
+            <span id="video-sub">Unggah rekaman video drone untuk mengecek apakah terdapat pohon durian atau tidak.</span>
+          </div>
+        </div>
+        <div class="media-frame">
+          <label class="dropzone" id="video-drop" for="video-input">
+            <strong>Klik atau seret file video ke sini</strong>
+            <span>Format MP4, MOV, AVI, MKV &middot; Hasil berupa video beranotasi dan log CSV</span>
+          </label>
+          <img id="video-preview" alt="Pratinjau deteksi video" hidden>
+          <video id="video-player" controls playsinline hidden></video>
+        </div>
+        <div class="prog-box" id="video-prog" hidden>
+          <div class="prog-head">
+            <span id="prog-text">Memproses video...</span>
+            <span class="mono" id="prog-pct">0%</span>
+          </div>
+          <div class="prog-bar"><div class="prog-isi" id="prog-fill"></div></div>
+        </div>
+      </div>
+    </main>
   </div>
-</div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 const $ = id => document.getElementById(id);
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services";
+const PETA_DASAR = {
+  osm: {
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    opsi: { maxZoom: 19, className: "dasar-osm", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }
+  },
+  jalan: {
+    url: `${ESRI}/World_Street_Map/MapServer/tile/{z}/{y}/{x}`,
+    opsi: { maxZoom: 19, className: "dasar-redup", attribution: "Tiles &copy; Esri, HERE, Garmin, OpenStreetMap" }
+  },
+  gelap: {
+    url: `${ESRI}/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`,
+    label: `${ESRI}/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}`,
+    opsi: { maxZoom: 18, maxNativeZoom: 16, attribution: "Tiles &copy; Esri" }
+  },
+  terang: {
+    url: `${ESRI}/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`,
+    label: `${ESRI}/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}`,
+    opsi: { maxZoom: 18, maxNativeZoom: 16, attribution: "Tiles &copy; Esri" }
+  },
+  satelit: {
+    url: `${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`,
+    opsi: { maxZoom: 18, attribution: "Tiles &copy; Esri, Maxar, Earthstar Geographics" }
+  }
+};
+
 const S = {
-  mode: "live",
+  hal: "peta",
+  dasarPilihan: "osm",
   models: [],
   liveRunning: false,
   pollLive: null,
@@ -489,105 +721,369 @@ const S = {
   photos: [],
   activePhoto: null,
   map: null,
-  layers: {},
-  baseLayers: {},
+  baseGroup: null,
+  gBatas: null,
+  gBlok: null,
+  gDurian: null,
+  gBukan: null,
+  gRadius: null,
   baseBounds: null,
-  photoMarkers: new Map()
+  blokData: [],
+  blokLayers: new Map(),
+  photoMarkers: new Map(),
+  pilihTitikAktif: false,
+  chip: { blok: true, durian: true, bukan: true }
 };
 
-/* ==================== MODE & STATUS ==================== */
-function setMode(mode) {
-  S.mode = mode;
-  ["live", "photo", "video"].forEach(m => {
-    $("tab-" + m).setAttribute("aria-selected", m === mode);
-    $("bar-" + m).hidden = m !== mode;
-    $("view-" + m).hidden = m !== mode;
+/* ==================== TEMA & PANEL ==================== */
+function updateTombolTema() {
+  const t = document.documentElement.dataset.tema;
+  $("btnTema").textContent = t === "gelap" ? "Terang" : "Gelap";
+}
+function toggleTema() {
+  const next = document.documentElement.dataset.tema === "gelap" ? "terang" : "gelap";
+  document.documentElement.dataset.tema = next;
+  try { localStorage.setItem("durian-baseh-tema", next); } catch (e) {}
+  updateTombolTema();
+  if (S.dasarPilihan === "standar") ubahDasar("standar");
+}
+function togglePanel() {
+  const sisi = $("sisi");
+  const lipat = sisi.classList.toggle("lipat");
+  $("btnPanel").setAttribute("aria-expanded", !lipat);
+  setTimeout(() => S.map && S.map.invalidateSize(), 220);
+}
+
+/* ==================== NAVIGASI ==================== */
+function setHal(hal) {
+  S.hal = hal;
+  ["peta", "live", "photo", "video"].forEach(h => {
+    const nav = $("nav-" + h);
+    if (h === hal) nav.setAttribute("aria-current", "page"); else nav.removeAttribute("aria-current");
+    $("view-" + h).hidden = h !== hal;
   });
-  if (mode === "live") {
-    $("m1-lbl").textContent = "Durian";
-    $("m2-lbl").textContent = "Unik";
-    $("m3-lbl").textContent = "Keyakinan";
+  const isPeta = hal === "peta";
+  $("side-peta").hidden = !isPeta;
+  $("side-deteksi").hidden = isPeta;
+  $("ctrl-live").hidden = hal !== "live";
+  $("ctrl-photo").hidden = hal !== "photo";
+  $("ctrl-video").hidden = hal !== "video";
+
+  if (isPeta) {
+    setTimeout(() => S.map && S.map.invalidateSize(), 60);
+  } else if (hal === "live") {
+    $("d1-lbl").textContent = "Unik";
+    $("d2-lbl").textContent = "Non-durian";
+    $("d3-lbl").textContent = "Conf";
     refreshLive();
-  } else if (mode === "photo") {
-    $("m1-lbl").textContent = "Durian";
-    $("m2-lbl").textContent = "Pohon Lain";
-    $("m3-lbl").textContent = "Keyakinan";
-    renderPhotoStatus(S.activePhoto);
-  } else {
-    $("m1-lbl").textContent = "Total Unik";
-    $("m2-lbl").textContent = "Frame Durian";
-    $("m3-lbl").textContent = "Rata Conf";
+  } else if (hal === "photo") {
+    $("d1-lbl").textContent = "Pohon lain";
+    $("d2-lbl").textContent = "GPS";
+    $("d3-lbl").textContent = "Conf";
+    renderPhotoState(S.activePhoto);
+  } else if (hal === "video") {
+    $("d1-lbl").textContent = "Frame durian";
+    $("d2-lbl").textContent = "Durasi";
+    $("d3-lbl").textContent = "Rata Conf";
     refreshVideo();
   }
 }
 
-function setStatus(kind, main, sub, m1, m2, m3) {
-  const sb = $("statusbar");
-  sb.className = "statusbar" + (kind ? " " + kind : "");
-  $("st-main").textContent = main;
-  $("st-sub").textContent = sub;
-  if (m1 !== undefined) $("m1-val").textContent = m1;
-  if (m2 !== undefined) $("m2-val").textContent = m2;
-  if (m3 !== undefined) $("m3-val").textContent = m3;
+function setPetaTab(tab) {
+  ["peta", "blok", "foto"].forEach(t => {
+    $("ptab-" + t).setAttribute("aria-selected", t === tab);
+    $("ppane-" + t).hidden = t !== tab;
+  });
 }
 
-function cekModelNote() {
+function setDetKPI(angka, ket, ada, v1, v2, v3) {
+  const el = $("det-angka");
+  el.textContent = angka;
+  el.className = "angka-besar" + (ada ? " ada" : "");
+  $("det-ket").textContent = ket;
+  $("d1-val").textContent = v1;
+  $("d2-val").textContent = v2;
+  $("d3-val").textContent = v3;
+}
+
+/* ==================== PETA OPENSTREETMAP ==================== */
+function dasarKeyAktual(pilihan) {
+  if (pilihan === "standar") return document.documentElement.dataset.tema === "gelap" ? "gelap" : "jalan";
+  return pilihan;
+}
+function ubahDasar(pilihan) {
+  S.dasarPilihan = pilihan;
+  document.querySelectorAll("#pilihDasar button").forEach(b =>
+    b.setAttribute("aria-pressed", b.dataset.dasar === pilihan)
+  );
+  if (!S.map || !S.baseGroup) return;
+  S.baseGroup.clearLayers();
+  const cfg = PETA_DASAR[dasarKeyAktual(pilihan)] || PETA_DASAR.osm;
+  L.tileLayer(cfg.url, cfg.opsi).addTo(S.baseGroup);
+  if (cfg.label) L.tileLayer(cfg.label, { ...cfg.opsi, opacity: .9 }).addTo(S.baseGroup);
+}
+
+async function initMap() {
+  if (typeof L === "undefined") return;
+  const md = await (await fetch("/api/map-data")).json();
+  const map = L.map("peta", { zoomControl: false }).setView(md.center || [-7.3595, 109.185], 14);
+  L.control.zoom({ position: "bottomright" }).addTo(map);
+  L.control.scale({ metric: true, imperial: false, position: "bottomright" }).addTo(map);
+  S.map = map;
+  S.baseGroup = L.layerGroup().addTo(map);
+  S.gBatas = L.layerGroup().addTo(map);
+  S.gBlok = L.layerGroup().addTo(map);
+  S.gDurian = L.layerGroup().addTo(map);
+  S.gBukan = L.layerGroup().addTo(map);
+  S.gRadius = L.layerGroup().addTo(map);
+  ubahDasar("osm");
+
+  const allCoords = [];
+  (md.batas || []).forEach(b => {
+    L.polygon(b.coords, { color: "#1E2329", weight: 2.2, fill: false, dashArray: "6 4" })
+      .bindTooltip(b.nama || "Desa Baseh").addTo(S.gBatas);
+    allCoords.push(...b.coords);
+  });
+
+  S.blokData = md.blok || [];
+  let totalLuas = 0;
+  S.blokData.forEach(bl => {
+    const luas = parseFloat(bl.luas_ha) || 0;
+    totalLuas += luas;
+    const poly = L.polygon(bl.rings, {
+      color: "#B88600", weight: 1.5, fillColor: "#F2B705", fillOpacity: 0.16
+    }).addTo(S.gBlok);
+    const center = poly.getBounds().getCenter();
+    bl._center = center;
+    bl._bounds = poly.getBounds();
+    poly.bindPopup(`<b>${bl.nama}</b>` +
+      (bl.luas_ha ? `<br>Luas: ${bl.luas_ha} ha` : "") +
+      (bl.elev_min ? `<br>Elevasi: ${bl.elev_min}–${bl.elev_maks} mdpl` : "") +
+      `<br><a href="https://www.google.com/maps?q=${center.lat.toFixed(6)},${center.lng.toFixed(6)}" target="_blank" rel="noopener">Buka di Google Maps</a>`);
+    poly.on("mouseover", () => poly.setStyle({ fillOpacity: 0.36 }));
+    poly.on("mouseout", () => poly.setStyle({ fillOpacity: 0.16 }));
+    S.blokLayers.set(bl.nama, poly);
+    bl.rings.forEach(r => allCoords.push(...r));
+  });
+
+  $("peta-angka").innerHTML = `${S.blokData.length}<small>blok</small>`;
+  $("peta-luas").textContent = Math.round(totalLuas) + " ha";
+  renderDaftarBlok();
+
+  if (allCoords.length) {
+    S.baseBounds = L.latLngBounds(allCoords);
+    map.fitBounds(S.baseBounds, { padding: [36, 36] });
+  }
+
+  (md.photo_markers || []).forEach(p => tambahMarkerFoto(p, false));
+  updateRingkasanFotoPeta();
+
+  map.on("mousemove", e => {
+    $("coord-peta").textContent = `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
+  });
+  map.on("click", e => {
+    if (!S.pilihTitikAktif) return;
+    tampilRadius(e.latlng.lat, e.latlng.lng);
+    togglePilihTitik(false);
+  });
+
+  $("lap-batas").onchange = e => e.target.checked ? S.gBatas.addTo(map) : map.removeLayer(S.gBatas);
+  $("lap-blok").onchange = e => {
+    S.chip.blok = e.target.checked;
+    $("chip-blok").setAttribute("aria-pressed", e.target.checked);
+    e.target.checked ? S.gBlok.addTo(map) : map.removeLayer(S.gBlok);
+  };
+  $("lap-foto").onchange = e => {
+    S.chip.durian = S.chip.bukan = e.target.checked;
+    $("chip-durian").setAttribute("aria-pressed", e.target.checked);
+    $("chip-bukan").setAttribute("aria-pressed", e.target.checked);
+    if (e.target.checked) { S.gDurian.addTo(map); S.gBukan.addTo(map); }
+    else { map.removeLayer(S.gDurian); map.removeLayer(S.gBukan); }
+  };
+}
+
+function toggleLayerChip(jenis) {
+  if (!S.map) return;
+  S.chip[jenis] = !S.chip[jenis];
+  $("chip-" + jenis).setAttribute("aria-pressed", S.chip[jenis]);
+  const grp = { blok: S.gBlok, durian: S.gDurian, bukan: S.gBukan }[jenis];
+  if (S.chip[jenis]) grp.addTo(S.map); else S.map.removeLayer(grp);
+  if (jenis === "blok") $("lap-blok").checked = S.chip.blok;
+  else $("lap-foto").checked = S.chip.durian || S.chip.bukan;
+}
+
+function fokusBaseh() {
+  if (S.map && S.baseBounds) S.map.fitBounds(S.baseBounds, { padding: [36, 36] });
+}
+
+function fokusBlok(nama) {
+  const poly = S.blokLayers.get(nama);
+  if (!poly || !S.map) return;
+  S.map.fitBounds(poly.getBounds(), { padding: [50, 50], maxZoom: 16 });
+  poly.openPopup();
+}
+
+function renderDaftarBlok() {
+  $("daftar-blok").innerHTML = S.blokData.map(b => `
+    <li onclick="fokusBlok('${b.nama}')">
+      <div><b>${b.nama}</b><small>${b.elev_min ? b.elev_min + "–" + b.elev_maks + " mdpl" : ""}</small></div>
+      <span class="mono">${b.luas_ha || "–"} ha</span>
+    </li>`).join("");
+}
+
+/* Kotak Cari Blok Melayang */
+$("cariBlok").addEventListener("input", e => {
+  const q = e.target.value.trim().toLowerCase();
+  const ul = $("saranBlok");
+  if (!q) { ul.hidden = true; return; }
+  const cocok = S.blokData.filter(b => b.nama.toLowerCase().includes(q)).slice(0, 8);
+  ul.innerHTML = cocok.length
+    ? cocok.map(b => `<li onclick="pilihCari('${b.nama}')"><b>${b.nama}</b><small>${b.luas_ha || "–"} ha · ${b.elev_min || "?"}–${b.elev_maks || "?"} mdpl</small></li>`).join("")
+    : `<li style="color:var(--redup);cursor:default">Blok tidak ditemukan</li>`;
+  ul.hidden = false;
+});
+function pilihCari(nama) {
+  $("cariBlok").value = nama;
+  $("saranBlok").hidden = true;
+  fokusBlok(nama);
+}
+document.addEventListener("click", e => {
+  if (!e.target.closest(".kotak-cari")) $("saranBlok").hidden = true;
+});
+
+/* Alat Cek Radius & Lokasi Saya */
+function togglePilihTitik(paksa) {
+  S.pilihTitikAktif = paksa !== undefined ? paksa : !S.pilihTitikAktif;
+  $("btnTitik").setAttribute("aria-pressed", S.pilihTitikAktif);
+  $("btnTitik").textContent = S.pilihTitikAktif ? "Klik lokasi di peta..." : "Pilih titik di peta";
+  if (S.map) S.map.getContainer().classList.toggle("mode-titik", S.pilihTitikAktif);
+}
+function pakaiLokasiSaya() {
+  if (!navigator.geolocation) { $("infoRadius").textContent = "Peramban tidak mendukung geolokasi."; return; }
+  $("infoRadius").textContent = "Mencari lokasi perangkat...";
+  navigator.geolocation.getCurrentPosition(
+    pos => tampilRadius(pos.coords.latitude, pos.coords.longitude),
+    () => { $("infoRadius").textContent = "Gagal membaca lokasi GPS perangkat."; },
+    { enableHighAccuracy: true, timeout: 8000 }
+  );
+}
+function tampilRadius(lat, lon) {
+  if (!S.map) return;
+  const rad = +$("sel-radius").value;
+  S.gRadius.clearLayers();
+  const c = L.latLng(lat, lon);
+  const warna = document.documentElement.dataset.tema === "gelap" ? "#00E5FF" : "#2D3BFF";
+  L.circle(c, { radius: rad, color: warna, weight: 2, dashArray: "7 5", fillColor: warna, fillOpacity: .09 }).addTo(S.gRadius);
+  L.circleMarker(c, { radius: 6, color: "#fff", weight: 2, fillColor: warna, fillOpacity: 1 }).addTo(S.gRadius);
+  S.map.fitBounds(c.toBounds(rad * 2.2), { padding: [30, 30] });
+
+  const dekatBlok = S.blokData
+    .map(b => ({ nama: b.nama, jarak: Math.round(S.map.distance(c, b._center)), luas: b.luas_ha }))
+    .filter(x => x.jarak <= rad)
+    .sort((a, b) => a.jarak - b.jarak);
+  const dekatFoto = S.photos
+    .filter(p => p.gps)
+    .map(p => ({ p, jarak: Math.round(S.map.distance(c, [p.gps.lat, p.gps.lon])) }))
+    .filter(x => x.jarak <= rad)
+    .sort((a, b) => a.jarak - b.jarak);
+
+  $("infoRadius").textContent = `Titik ${lat.toFixed(5)}, ${lon.toFixed(5)} (radius ${rad >= 1000 ? (rad / 1000) + " km" : rad + " m"}): ${dekatBlok.length} blok & ${dekatFoto.length} foto.`;
+  $("hasilRadius").innerHTML = [
+    ...dekatFoto.map(x => `<li onclick="fokusMarkerFoto('${x.p.id}')"><div><b>${x.p.filename}</b><small>${x.jarak} m · ${x.p.durian_count} durian</small></div><span class="${x.p.durian_terdeteksi ? "lencana-ya" : "lencana-no"}">${x.p.durian_terdeteksi ? "Durian" : "Bukan"}</span></li>`),
+    ...dekatBlok.slice(0, 6).map(x => `<li onclick="fokusBlok('${x.nama}')"><div><b>${x.nama}</b><small>${x.luas || "–"} ha</small></div><span class="mono">${x.jarak} m</span></li>`)
+  ].join("");
+}
+
+function tambahMarkerFoto(item, focus) {
+  if (!S.map || !item.gps) return;
+  const grup = item.durian_terdeteksi ? S.gDurian : S.gBukan;
+  const fill = item.durian_terdeteksi ? "#F2B705" : "#8A94A0";
+  const border = item.durian_terdeteksi ? "#1E2329" : "#3A434E";
+  const mk = L.circleMarker([item.gps.lat, item.gps.lon], {
+    radius: 7, fillColor: fill, color: border, weight: 2, fillOpacity: .95
+  }).addTo(grup);
+  mk.bindPopup(`
+    <div style="width:200px;font-size:13px">
+      <b>${item.filename}</b><br>
+      ${item.durian_terdeteksi ? `Durian: <b>${item.durian_count}</b> (${item.max_conf_pct}%)` : "Tidak ada durian"}<br>
+      <img src="${item.image_url}" style="width:100%;margin:6px 0;border-radius:4px">
+      <a href="https://www.google.com/maps?q=${item.gps.lat},${item.gps.lon}" target="_blank" rel="noopener">Buka di Google Maps</a>
+    </div>
+  `);
+  S.photoMarkers.set(item.id, mk);
+  updateRingkasanFotoPeta();
+  if (focus) fokusMarkerFoto(item.id);
+}
+
+function fokusMarkerFoto(id) {
+  setHal("peta");
+  const mk = S.photoMarkers.get(id);
+  if (!mk || !S.map) return;
+  S.map.flyTo(mk.getLatLng(), 17, { duration: .6 });
+  mk.openPopup();
+}
+
+function updateRingkasanFotoPeta() {
+  const berGps = S.photos.filter(p => p.gps);
+  const totDur = berGps.reduce((a, p) => a + (p.durian_count || 0), 0);
+  $("peta-nfoto").textContent = String(berGps.length);
+  $("peta-ndurian").textContent = String(totDur);
+  $("ket-foto-peta").hidden = berGps.length > 0;
+  $("daftar-foto-peta").innerHTML = berGps.map(p => `
+    <li onclick="fokusMarkerFoto('${p.id}')">
+      <div><b>${p.filename}</b><small class="mono">${p.gps.lat.toFixed(5)}, ${p.gps.lon.toFixed(5)}</small></div>
+      <span class="${p.durian_terdeteksi ? "lencana-ya" : "lencana-no"}">${p.durian_terdeteksi ? p.durian_count + " durian" : "Bukan"}</span>
+    </li>`).join("");
+}
+
+/* ==================== INIT & MODEL ==================== */
+function cekCocoNote() {
   const m = S.models.find(x => x.path === $("model-sel").value);
   $("coco-note").hidden = !m || m.is_trained;
 }
-
-$("model-sel").onchange = cekModelNote;
+$("model-sel").onchange = cekCocoNote;
 $("conf-slider").oninput = () => {
   const v = +$("conf-slider").value;
   $("conf-val").textContent = Math.round(v * 100) + "%";
   if (S.liveRunning) {
-    fetch("/api/stream/config", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ conf: v })
-    });
+    fetch("/api/stream/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ conf: v }) });
   }
 };
-$("cam-sel").onchange = () => {
-  $("custom-src").hidden = $("cam-sel").value !== "custom";
-};
+$("cam-sel").onchange = () => { $("custom-wrap").hidden = $("cam-sel").value !== "custom"; };
 
-/* ==================== INIT INFO ==================== */
 async function init() {
-  const r = await fetch("/api/info");
-  const d = await r.json();
+  updateTombolTema();
+  const d = await (await fetch("/api/info")).json();
   $("hw-tag").textContent = `${d.device} · ${d.gpu_name.replace("NVIDIA GeForce ", "")}`;
   S.models = d.models || [];
   $("model-sel").innerHTML = S.models.map(m => `<option value="${m.path}">${m.label}</option>`).join("");
   if (d.default_model) $("model-sel").value = d.default_model;
-  cekModelNote();
-
+  cekCocoNote();
   S.photos = d.photos || [];
-  renderPhotoTable();
+  renderPhotoList();
   if (d.stream && d.stream.running) tampilLiveAktif();
   scanKamera(true);
   initMap();
 }
 
-/* ==================== LIVE DRONE (USB-TO-HDMI) ==================== */
+/* ==================== LIVE DRONE ==================== */
 async function scanKamera(diam = false) {
   const btn = $("btn-scan");
-  btn.disabled = true; btn.textContent = "Memindai...";
+  btn.disabled = true; btn.textContent = "...";
   try {
-    const r = await fetch("/api/cameras");
-    const d = await r.json();
+    const d = await (await fetch("/api/cameras")).json();
     const sel = $("cam-sel");
     const opts = (d.cameras || []).map(c => `<option value="${c.index}">${c.label}</option>`);
     if (!opts.length) {
       opts.push(`<option value="1">Device 1 — USB-to-HDMI Capture Card</option>`);
       opts.push(`<option value="0">Device 0 — Webcam Laptop</option>`);
     }
-    opts.push(`<option value="custom">Input manual (indeks / URL RTMP)...</option>`);
+    opts.push(`<option value="custom">Input manual (indeks / RTMP)...</option>`);
     sel.innerHTML = opts.join("");
     if (d.cameras && d.cameras.length > 1) sel.value = String(d.cameras[1].index);
-    if (!diam && S.mode === "live") {
-      setStatus("", `Terdeteksi ${d.cameras.length} perangkat video`,
-        d.cameras.length ? "Pilih perangkat USB-to-HDMI lalu klik Mulai." : "Pastikan USB-to-HDMI Capture Card terpasang.");
+    if (!diam) {
+      $("live-title").textContent = `Terdeteksi ${d.cameras.length} perangkat video`;
+      $("live-sub").textContent = d.cameras.length ? "Pilih USB-to-HDMI Capture Card lalu klik Mulai Monitoring." : "Pastikan USB-to-HDMI Capture Card terpasang.";
     }
   } finally {
     btn.disabled = false; btn.textContent = "Pindai";
@@ -597,7 +1093,7 @@ async function scanKamera(diam = false) {
 function tampilLiveAktif() {
   S.liveRunning = true;
   $("btn-live").textContent = "Berhenti";
-  $("btn-live").className = "btn btn-red";
+  $("btn-live").className = "tombol tombol-merah";
   $("live-empty").hidden = true;
   $("live-img").hidden = false;
   $("live-img").src = "/api/stream/feed?t=" + Date.now();
@@ -605,114 +1101,103 @@ function tampilLiveAktif() {
   $("hud-fps").hidden = false;
   if (!S.pollLive) S.pollLive = setInterval(refreshLive, 450);
 }
-
 function tampilLiveStop() {
   S.liveRunning = false;
-  $("btn-live").textContent = "Mulai";
-  $("btn-live").className = "btn btn-yellow";
-  $("live-img").hidden = true;
-  $("live-img").src = "";
+  $("btn-live").textContent = "Mulai Monitoring";
+  $("btn-live").className = "tombol tombol-isi";
+  $("live-img").hidden = true; $("live-img").src = "";
   $("live-empty").hidden = false;
-  $("hud-live").hidden = true;
-  $("hud-fps").hidden = true;
+  $("hud-live").hidden = true; $("hud-fps").hidden = true;
   if (S.pollLive) { clearInterval(S.pollLive); S.pollLive = null; }
 }
-
 async function toggleLive() {
   if (S.liveRunning) {
     await fetch("/api/stream/stop", { method: "POST" });
-    tampilLiveStop();
-    await refreshLive();
-    return;
+    tampilLiveStop(); await refreshLive(); return;
   }
   const src = $("cam-sel").value === "custom" ? $("custom-src").value.trim() : $("cam-sel").value;
-  if (!src) return setStatus("error", "Sumber video kosong", "Isi indeks kamera atau URL RTMP.");
+  if (!src) { $("live-top").className = "stage-top error"; $("live-title").textContent = "Sumber video kosong"; return; }
   $("live-dl").hidden = true;
-  setStatus("", "Menghubungkan perangkat...", "Memuat YOLO11 dan membuka input USB-to-HDMI...");
-  const r = await fetch("/api/stream/start", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      source: src, model: $("model-sel").value,
-      conf: +$("conf-slider").value, save_video: $("chk-save").checked
-    })
-  });
-  const d = await r.json();
-  if (d.error) return setStatus("error", "Gagal memulai monitoring", d.error);
+  $("live-title").textContent = "Menghubungkan USB-to-HDMI...";
+  $("live-sub").textContent = "Memuat model YOLO11...";
+  const d = await (await fetch("/api/stream/start", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ source: src, model: $("model-sel").value, conf: +$("conf-slider").value, save_video: $("chk-save").checked })
+  })).json();
+  if (d.error) { $("live-top").className = "stage-top error"; $("live-title").textContent = "Gagal memulai"; $("live-sub").textContent = d.error; return; }
   tampilLiveAktif();
 }
-
-async function resetLive() {
-  await fetch("/api/stream/reset", { method: "POST" });
-  refreshLive();
-}
-
+async function resetLive() { await fetch("/api/stream/reset", { method: "POST" }); refreshLive(); }
 async function refreshLive() {
-  if (S.mode !== "live") return;
+  if (S.hal !== "live") return;
   const st = await (await fetch("/api/stream/status")).json();
   if (st.saved_video) { $("live-dl").hidden = false; $("live-dl").href = st.saved_video; }
-  if (st.error) { tampilLiveStop(); return setStatus("error", "Koneksi gagal", st.error, "0", "0", "0%"); }
+  if (st.error) {
+    tampilLiveStop();
+    $("live-top").className = "stage-top error";
+    $("live-title").textContent = "Koneksi terputus / gagal";
+    $("live-sub").textContent = st.error;
+    return setDetKPI("0", "monitor terhenti", false, "0", "0", "0%");
+  }
   if (!st.running) {
     if (S.liveRunning) tampilLiveStop();
-    return setStatus("", "Standby — Live Drone",
-      "Sambungkan remote drone via USB-to-HDMI Capture Card, klik Pindai, lalu Mulai.",
-      "0", String(st.total_durian_unik || 0), "0%");
+    $("live-top").className = "stage-top";
+    $("live-title").textContent = "Monitoring Drone — Standby";
+    $("live-sub").textContent = "Sambungkan remote drone via USB-to-HDMI Capture Card lalu klik Mulai Monitoring.";
+    return setDetKPI("0", "menunggu input drone", false, String(st.total_durian_unik || 0), "0", "0%");
   }
   $("hud-fps").textContent = `${st.fps} FPS · ${st.latency_ms} ms`;
   if (!st.has_durian_class) {
-    setStatus("", `Mode COCO — ${st.objek_umum} objek (${(st.label_umum || []).join(", ") || "kosong"})`,
-      "yolo11n.pt dasar tidak punya kelas durian; ganti ke best.pt untuk deteksi durian.",
-      String(st.objek_umum), "–", Math.round((st.max_conf || 0) * 100) + "%");
+    $("live-top").className = "stage-top";
+    $("live-title").textContent = `Mode COCO — ${st.objek_umum} objek (${(st.label_umum || []).join(", ") || "kosong"})`;
+    $("live-sub").textContent = "Model yolo11n.pt dasar belum punya kelas durian; pilih best.pt untuk klasifikasi durian.";
+    setDetKPI(String(st.objek_umum), "objek umum (COCO)", false, "–", "–", Math.round((st.max_conf || 0) * 100) + "%");
   } else if (st.durian_terdeteksi) {
-    setStatus("ada", `Pohon Durian Terdeteksi (${st.durian_di_layar} di layar)`,
-      `Pohon non-durian: ${st.pohon_lain_di_layar} · Total durian unik: ${st.total_durian_unik}`,
-      String(st.durian_di_layar), String(st.total_durian_unik), Math.round(st.max_conf * 100) + "%");
+    $("live-top").className = "stage-top ada";
+    $("live-title").textContent = `Pohon Durian Terdeteksi (${st.durian_di_layar} di layar)`;
+    $("live-sub").textContent = `Total durian unik: ${st.total_durian_unik} · Non-durian di layar: ${st.pohon_lain_di_layar}`;
+    setDetKPI(String(st.durian_di_layar), "pohon durian di layar", true, String(st.total_durian_unik), String(st.pohon_lain_di_layar), Math.round(st.max_conf * 100) + "%");
   } else {
-    setStatus("", "Tidak Terdeteksi Pohon Durian",
-      `Pohon non-durian di layar: ${st.pohon_lain_di_layar} · ${st.fps} FPS`,
-      "0", String(st.total_durian_unik), "0%");
+    $("live-top").className = "stage-top";
+    $("live-title").textContent = "Tidak Terdeteksi Pohon Durian";
+    $("live-sub").textContent = `Non-durian di layar: ${st.pohon_lain_di_layar} · ${st.fps} FPS`;
+    setDetKPI("0", "pohon durian di layar", false, String(st.total_durian_unik), String(st.pohon_lain_di_layar), "0%");
   }
 }
 
-/* ==================== UPLOAD FOTO LANGSUNG ==================== */
-function wireDrop(el, handler) {
+/* ==================== UPLOAD FOTO ==================== */
+function wireDrop(el, fn) {
   el.addEventListener("dragover", e => { e.preventDefault(); el.classList.add("drag"); });
   el.addEventListener("dragleave", () => el.classList.remove("drag"));
-  el.addEventListener("drop", e => {
-    e.preventDefault(); el.classList.remove("drag");
-    if (e.dataTransfer.files && e.dataTransfer.files.length) handler(e.dataTransfer.files);
-  });
+  el.addEventListener("drop", e => { e.preventDefault(); el.classList.remove("drag"); if (e.dataTransfer.files.length) fn(e.dataTransfer.files); });
 }
 wireDrop($("photo-drop"), files => unggahFotoBanyak(files));
-$("photo-input").onchange = e => {
-  if (e.target.files && e.target.files.length) unggahFotoBanyak(e.target.files);
-  e.target.value = "";
-};
+$("photo-input").onchange = e => { if (e.target.files.length) unggahFotoBanyak(e.target.files); e.target.value = ""; };
 
 async function unggahFotoBanyak(fileList) {
-  setMode("photo");
+  setHal("photo");
   $("btn-pick-photo").disabled = true;
   const files = [...fileList];
   for (let i = 0; i < files.length; i++) {
     const f = files[i];
-    setStatus("", `Mendeteksi foto ${i + 1}/${files.length}: ${f.name}`, "Menjalankan YOLO11 dan membaca metadata GPS EXIF...");
-    const qs = new URLSearchParams({
-      filename: f.name, model: $("model-sel").value, conf: $("conf-slider").value
-    });
-    const r = await fetch("/api/upload-photo?" + qs.toString(), {
-      method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: f
-    });
+    $("photo-top").className = "stage-top";
+    $("photo-title").textContent = `Mendeteksi foto ${i + 1}/${files.length}: ${f.name}`;
+    $("photo-sub").textContent = "Menjalankan YOLO11 dan membaca GPS EXIF...";
+    const qs = new URLSearchParams({ filename: f.name, model: $("model-sel").value, conf: $("conf-slider").value });
+    const r = await fetch("/api/upload-photo?" + qs.toString(), { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: f });
     const res = await r.json();
     if (!r.ok || res.error) {
-      setStatus("error", `Gagal memproses ${f.name}`, res.error || "Format gambar tidak valid.");
+      $("photo-top").className = "stage-top error";
+      $("photo-title").textContent = `Gagal memproses ${f.name}`;
+      $("photo-sub").textContent = res.error || "Format gambar tidak didukung.";
       continue;
     }
     S.photos.unshift(res);
     S.photos = S.photos.slice(0, 20);
-    tambahMarkerFoto(res, true);
+    tambahMarkerFoto(res, false);
     tampilFoto(res);
   }
-  renderPhotoTable();
+  renderPhotoList();
   $("btn-pick-photo").disabled = false;
 }
 
@@ -721,66 +1206,56 @@ function tampilFoto(item) {
   $("photo-drop").hidden = true;
   $("photo-img").hidden = false;
   $("photo-img").src = item.image_url;
-  $("photo-dl").hidden = false;
+  $("photo-actions").hidden = false;
   $("photo-dl").href = item.image_url;
-  renderPhotoStatus(item);
-  if (item.gps && S.map) {
-    S.map.flyTo([item.gps.lat, item.gps.lon], 17, { duration: 0.7 });
-    const mk = S.photoMarkers.get(item.id);
-    if (mk) mk.openPopup();
-  }
+  $("btn-ke-peta").disabled = !item.gps;
+  renderPhotoState(item);
 }
-
-function renderPhotoStatus(item) {
+function lihatFotoDiPeta() {
+  if (S.activePhoto && S.activePhoto.gps) fokusMarkerFoto(S.activePhoto.id);
+}
+function renderPhotoState(item) {
   if (!item) {
-    return setStatus("", "Upload Foto Langsung",
-      "Pilih foto drone atau gambar tajuk pohon untuk langsung mendeteksi durian.", "0", "0", "0%");
+    $("photo-top").className = "stage-top";
+    $("photo-title").textContent = "Upload Foto Langsung";
+    $("photo-sub").textContent = "Unggah foto drone atau gambar tajuk pohon untuk langsung mendeteksi durian dengan YOLO11.";
+    return setDetKPI("0", "belum ada foto dipilih", false, "0", "–", "0%");
   }
-  const gpsInfo = item.gps
-    ? `GPS: ${item.gps.lat.toFixed(5)}, ${item.gps.lon.toFixed(5)}` + (item.gps.alt != null ? ` (${item.gps.alt} m)` : "")
-    : "Tanpa GPS EXIF";
+  const gpsStr = item.gps ? `${item.gps.lat.toFixed(5)}, ${item.gps.lon.toFixed(5)}` : "Tidak ada GPS";
   if (!item.has_durian_class) {
-    setStatus("", `${item.filename} — Mode COCO (${item.objek_umum} objek)`,
-      `Terdeteksi: ${(item.label_umum || []).join(", ") || "tidak ada"} · ${gpsInfo} · ${item.latency_ms} ms`,
-      String(item.objek_umum), "–", item.max_conf_pct + "%");
+    $("photo-top").className = "stage-top";
+    $("photo-title").textContent = `${item.filename} — Mode COCO (${item.objek_umum} objek)`;
+    $("photo-sub").textContent = `Terdeteksi: ${(item.label_umum || []).join(", ") || "tidak ada"} · ${gpsStr} · ${item.latency_ms} ms`;
+    setDetKPI(String(item.objek_umum), "objek umum (COCO)", false, "–", item.gps ? "Ada" : "–", item.max_conf_pct + "%");
   } else if (item.durian_terdeteksi) {
-    setStatus("ada", `YA — Terdeteksi ${item.durian_count} Pohon Durian (${item.filename})`,
-      `${gpsInfo} · Pohon lain: ${item.pohon_lain_count} · ${item.latency_ms} ms`,
-      String(item.durian_count), String(item.pohon_lain_count), item.max_conf_pct + "%");
+    $("photo-top").className = "stage-top ada";
+    $("photo-title").textContent = `YA — Terdeteksi ${item.durian_count} Pohon Durian (${item.filename})`;
+    $("photo-sub").textContent = `${gpsStr} · Non-durian: ${item.pohon_lain_count} · ${item.latency_ms} ms`;
+    setDetKPI(String(item.durian_count), "pohon durian di foto", true, String(item.pohon_lain_count), item.gps ? "Ada" : "–", item.max_conf_pct + "%");
   } else {
-    setStatus("", `TIDAK — Bukan / Tidak Ada Pohon Durian (${item.filename})`,
-      `${gpsInfo} · Pohon non-durian: ${item.pohon_lain_count} · ${item.latency_ms} ms`,
-      "0", String(item.pohon_lain_count), "0%");
+    $("photo-top").className = "stage-top";
+    $("photo-title").textContent = `TIDAK — Bukan / Tidak Ada Pohon Durian (${item.filename})`;
+    $("photo-sub").textContent = `${gpsStr} · Non-durian: ${item.pohon_lain_count} · ${item.latency_ms} ms`;
+    setDetKPI("0", "pohon durian di foto", false, String(item.pohon_lain_count), item.gps ? "Ada" : "–", "0%");
   }
 }
-
-function renderPhotoTable() {
-  const panel = $("photo-history-panel");
-  panel.hidden = !S.photos.length;
-  $("photo-count-tag").textContent = `${S.photos.length} foto`;
-  $("photo-tbody").innerHTML = S.photos.map((p, idx) => `
-    <tr onclick="tampilFoto(S.photos[${idx}])">
-      <td>${p.filename}</td>
-      <td>${p.durian_terdeteksi ? '<span class="tag-ya">DURIAN</span>' : '<span class="tag-tidak">Bukan</span>'}</td>
-      <td class="mono">${p.durian_count}</td>
-      <td class="mono">${p.max_conf_pct}%</td>
-      <td class="mono">${p.gps ? p.gps.lat.toFixed(4) + ", " + p.gps.lon.toFixed(4) : "–"}</td>
-      <td class="mono">${p.waktu || ""}</td>
-    </tr>`).join("");
+function renderPhotoList() {
+  $("photo-hist-wrap").hidden = !S.photos.length;
+  $("photo-list").innerHTML = S.photos.map((p, idx) => `
+    <li onclick="tampilFoto(S.photos[${idx}])">
+      <div><b>${p.filename}</b><small>${p.gps ? "GPS aktif · " : ""}${p.waktu || ""}</small></div>
+      <span class="${p.durian_terdeteksi ? "lencana-ya" : "lencana-no"}">${p.durian_terdeteksi ? p.durian_count + " durian" : "Bukan"}</span>
+    </li>`).join("");
 }
 
-/* ==================== UPLOAD VIDEO MANUAL ==================== */
+/* ==================== UPLOAD VIDEO ==================== */
 wireDrop($("video-drop"), files => unggahVideo(files[0]));
-$("video-input").onchange = e => {
-  if (e.target.files && e.target.files[0]) unggahVideo(e.target.files[0]);
-  e.target.value = "";
-};
+$("video-input").onchange = e => { if (e.target.files[0]) unggahVideo(e.target.files[0]); e.target.value = ""; };
 
 async function unggahVideo(file) {
-  setMode("video");
+  setHal("video");
   $("video-dl-wrap").hidden = true;
-  $("video-player").hidden = true;
-  $("video-player").src = "";
+  $("video-player").hidden = true; $("video-player").src = "";
   $("video-drop").hidden = true;
   $("video-preview").hidden = false;
   $("video-prog").hidden = false;
@@ -788,63 +1263,59 @@ async function unggahVideo(file) {
   $("prog-pct").textContent = "Upload...";
   $("prog-text").textContent = `Mengunggah ${file.name}...`;
   $("btn-pick-video").disabled = true;
-  setStatus("", `Mengunggah ${file.name}`, "Mengirim file video ke server lokal...");
+  $("video-top").className = "stage-top";
+  $("video-title").textContent = `Mengunggah ${file.name}`;
+  $("video-sub").textContent = "Mengirim video ke backend YOLO11...";
 
-  const qs = new URLSearchParams({
-    filename: file.name, model: $("model-sel").value, conf: $("conf-slider").value
-  });
-  const r = await fetch("/api/upload?" + qs.toString(), {
-    method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: file
-  });
+  const qs = new URLSearchParams({ filename: file.name, model: $("model-sel").value, conf: $("conf-slider").value });
+  const r = await fetch("/api/upload?" + qs.toString(), { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: file });
   const d = await r.json();
   if (!r.ok || d.error) {
     $("btn-pick-video").disabled = false;
-    $("video-drop").hidden = false;
-    $("video-preview").hidden = true;
-    $("video-prog").hidden = true;
-    return setStatus("error", "Upload video gagal", d.error || "Terjadi kesalahan.");
+    $("video-drop").hidden = false; $("video-preview").hidden = true; $("video-prog").hidden = true;
+    $("video-top").className = "stage-top error";
+    $("video-title").textContent = "Upload video gagal";
+    $("video-sub").textContent = d.error || "Terjadi kesalahan.";
+    return;
   }
   if (!S.pollVideo) S.pollVideo = setInterval(refreshVideo, 550);
   refreshVideo();
 }
 
 async function refreshVideo() {
-  if (S.mode !== "video") return;
+  if (S.hal !== "video") return;
   const st = await (await fetch("/api/upload/status")).json();
   if (st.status === "idle") {
-    $("video-drop").hidden = false;
-    $("video-preview").hidden = true;
-    $("video-player").hidden = true;
-    $("video-prog").hidden = true;
-    $("video-dl-wrap").hidden = true;
-    return setStatus("", "Upload Video Manual", "Pilih file video drone (.mp4/.mov/.avi) untuk dianalisis dengan YOLO11.", "0", "0%", "0%");
+    $("video-drop").hidden = false; $("video-preview").hidden = true; $("video-player").hidden = true;
+    $("video-prog").hidden = true; $("video-dl-wrap").hidden = true;
+    $("video-top").className = "stage-top";
+    $("video-title").textContent = "Upload Video Manual";
+    $("video-sub").textContent = "Unggah rekaman video drone untuk mengecek apakah terdapat pohon durian atau tidak.";
+    return setDetKPI("0", "belum ada video diunggah", false, "0%", "0 dtk", "0%");
   }
   if (st.status === "processing") {
     $("btn-pick-video").disabled = true;
-    $("video-drop").hidden = true;
-    $("video-player").hidden = true;
-    $("video-preview").hidden = false;
+    $("video-drop").hidden = true; $("video-player").hidden = true; $("video-preview").hidden = false;
     $("video-preview").src = "/api/upload/preview?t=" + Date.now();
     $("video-prog").hidden = false;
     $("prog-fill").style.width = (st.progress || 5) + "%";
     $("prog-pct").textContent = (st.progress || 0) + "%";
     $("prog-text").textContent = `Memproses ${st.filename} — frame ${st.frame_now}/${st.total_frames || "?"}`;
-    return setStatus("", `Memproses Video (${st.progress || 0}%)`,
-      `Frame ${st.frame_now}/${st.total_frames || "?"}`,
-      String(st.total_durian_unik || 0), String(st.frame_berisi_durian || 0), (st.progress || 0) + "%");
+    $("video-title").textContent = `Menganalisis Video (${st.progress || 0}%)`;
+    $("video-sub").textContent = `Frame ${st.frame_now} dari ${st.total_frames || "?"}`;
+    return setDetKPI(String(st.total_durian_unik || 0), "durian sementara", false, String(st.frame_berisi_durian || 0), "Proses", (st.progress || 0) + "%");
   }
   if (S.pollVideo) { clearInterval(S.pollVideo); S.pollVideo = null; }
   $("btn-pick-video").disabled = false;
   if (st.status === "error") {
-    $("video-drop").hidden = false;
-    $("video-preview").hidden = true;
-    $("video-prog").hidden = true;
-    return setStatus("error", "Deteksi Video Gagal", st.error || "Format video tidak didukung.");
+    $("video-drop").hidden = false; $("video-preview").hidden = true; $("video-prog").hidden = true;
+    $("video-top").className = "stage-top error";
+    $("video-title").textContent = "Deteksi video gagal";
+    $("video-sub").textContent = st.error || "Format tidak didukung.";
+    return;
   }
   if (st.status === "done") {
-    $("video-drop").hidden = true;
-    $("video-preview").hidden = true;
-    $("video-prog").hidden = true;
+    $("video-drop").hidden = true; $("video-preview").hidden = true; $("video-prog").hidden = true;
     $("video-player").hidden = false;
     if ($("video-player").dataset.src !== st.video_url) {
       $("video-player").dataset.src = st.video_url;
@@ -853,114 +1324,22 @@ async function refreshVideo() {
     $("video-dl-wrap").hidden = false;
     $("dl-video").href = st.video_url;
     $("dl-csv").href = st.csv_url;
-
     if (!st.has_durian_class) {
-      setStatus("", `Video selesai (${st.waktu_proses_detik} dtk) — Mode COCO`,
-        `Objek umum: ${(st.label_umum || []).join(", ") || "tidak ada"}. Pilih best.pt untuk kelas durian.`,
-        "0", "0%", "0%");
+      $("video-top").className = "stage-top";
+      $("video-title").textContent = `Selesai (${st.waktu_proses_detik} dtk) — Mode COCO`;
+      $("video-sub").textContent = `Objek: ${(st.label_umum || []).join(", ") || "tidak ada"}. Pilih best.pt untuk deteksi khusus durian.`;
+      setDetKPI("0", "mode COCO (tanpa kelas durian)", false, "0%", st.durasi_detik + " s", "0%");
     } else if (st.durian_terdeteksi) {
-      setStatus("ada", `YA — Pohon Durian Terdeteksi (${st.total_durian_unik} pohon unik)`,
-        `Muncul di ${st.frame_berisi_durian}/${st.total_frames} frame (${st.persen_frame_durian}%) · ${st.waktu_proses_detik} dtk`,
-        String(st.total_durian_unik), `${st.persen_frame_durian}%`, `${st.rata_conf_pct}%`);
+      $("video-top").className = "stage-top ada";
+      $("video-title").textContent = `YA — Pohon Durian Terdeteksi (${st.total_durian_unik} pohon unik)`;
+      $("video-sub").textContent = `Muncul di ${st.frame_berisi_durian}/${st.total_frames} frame (${st.persen_frame_durian}%) · ${st.waktu_proses_detik} dtk`;
+      setDetKPI(String(st.total_durian_unik), "pohon durian unik di video", true, st.persen_frame_durian + "%", st.durasi_detik + " s", st.rata_conf_pct + "%");
     } else {
-      setStatus("", "TIDAK — Tidak Terdeteksi Pohon Durian",
-        `Diperiksa ${st.total_frames} frame (${st.durasi_detik} dtk) dalam ${st.waktu_proses_detik} dtk.`,
-        "0", "0%", "0%");
+      $("video-top").className = "stage-top";
+      $("video-title").textContent = "TIDAK — Tidak Terdeteksi Pohon Durian";
+      $("video-sub").textContent = `Diperiksa ${st.total_frames} frame (${st.durasi_detik} dtk) dalam ${st.waktu_proses_detik} dtk.`;
+      setDetKPI("0", "pohon durian di video", false, "0%", st.durasi_detik + " s", "0%");
     }
-  }
-}
-
-/* ==================== OPENSTREETMAP (LEAFLET) ==================== */
-async function initMap() {
-  if (typeof L === "undefined") {
-    $("map-offline").hidden = false;
-    return;
-  }
-  const md = await (await fetch("/api/map-data")).json();
-  const map = L.map("osm-map", { zoomControl: true }).setView(md.center || [-7.3595, 109.185], 14);
-  S.map = map;
-
-  S.baseLayers.osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: "&copy; OpenStreetMap"
-  });
-  S.baseLayers.sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-    maxZoom: 19,
-    attribution: "&copy; Esri World Imagery"
-  });
-  S.baseLayers.osm.addTo(map);
-
-  const gBatas = L.layerGroup().addTo(map);
-  const gBlok = L.layerGroup().addTo(map);
-  const gFoto = L.layerGroup().addTo(map);
-  S.layers = { batas: gBatas, blok: gBlok, foto: gFoto };
-
-  const allCoords = [];
-  (md.batas || []).forEach(b => {
-    L.polygon(b.coords, { color: "#1C1917", weight: 2.2, fill: false, dashArray: "6 4" })
-      .bindTooltip(b.nama || "Desa Baseh").addTo(gBatas);
-    allCoords.push(...b.coords);
-  });
-
-  (md.blok || []).forEach(bl => {
-    const poly = L.polygon(bl.rings, {
-      color: "#A16207", weight: 1.4, fillColor: "#EAB308", fillOpacity: 0.14
-    }).addTo(gBlok);
-    const info = `<b>${bl.nama}</b>` +
-      (bl.luas_ha ? `<br>Luas: ${bl.luas_ha} ha` : "") +
-      (bl.elev_min ? `<br>Elevasi: ${bl.elev_min}–${bl.elev_maks} mdpl` : "");
-    poly.bindPopup(info);
-    poly.on("mouseover", () => poly.setStyle({ fillOpacity: 0.34 }));
-    poly.on("mouseout", () => poly.setStyle({ fillOpacity: 0.14 }));
-    bl.rings.forEach(r => allCoords.push(...r));
-  });
-
-  if (allCoords.length) {
-    S.baseBounds = L.latLngBounds(allCoords);
-    map.fitBounds(S.baseBounds, { padding: [18, 18] });
-  }
-
-  (md.photo_markers || []).forEach(p => tambahMarkerFoto(p, false));
-
-  map.on("mousemove", e => {
-    $("coord-box").textContent = `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
-  });
-
-  $("chk-batas").onchange = e => e.target.checked ? gBatas.addTo(map) : map.removeLayer(gBatas);
-  $("chk-blok").onchange = e => e.target.checked ? gBlok.addTo(map) : map.removeLayer(gBlok);
-}
-
-function setBaseMap(kind) {
-  if (!S.map) return;
-  $("btn-osm").classList.toggle("aktif", kind === "osm");
-  $("btn-sat").classList.toggle("aktif", kind === "sat");
-  Object.values(S.baseLayers).forEach(l => S.map.removeLayer(l));
-  S.baseLayers[kind].addTo(S.map);
-}
-
-function fokusBaseh() {
-  if (S.map && S.baseBounds) S.map.fitBounds(S.baseBounds, { padding: [18, 18] });
-}
-
-function tambahMarkerFoto(item, focus) {
-  if (!S.map || !item.gps) return;
-  const col = item.durian_terdeteksi ? "#EAB308" : "#78716C";
-  const border = item.durian_terdeteksi ? "#713F12" : "#292524";
-  const mk = L.circleMarker([item.gps.lat, item.gps.lon], {
-    radius: 7, fillColor: col, color: border, weight: 2, fillOpacity: 0.95
-  }).addTo(S.layers.foto);
-  mk.bindPopup(`
-    <div style="width:190px;font-size:12px">
-      <b>${item.filename}</b><br>
-      ${item.durian_terdeteksi ? `Durian: <b>${item.durian_count}</b> (${item.max_conf_pct}%)` : "Tidak ada durian"}<br>
-      <img src="${item.image_url}" style="width:100%;margin:6px 0;border-radius:3px;border:1px solid #ddd">
-      <a href="https://www.google.com/maps?q=${item.gps.lat},${item.gps.lon}" target="_blank" rel="noopener">Buka Google Maps</a>
-    </div>
-  `);
-  S.photoMarkers.set(item.id, mk);
-  if (focus) {
-    S.map.flyTo([item.gps.lat, item.gps.lon], 17, { duration: 0.7 });
-    mk.openPopup();
   }
 }
 
