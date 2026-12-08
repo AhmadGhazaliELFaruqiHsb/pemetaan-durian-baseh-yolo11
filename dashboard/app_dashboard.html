@@ -203,14 +203,55 @@ input::placeholder { color: var(--placeholder); }
 .centang { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; font-size: 14px; }
 .centang input { width: 16px; height: 16px; accent-color: var(--durian); margin: 0; cursor: pointer; }
 
-.pilihan-dasar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.pilihan-dasar button {
-  padding: 6px 4px; background: var(--tinta-2); border: 1px solid var(--garis);
-  border-radius: 6px; cursor: pointer; font-size: 13px;
+.centang .sw { margin-left: 2px; }
+.sw { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex: none; }
+.sw-garis { border-radius: 2px; background: none; border: 2px dashed var(--redup); }
+
+/* Pemilih blok */
+.legend-baris { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.lencana-hitung {
+  font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: var(--tinta-3); color: var(--redup); letter-spacing: 0;
 }
-.pilihan-dasar button[aria-pressed="true"] {
-  background: var(--durian); color: var(--durian-teks); border-color: var(--durian-gelap); font-weight: 600;
+.lencana-hitung.ada { background: var(--durian); color: var(--durian-teks); }
+.grid-blok { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.grid-blok button {
+  height: 32px; border-radius: 6px; cursor: pointer; font: 600 13px/1 var(--mono);
+  background: var(--tinta-2); border: 1px solid var(--garis); color: var(--redup);
+  transition: background .12s, color .12s, border-color .12s;
 }
+.grid-blok button:hover { border-color: var(--durian-gelap); color: var(--teks); }
+.grid-blok button[aria-pressed="true"] {
+  background: var(--durian); color: var(--durian-teks); border-color: var(--durian-gelap);
+}
+.daftar-item li.terpilih { border-left: 3px solid var(--durian); }
+
+/* Kartu hasil jangkauan */
+.kartu-jangkau {
+  margin-top: 10px; padding: 10px; border-radius: 8px;
+  background: var(--tinta-2); border: 1px solid var(--garis);
+}
+.kartu-jangkau .tiga { padding-top: 0; border-top: 0; }
+.lencana-sebagian {
+  padding: 2px 7px; border-radius: 4px; background: rgba(14, 165, 233, .18);
+  color: #0EA5E9; font-weight: 700; font-size: 11.5px; white-space: nowrap;
+}
+.ikon-lepas {
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: #0EA5E9; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+  color: #fff; font: 700 11px/1 var(--mono); cursor: grab;
+}
+.label-jangkau {
+  background: rgba(14, 165, 233, .92); color: #fff; border: 0; border-radius: 4px;
+  font: 600 11.5px/1.2 var(--mono); padding: 3px 7px; box-shadow: none;
+}
+.label-jangkau::before { display: none; }
+.label-blok {
+  background: none; border: 0; box-shadow: none; padding: 0;
+  font: 700 12px/1 var(--f-judul); color: #1E2329; letter-spacing: .02em;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff;
+}
+.label-blok::before { display: none; }
 
 .alat { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--garis); }
 .bantu { margin: 0 0 10px; color: var(--redup); font-size: 13.5px; }
@@ -317,11 +358,63 @@ input::placeholder { color: var(--placeholder); }
 .chip-peta i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
 .koordinat-peta {
-  position: absolute; left: 12px; bottom: 26px; z-index: 700;
+  position: absolute; left: 102px; bottom: 30px; z-index: 700;
   padding: 3px 8px; border-radius: 5px;
   background: var(--kaca); border: 1px solid var(--garis);
   font-family: var(--mono); font-size: 11.5px; color: var(--teks);
   pointer-events: none;
+}
+
+/* Pemilih peta dasar ala Google Maps (pojok kiri bawah) */
+.pemilih-dasar {
+  position: absolute; left: 12px; bottom: 30px; z-index: 790;
+  display: flex; align-items: flex-end; gap: 8px;
+}
+.dasar-kartu {
+  position: relative; width: 66px; height: 66px; padding: 0; overflow: hidden;
+  border-radius: 10px; border: 2px solid #fff; background: #ccd3da; cursor: pointer;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .3);
+}
+.dasar-kartu img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dasar-kartu span {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 4px 4px;
+  font-size: 11.5px; font-weight: 600; color: #fff; text-align: center;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .72));
+}
+.dasar-utama { width: 78px; height: 78px; }
+.dasar-kartu[aria-pressed="true"] { border-color: var(--durian); box-shadow: 0 0 0 2px var(--durian), 0 3px 12px rgba(0, 0, 0, .3); }
+.dasar-lain {
+  display: flex; gap: 6px; padding: 6px; border-radius: 12px;
+  background: var(--kaca-kuat); border: 1px solid var(--garis); box-shadow: 0 4px 16px var(--bayangan);
+  opacity: 0; transform: translateX(-8px); pointer-events: none;
+  transition: opacity .15s, transform .15s;
+}
+.pemilih-dasar:hover .dasar-lain, .pemilih-dasar:focus-within .dasar-lain {
+  opacity: 1; transform: none; pointer-events: auto;
+}
+.dasar-lain .dasar-kartu { width: 58px; height: 58px; border-color: transparent; box-shadow: none; }
+.dasar-lain .dasar-kartu[aria-pressed="true"] { border-color: var(--durian); box-shadow: none; }
+
+.petunjuk-blok {
+  position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); z-index: 780;
+  max-width: min(440px, 70%); padding: 9px 14px; border-radius: 8px; text-align: center;
+  background: var(--kaca-kuat); border: 1px solid var(--garis); box-shadow: 0 4px 16px var(--bayangan);
+  font-size: 13.5px; color: var(--teks);
+}
+
+/* AerialNav tersemat */
+.aerial-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; background: var(--tinta-2); }
+.aerial-bar {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 14px; background: var(--tinta); border-bottom: 1px solid var(--garis);
+}
+.aerial-bar strong { display: block; font-size: 14.5px; }
+.aerial-bar span { font-size: 12.5px; color: var(--redup); }
+.aerial-aksi { display: flex; gap: 6px; flex: none; }
+#aerial-frame { flex: 1; width: 100%; border: 0; background: #000; }
+.lencana-luar {
+  font-size: 10.5px; font-weight: 600; padding: 1px 6px; margin-left: 4px; border-radius: 4px;
+  background: var(--tinta-3); color: var(--redup); vertical-align: 1px;
 }
 
 /* ---------- Stage Deteksi (Live / Foto / Video) ---------- */
@@ -408,7 +501,7 @@ input::placeholder { color: var(--placeholder); }
       <span class="garis-logo" aria-hidden="true"><i></i><i></i><i></i></span>
       <div>
         <h1>DURIAN BASEH</h1>
-        <p>Peta OpenStreetMap &amp; Deteksi YOLO11</p>
+        <p>Pemetaan pohon durian · Drone + YOLO11</p>
       </div>
     </a>
 
@@ -417,6 +510,7 @@ input::placeholder { color: var(--placeholder); }
       <button type="button" id="nav-live" onclick="setHal('live')">Live Drone</button>
       <button type="button" id="nav-photo" onclick="setHal('photo')">Upload Foto</button>
       <button type="button" id="nav-video" onclick="setHal('video')">Upload Video</button>
+      <button type="button" id="nav-aerial" onclick="setHal('aerial')">Rencana Misi <small class="lencana-luar">AerialNav</small></button>
     </nav>
 
     <div class="kepala-aksi">
@@ -451,13 +545,23 @@ input::placeholder { color: var(--placeholder); }
             </div>
 
             <fieldset class="kelompok">
-              <legend>Lapisan</legend>
-              <label class="centang"><input type="checkbox" id="lap-batas" checked> Batas Desa Baseh</label>
-              <label class="centang"><input type="checkbox" id="lap-blok" checked> 22 Blok misi terbang</label>
-              <label class="centang"><input type="checkbox" id="lap-kmz"> Jalur misi &amp; lepas landas KMZ (Blok 05–10)</label>
-              <label class="centang"><input type="checkbox" id="lap-pohon" checked> Titik pohon hasil blok (<span id="lbl-npohon">0</span>)</label>
-              <label class="centang"><input type="checkbox" id="lap-foto" checked> Titik hasil upload foto (GPS)</label>
-              <label class="centang" id="wrap-contoh" hidden><input type="checkbox" id="lap-contoh"> Tampilkan contoh hasil blok (data sintetis)</label>
+              <legend class="legend-baris">Pilih blok <span class="lencana-hitung mono" id="lbl-nblok">0 / 22</span></legend>
+              <p class="bantu">Klik nomor blok untuk menampilkan atau menyembunyikannya. Titik pohon dan jalur KMZ ikut blok yang dipilih.</p>
+              <div class="grid-blok" id="grid-blok" role="group" aria-label="Pilih blok yang ditampilkan"></div>
+              <div class="baris-tiga" style="margin-top:8px">
+                <button type="button" class="tombol tombol-kecil" onclick="pilihBlokSemua(true)">Semua</button>
+                <button type="button" class="tombol tombol-kecil" onclick="pilihBlokSemua(false)">Kosongkan</button>
+                <button type="button" class="tombol tombol-kecil" onclick="zoomBlokTerpilih()">Zoom</button>
+              </div>
+            </fieldset>
+
+            <fieldset class="kelompok">
+              <legend>Lapisan lain</legend>
+              <label class="centang"><input type="checkbox" id="lap-batas" checked><i class="sw sw-garis"></i>Batas Desa Baseh</label>
+              <label class="centang"><input type="checkbox" id="lap-pohon" checked><i class="sw" style="background:#F2B705"></i>Titik pohon hasil blok (<span id="lbl-npohon">0</span>)</label>
+              <label class="centang"><input type="checkbox" id="lap-kmz"><i class="sw" style="background:#0EA5E9"></i>Jalur misi &amp; lepas landas (KMZ)</label>
+              <label class="centang"><input type="checkbox" id="lap-foto" checked><i class="sw" style="background:#8A94A0"></i>Titik foto upload (GPS)</label>
+              <label class="centang" id="wrap-contoh" hidden><input type="checkbox" id="lap-contoh"><i class="sw sw-garis"></i>Contoh hasil blok (data sintetis)</label>
             </fieldset>
 
             <fieldset class="kelompok" id="grup-metode-peta" hidden>
@@ -470,16 +574,6 @@ input::placeholder { color: var(--placeholder); }
             </fieldset>
 
             <fieldset class="kelompok">
-              <legend>Peta dasar</legend>
-              <div class="pilihan-dasar" id="pilihDasar">
-                <button type="button" data-dasar="osm" aria-pressed="true" onclick="ubahDasar('osm')">OSM</button>
-                <button type="button" data-dasar="standar" aria-pressed="false" onclick="ubahDasar('standar')">Standar</button>
-                <button type="button" data-dasar="satelit" aria-pressed="false" onclick="ubahDasar('satelit')">Satelit</button>
-                <button type="button" data-dasar="terang" aria-pressed="false" onclick="ubahDasar('terang')">Terang</button>
-              </div>
-            </fieldset>
-
-            <fieldset class="kelompok">
               <legend>Unduh data peta (S-13)</legend>
               <div class="baris-tiga">
                 <a class="tombol tombol-kecil" id="exp-geo" href="/api/export?format=geojson&sumber=fusi">GeoJSON</a>
@@ -489,23 +583,22 @@ input::placeholder { color: var(--placeholder); }
             </fieldset>
 
             <section class="alat">
-              <h2 class="judul-kecil">Cek titik &amp; radius di peta</h2>
-              <p class="bantu">Pilih satu titik di peta atau gunakan lokasi perangkat untuk melihat jarak ke blok dan titik foto terdekat.</p>
-              <div class="baris-alat">
-                <label for="sel-radius" style="font-size:14px">Radius</label>
-                <select id="sel-radius" style="width:auto">
-                  <option value="250">250 m</option>
-                  <option value="500" selected>500 m</option>
-                  <option value="1000">1 km</option>
-                  <option value="2000">2 km</option>
-                </select>
-                <div class="penuh">
-                  <button type="button" id="btnTitik" class="tombol tombol-isi" aria-pressed="false" onclick="togglePilihTitik()">Pilih titik di peta</button>
-                  <button type="button" id="btnLokasi" class="tombol" onclick="pakaiLokasiSaya()">Lokasi saya</button>
-                </div>
+              <h2 class="judul-kecil">Cek jangkauan titik lepas landas</h2>
+              <p class="bantu">Taruh calon titik lepas landas di peta (atau pakai GPS laptop/HP saat di lapangan). Lingkaran <b>500 m</b> adalah patokan jarak pandang pilot ke drone (VLOS). Dashboard lalu menghitung blok mana yang bisa diterbangi dari titik itu. Titik bisa digeser.</p>
+              <div class="baris-dua">
+                <button type="button" id="btnTitik" class="tombol tombol-isi" aria-pressed="false" onclick="togglePilihTitik()">Taruh titik di peta</button>
+                <button type="button" id="btnLokasi" class="tombol" onclick="pakaiLokasiSaya()">Lokasi saya</button>
               </div>
-              <p id="infoRadius" class="bantu" style="margin-top:8px"></p>
-              <ul id="hasilRadius" class="daftar-item"></ul>
+              <div id="kartuJangkau" class="kartu-jangkau" hidden>
+                <dl class="tiga">
+                  <div><dt>Blok penuh</dt><dd id="jk-penuh">0</dd></div>
+                  <div><dt>Sebagian</dt><dd id="jk-sebagian">0</dd></div>
+                  <div><dt>Pohon</dt><dd id="jk-pohon">0</dd></div>
+                </dl>
+                <p id="infoRadius" class="bantu mono" style="margin:8px 0 0"></p>
+                <ul id="hasilRadius" class="daftar-item"></ul>
+                <button type="button" class="tombol tombol-kecil" style="width:100%;margin-top:8px" onclick="hapusTitik()">Hapus titik</button>
+              </div>
             </section>
           </div>
 
@@ -642,7 +735,7 @@ input::placeholder { color: var(--placeholder); }
 
           <div class="chip-peta">
             <button type="button" id="chip-blok" aria-pressed="true" onclick="toggleLayerChip('blok')">
-              <i style="background:#F2B705"></i>Blok Misi (22)
+              <i style="background:#F2B705"></i>Blok dipilih (<span id="chip-nblok">0</span>)
             </button>
             <button type="button" id="chip-kmz" aria-pressed="false" onclick="toggleLayerChip('kmz')">
               <i style="background:#0EA5E9"></i>Jalur KMZ
@@ -656,7 +749,37 @@ input::placeholder { color: var(--placeholder); }
           </div>
         </div>
 
+        <div class="petunjuk-blok" id="petunjukBlok" hidden>
+          Belum ada blok dipilih. Klik nomor blok di panel <b>Pilih blok</b>, atau cari di kotak pencarian.
+        </div>
+
+        <!-- Pemilih peta dasar ala Google Maps -->
+        <div class="pemilih-dasar" id="pemilihDasar">
+          <button type="button" class="dasar-kartu dasar-utama" id="dasarCepat" onclick="ubahDasarCepat()" title="Ganti peta dasar">
+            <img id="dasarCepatImg" alt="">
+            <span id="dasarCepatLbl">Peta</span>
+          </button>
+          <div class="dasar-lain" id="dasarLain" role="group" aria-label="Pilihan peta dasar"></div>
+        </div>
+
         <div class="koordinat-peta" id="coord-peta">-7.35950, 109.18500</div>
+      </div>
+
+      <!-- ===== VIEW AERIALNAV (DISEMATKAN) ===== -->
+      <div id="view-aerial" class="aerial-wrap" hidden>
+        <div class="aerial-bar">
+          <div>
+            <strong>AerialNav · Mission Planner</strong>
+            <span>Situs pihak ketiga yang dimuat di dalam dashboard. Login/daftar dilakukan sendiri di bawah.</span>
+          </div>
+          <div class="aerial-aksi">
+            <button type="button" class="tombol tombol-kecil" onclick="muatAerial(true)">Muat ulang</button>
+            <a class="tombol tombol-kecil" id="aerial-baru" target="_blank" rel="noopener">Buka di tab baru</a>
+          </div>
+        </div>
+        <iframe id="aerial-frame" title="AerialNav Mission Planner"
+          allow="geolocation; fullscreen; clipboard-read; clipboard-write"
+          referrerpolicy="strict-origin-when-cross-origin"></iframe>
       </div>
 
       <!-- ===== VIEW LIVE DRONE ===== -->
@@ -728,34 +851,50 @@ input::placeholder { color: var(--placeholder); }
 <script>
 const $ = id => document.getElementById(id);
 const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services";
+/* Peta dasar ala Google Maps. Tile Google tidak dipakai langsung karena butuh API key
+   berbayar dan ToS Google melarang tile-nya dipasang di Leaflet; Esri memberi tampilan
+   yang mirip (Peta jalan, Satelit, Hibrida/Satelit+label, Medan) dan gratis untuk non-komersial. */
+const ATR_ESRI_SAT = "Tiles &copy; Esri, Maxar, Earthstar Geographics";
 const PETA_DASAR = {
-  osm: {
-    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    opsi: { maxZoom: 19, className: "dasar-osm", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }
-  },
-  jalan: {
+  peta: {
+    nama: "Peta",
     url: `${ESRI}/World_Street_Map/MapServer/tile/{z}/{y}/{x}`,
-    opsi: { maxZoom: 19, className: "dasar-redup", attribution: "Tiles &copy; Esri, HERE, Garmin, OpenStreetMap" }
+    opsi: { maxZoom: 20, maxNativeZoom: 19, attribution: "Tiles &copy; Esri, HERE, Garmin, OpenStreetMap" }
   },
-  gelap: {
-    url: `${ESRI}/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`,
-    label: `${ESRI}/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}`,
-    opsi: { maxZoom: 18, maxNativeZoom: 16, attribution: "Tiles &copy; Esri" }
-  },
-  terang: {
-    url: `${ESRI}/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`,
-    label: `${ESRI}/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}`,
-    opsi: { maxZoom: 18, maxNativeZoom: 16, attribution: "Tiles &copy; Esri" }
+  hibrida: {
+    nama: "Hibrida",
+    url: `${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`,
+    label: [
+      `${ESRI}/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}`,
+      `${ESRI}/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`
+    ],
+    opsi: { maxZoom: 20, maxNativeZoom: 18, attribution: ATR_ESRI_SAT }
   },
   satelit: {
+    nama: "Satelit",
     url: `${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`,
-    opsi: { maxZoom: 18, attribution: "Tiles &copy; Esri, Maxar, Earthstar Geographics" }
+    opsi: { maxZoom: 20, maxNativeZoom: 18, attribution: ATR_ESRI_SAT }
+  },
+  medan: {
+    nama: "Medan",
+    url: `${ESRI}/World_Topo_Map/MapServer/tile/{z}/{y}/{x}`,
+    opsi: { maxZoom: 20, maxNativeZoom: 18, attribution: "Tiles &copy; Esri, HERE, Garmin, USGS" }
+  },
+  osm: {
+    nama: "OSM",
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    opsi: { maxZoom: 20, maxNativeZoom: 19, className: "dasar-osm", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }
   }
 };
+const JANGKAUAN_M = 500;          // patokan jarak pandang pilot (VLOS) untuk DJI Mini 4 Pro
+const AERIAL_URL = "https://aerial-nav.com/#/signup?ref=ARN-9QSW5";
 
 const S = {
   hal: "peta",
-  dasarPilihan: "osm",
+  dasarPilihan: "hibrida",
+  dasarSebelum: "peta",
+  blokTerpilih: new Set(),
+  titikLepas: null,
   models: [],
   liveRunning: false,
   pollLive: null,
@@ -792,7 +931,6 @@ function toggleTema() {
   document.documentElement.dataset.tema = next;
   try { localStorage.setItem("durian-baseh-tema", next); } catch (e) {}
   updateTombolTema();
-  if (S.dasarPilihan === "standar") ubahDasar("standar");
 }
 function togglePanel() {
   const sisi = $("sisi");
@@ -804,14 +942,20 @@ function togglePanel() {
 /* ==================== NAVIGASI ==================== */
 function setHal(hal) {
   S.hal = hal;
-  ["peta", "live", "photo", "video"].forEach(h => {
+  ["peta", "live", "photo", "video", "aerial"].forEach(h => {
     const nav = $("nav-" + h);
     if (h === hal) nav.setAttribute("aria-current", "page"); else nav.removeAttribute("aria-current");
     $("view-" + h).hidden = h !== hal;
   });
   const isPeta = hal === "peta";
+  const isAerial = hal === "aerial";
+  // AerialNav memakai layar penuh: panel kiri & tombol Panel disembunyikan
+  $("sisi").hidden = isAerial;
+  $("btnPanel").hidden = isAerial;
+  if (isAerial) muatAerial(false);
   $("side-peta").hidden = !isPeta;
-  $("side-deteksi").hidden = isPeta;
+  $("side-deteksi").hidden = isPeta || isAerial;
+  if ($("petunjukBlok")) updatePetunjukBlok();
   $("ctrl-live").hidden = hal !== "live";
   $("ctrl-photo").hidden = hal !== "photo";
   $("ctrl-video").hidden = hal !== "video";
@@ -836,6 +980,14 @@ function setHal(hal) {
   }
 }
 
+/* AerialNav dimuat sekali saja (lazy) supaya sesi login di dalamnya tidak hilang saat pindah menu */
+function muatAerial(paksa) {
+  const fr = $("aerial-frame");
+  $("aerial-baru").href = AERIAL_URL;
+  if (paksa) { fr.src = "about:blank"; setTimeout(() => { fr.src = AERIAL_URL; }, 60); }
+  else if (!fr.getAttribute("src")) fr.src = AERIAL_URL;
+}
+
 function setPetaTab(tab) {
   ["peta", "blok", "foto"].forEach(t => {
     $("ptab-" + t).setAttribute("aria-selected", t === tab);
@@ -854,20 +1006,38 @@ function setDetKPI(angka, ket, ada, v1, v2, v3) {
 }
 
 /* ==================== PETA OPENSTREETMAP ==================== */
-function dasarKeyAktual(pilihan) {
-  if (pilihan === "standar") return document.documentElement.dataset.tema === "gelap" ? "gelap" : "jalan";
-  return pilihan;
+/* Gambar mini (thumbnail) satu tile di sekitar Desa Baseh untuk tiap peta dasar */
+function urlThumb(kunci) {
+  const z = 14, lat = -7.3595, lon = 109.185;
+  const n = 2 ** z;
+  const x = Math.floor((lon + 180) / 360 * n);
+  const r = lat * Math.PI / 180;
+  const y = Math.floor((1 - Math.asinh(Math.tan(r)) / Math.PI) / 2 * n);
+  return PETA_DASAR[kunci].url.replace("{z}", z).replace("{x}", x).replace("{y}", y);
 }
+function renderPemilihDasar() {
+  $("dasarLain").innerHTML = Object.entries(PETA_DASAR).map(([k, c]) => `
+    <button type="button" class="dasar-kartu" data-dasar="${k}" aria-pressed="${k === S.dasarPilihan}" onclick="ubahDasar('${k}')" title="${c.nama}">
+      <img src="${urlThumb(k)}" alt="" loading="lazy"><span>${c.nama}</span>
+    </button>`).join("");
+  // Tombol besar = pindah cepat antara Peta dan Satelit/Hibrida, seperti di Google Maps
+  const tujuan = ["hibrida", "satelit"].includes(S.dasarPilihan) ? (S.dasarSebelum || "peta") : "hibrida";
+  $("dasarCepat").dataset.tujuan = tujuan;
+  $("dasarCepatImg").src = urlThumb(tujuan);
+  $("dasarCepatLbl").textContent = PETA_DASAR[tujuan].nama;
+}
+function ubahDasarCepat() { ubahDasar($("dasarCepat").dataset.tujuan || "hibrida"); }
 function ubahDasar(pilihan) {
+  if (!PETA_DASAR[pilihan]) pilihan = "hibrida";
+  if (!["hibrida", "satelit"].includes(pilihan)) S.dasarSebelum = pilihan;
   S.dasarPilihan = pilihan;
-  document.querySelectorAll("#pilihDasar button").forEach(b =>
-    b.setAttribute("aria-pressed", b.dataset.dasar === pilihan)
-  );
+  try { localStorage.setItem("durian-baseh-dasar", pilihan); } catch (e) {}
+  renderPemilihDasar();
   if (!S.map || !S.baseGroup) return;
   S.baseGroup.clearLayers();
-  const cfg = PETA_DASAR[dasarKeyAktual(pilihan)] || PETA_DASAR.osm;
+  const cfg = PETA_DASAR[pilihan];
   L.tileLayer(cfg.url, cfg.opsi).addTo(S.baseGroup);
-  if (cfg.label) L.tileLayer(cfg.label, { ...cfg.opsi, opacity: .9 }).addTo(S.baseGroup);
+  (cfg.label || []).forEach(u => L.tileLayer(u, { ...cfg.opsi, attribution: "" }).addTo(S.baseGroup));
 }
 
 async function initMap() {
@@ -885,7 +1055,9 @@ async function initMap() {
   S.gDurian = L.layerGroup().addTo(map);
   S.gBukan = L.layerGroup().addTo(map);
   S.gRadius = L.layerGroup().addTo(map);
-  ubahDasar("osm");
+  let dasarSimpan = null;
+  try { dasarSimpan = localStorage.getItem("durian-baseh-dasar"); } catch (e) {}
+  ubahDasar(dasarSimpan || "hibrida");
 
   const allCoords = [];
   (md.batas || []).forEach(b => {
@@ -895,10 +1067,13 @@ async function initMap() {
   });
 
   // Jalur misi & titik lepas landas KMZ (Blok 05-10)
+  S.kmzItems = [];
   (md.misi_kmz || []).forEach(m => {
+    const grp = L.layerGroup();
+    S.kmzItems.push({ kunci: kunciBlok(m.blok), grp });
     if (m.jalur && m.jalur.length) {
       L.polyline(m.jalur, { color: "#0EA5E9", weight: 1.6, opacity: .82 })
-        .bindTooltip(`Jalur misi ${m.blok} (${m.file})`).addTo(S.gKmz);
+        .bindTooltip(`Jalur misi ${m.blok} (${m.file})`).addTo(grp);
     }
     if (m.lepas_landas) {
       const ll = m.lepas_landas;
@@ -910,7 +1085,7 @@ async function initMap() {
         `Estimasi: ${ll.foto || "-"} foto · ${ll.luas_ha || "-"} ha` +
         (ll.catatan ? `<br><small>${ll.catatan}</small>` : "") +
         `<br><a href="https://www.google.com/maps?q=${ll.lat},${ll.lon}" target="_blank" rel="noopener">Buka di Google Maps</a>`
-      ).addTo(S.gKmz);
+      ).addTo(grp);
     }
   });
 
@@ -919,9 +1094,11 @@ async function initMap() {
   S.blokData.forEach(bl => {
     const luas = parseFloat(bl.luas_ha) || 0;
     totalLuas += luas;
+    bl.kunci = kunciBlok(bl.nama);
     const poly = L.polygon(bl.rings, {
-      color: "#B88600", weight: 1.5, fillColor: "#F2B705", fillOpacity: 0.16
-    }).addTo(S.gBlok);
+      color: "#B88600", weight: 2, fillColor: "#F2B705", fillOpacity: 0.16
+    });
+    poly.bindTooltip(bl.nama, { permanent: true, direction: "center", className: "label-blok" });
     const center = poly.getBounds().getCenter();
     bl._center = center;
     bl._bounds = poly.getBounds();
@@ -931,13 +1108,19 @@ async function initMap() {
       `<br><a href="https://www.google.com/maps?q=${center.lat.toFixed(6)},${center.lng.toFixed(6)}" target="_blank" rel="noopener">Buka di Google Maps</a>`);
     poly.on("mouseover", () => poly.setStyle({ fillOpacity: 0.36 }));
     poly.on("mouseout", () => poly.setStyle({ fillOpacity: 0.16 }));
-    S.blokLayers.set(bl.nama, poly);
+    S.blokLayers.set(bl.kunci, poly);
     bl.rings.forEach(r => allCoords.push(...r));
   });
 
   $("peta-angka").innerHTML = `${S.blokData.length}<small>blok</small>`;
   $("peta-luas").textContent = Math.round(totalLuas) + " ha";
-  renderDaftarBlok();
+  $("ptab-blok").textContent = `Blok (${S.blokData.length})`;
+  try {
+    const simpan = JSON.parse(localStorage.getItem("durian-baseh-blok") || "[]");
+    simpan.forEach(k => { if (S.blokData.some(b => b.kunci === k)) S.blokTerpilih.add(k); });
+  } catch (e) {}
+  renderGridBlok();
+  terapkanPilihanBlok();
 
   if (allCoords.length) {
     S.baseBounds = L.latLngBounds(allCoords);
@@ -959,11 +1142,6 @@ async function initMap() {
   });
 
   $("lap-batas").onchange = e => e.target.checked ? S.gBatas.addTo(map) : map.removeLayer(S.gBatas);
-  $("lap-blok").onchange = e => {
-    S.chip.blok = e.target.checked;
-    $("chip-blok").setAttribute("aria-pressed", e.target.checked);
-    e.target.checked ? S.gBlok.addTo(map) : map.removeLayer(S.gBlok);
-  };
   $("lap-kmz").onchange = e => {
     S.chip.kmz = e.target.checked;
     $("chip-kmz").setAttribute("aria-pressed", e.target.checked);
@@ -1004,9 +1182,8 @@ function setMetodePeta(m) {
 function gambarTitikBlok(zoom = false) {
   if (!S.map || !S.gPohonBlok) return;
   S.gPohonBlok.clearLayers();
-  const pts = (S.hasilBlok.titik && S.hasilBlok.titik[S.metodePeta]) || [];
-  const kands = S.metodePeta === "fusi" ? ((S.hasilBlok.titik && S.hasilBlok.titik.kandidat) || []) : [];
-  $("lbl-npohon").textContent = String(pts.length);
+  let pts = (S.hasilBlok.titik && S.hasilBlok.titik[S.metodePeta]) || [];
+  let kands = S.metodePeta === "fusi" ? ((S.hasilBlok.titik && S.hasilBlok.titik.kandidat) || []) : [];
 
   const nF = (S.hasilBlok.titik.fusi || []).length;
   const nY = (S.hasilBlok.titik.yolo || []).length;
@@ -1015,6 +1192,11 @@ function gambarTitikBlok(zoom = false) {
     : "";
 
   const bounds = [];
+  const tampil = p => !S.blokLayers.has(kunciBlok(p.blok)) || S.blokTerpilih.has(kunciBlok(p.blok));
+  const ptsSemua = pts;
+  pts = pts.filter(tampil);
+  kands = kands.filter(tampil);
+  $("lbl-npohon").textContent = pts.length === ptsSemua.length ? String(pts.length) : `${pts.length} dari ${ptsSemua.length}`;
   kands.forEach(p => {
     L.circleMarker([p.lat, p.lon], {
       radius: 5.5, fillColor: "#0EA5E9", color: "#FFFFFF", weight: 1.5, fillOpacity: .75
@@ -1056,26 +1238,83 @@ function toggleLayerChip(jenis) {
   $("chip-" + jenis).setAttribute("aria-pressed", S.chip[jenis]);
   const grp = { blok: S.gBlok, kmz: S.gKmz, durian: S.gDurian, bukan: S.gBukan }[jenis];
   if (S.chip[jenis]) grp.addTo(S.map); else S.map.removeLayer(grp);
-  if (jenis === "blok") $("lap-blok").checked = S.chip.blok;
-  else if (jenis === "kmz") $("lap-kmz").checked = S.chip.kmz;
-  else $("lap-foto").checked = S.chip.durian || S.chip.bukan;
+  if (jenis === "kmz") $("lap-kmz").checked = S.chip.kmz;
+  else if (jenis !== "blok") $("lap-foto").checked = S.chip.durian || S.chip.bukan;
+  if (jenis === "blok") updatePetunjukBlok();
 }
 
 function fokusBaseh() {
   if (S.map && S.baseBounds) S.map.fitBounds(S.baseBounds, { padding: [36, 36] });
 }
 
+/* ===== Pemilihan blok: hanya blok yang dipilih yang digambar di peta ===== */
+function kunciBlok(nama) {
+  const m = String(nama || "").match(/(\d+)/);
+  return m ? "Blok " + m[1].padStart(2, "0") : String(nama || "");
+}
+function renderGridBlok() {
+  $("grid-blok").innerHTML = S.blokData.map(b => {
+    const no = b.kunci.replace(/\D/g, "") || b.kunci;
+    const on = S.blokTerpilih.has(b.kunci);
+    return `<button type="button" data-k="${b.kunci}" aria-pressed="${on}" title="${b.nama}${b.luas_ha ? " · " + b.luas_ha + " ha" : ""}" onclick="toggleBlok('${b.kunci}')">${no}</button>`;
+  }).join("");
+}
+function toggleBlok(kunci, paksa) {
+  const on = paksa !== undefined ? paksa : !S.blokTerpilih.has(kunci);
+  if (on) S.blokTerpilih.add(kunci); else S.blokTerpilih.delete(kunci);
+  terapkanPilihanBlok();
+}
+function pilihBlokSemua(on) {
+  S.blokTerpilih = new Set(on ? S.blokData.map(b => b.kunci) : []);
+  terapkanPilihanBlok();
+  if (on) fokusBaseh();
+}
+function zoomBlokTerpilih() {
+  if (!S.map) return;
+  const b = L.latLngBounds([]);
+  S.blokTerpilih.forEach(k => { const p = S.blokLayers.get(k); if (p) b.extend(p.getBounds()); });
+  if (b.isValid()) S.map.fitBounds(b, { padding: [50, 50], maxZoom: 17 });
+  else fokusBaseh();
+}
+function terapkanPilihanBlok() {
+  if (!S.gBlok) return;
+  S.gBlok.clearLayers();
+  S.blokLayers.forEach((poly, k) => { if (S.blokTerpilih.has(k)) poly.addTo(S.gBlok); });
+  if (S.gKmz) {
+    S.gKmz.clearLayers();
+    (S.kmzItems || []).forEach(it => { if (S.blokTerpilih.has(it.kunci)) it.grp.addTo(S.gKmz); });
+  }
+  const n = S.blokTerpilih.size, tot = S.blokData.length;
+  $("lbl-nblok").textContent = `${n} / ${tot}`;
+  $("lbl-nblok").classList.toggle("ada", n > 0);
+  $("chip-nblok").textContent = String(n);
+  document.querySelectorAll("#grid-blok button").forEach(btn => {
+    const k = btn.dataset.k;
+    btn.setAttribute("aria-pressed", S.blokTerpilih.has(k));
+  });
+  try { localStorage.setItem("durian-baseh-blok", JSON.stringify([...S.blokTerpilih])); } catch (e) {}
+  renderDaftarBlok();
+  gambarTitikBlok(false);
+  updatePetunjukBlok();
+}
+function updatePetunjukBlok() {
+  $("petunjukBlok").hidden = !(S.blokTerpilih.size === 0 && S.chip.blok && S.hal === "peta");
+}
+
 function fokusBlok(nama) {
-  const poly = S.blokLayers.get(nama);
+  const k = kunciBlok(nama);
+  if (!S.blokTerpilih.has(k)) toggleBlok(k, true);
+  if (!S.chip.blok) toggleLayerChip("blok");
+  const poly = S.blokLayers.get(k);
   if (!poly || !S.map) return;
-  S.map.fitBounds(poly.getBounds(), { padding: [50, 50], maxZoom: 16 });
+  S.map.fitBounds(poly.getBounds(), { padding: [50, 50], maxZoom: 17 });
   poly.openPopup();
 }
 
 function renderDaftarBlok() {
   $("daftar-blok").innerHTML = S.blokData.map(b => `
-    <li onclick="fokusBlok('${b.nama}')">
-      <div><b>${b.nama}</b><small>${b.elev_min ? b.elev_min + "–" + b.elev_maks + " mdpl" : ""}</small></div>
+    <li class="${S.blokTerpilih.has(b.kunci) ? "terpilih" : ""}" onclick="fokusBlok('${b.nama}')">
+      <div><b>${b.nama}</b><small>${b.elev_min ? b.elev_min + "–" + b.elev_maks + " mdpl" : ""}${S.blokTerpilih.has(b.kunci) ? " · tampil di peta" : ""}</small></div>
       <span class="mono">${b.luas_ha || "–"} ha</span>
     </li>`).join("");
 }
@@ -1100,47 +1339,82 @@ document.addEventListener("click", e => {
   if (!e.target.closest(".kotak-cari")) $("saranBlok").hidden = true;
 });
 
-/* Alat Cek Radius & Lokasi Saya */
+/* Alat cek jangkauan titik lepas landas (lingkaran tetap 500 m = patokan VLOS) */
 function togglePilihTitik(paksa) {
   S.pilihTitikAktif = paksa !== undefined ? paksa : !S.pilihTitikAktif;
   $("btnTitik").setAttribute("aria-pressed", S.pilihTitikAktif);
-  $("btnTitik").textContent = S.pilihTitikAktif ? "Klik lokasi di peta..." : "Pilih titik di peta";
+  $("btnTitik").textContent = S.pilihTitikAktif ? "Klik lokasi di peta..." : (S.titikLepas ? "Pindah titik" : "Taruh titik di peta");
   if (S.map) S.map.getContainer().classList.toggle("mode-titik", S.pilihTitikAktif);
 }
+function pesanJangkau(teks) {
+  $("kartuJangkau").hidden = false;
+  $("infoRadius").textContent = teks;
+}
 function pakaiLokasiSaya() {
-  if (!navigator.geolocation) { $("infoRadius").textContent = "Peramban tidak mendukung geolokasi."; return; }
-  $("infoRadius").textContent = "Mencari lokasi perangkat...";
+  if (!navigator.geolocation) { pesanJangkau("Peramban tidak mendukung geolokasi."); return; }
+  pesanJangkau("Mencari lokasi perangkat...");
   navigator.geolocation.getCurrentPosition(
     pos => tampilRadius(pos.coords.latitude, pos.coords.longitude),
-    () => { $("infoRadius").textContent = "Gagal membaca lokasi GPS perangkat."; },
+    () => pesanJangkau("Gagal membaca lokasi GPS perangkat."),
     { enableHighAccuracy: true, timeout: 8000 }
   );
 }
-function tampilRadius(lat, lon) {
-  if (!S.map) return;
-  const rad = +$("sel-radius").value;
+function hapusTitik() {
   S.gRadius.clearLayers();
+  S.titikLepas = null;
+  $("kartuJangkau").hidden = true;
+  togglePilihTitik(false);
+}
+/* Jarak terdekat & terjauh dari titik ke sudut-sudut poligon blok, plus cek titik di dalam blok */
+function jarakKeBlok(c, b) {
+  let min = Infinity, max = 0, dalam = false;
+  b.rings.forEach(ring => {
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [yi, xi] = ring[i], [yj, xj] = ring[j];
+      if (((yi > c.lat) !== (yj > c.lat)) && (c.lng < (xj - xi) * (c.lat - yi) / (yj - yi) + xi)) dalam = !dalam;
+      const d = S.map.distance(c, ring[i]);
+      if (d < min) min = d;
+      if (d > max) max = d;
+    }
+  });
+  return { min: dalam ? 0 : min, max };
+}
+function tampilRadius(lat, lon, tanpaZoom) {
+  if (!S.map) return;
+  const rad = JANGKAUAN_M;
   const c = L.latLng(lat, lon);
-  const warna = document.documentElement.dataset.tema === "gelap" ? "#00E5FF" : "#2D3BFF";
-  L.circle(c, { radius: rad, color: warna, weight: 2, dashArray: "7 5", fillColor: warna, fillOpacity: .09 }).addTo(S.gRadius);
-  L.circleMarker(c, { radius: 6, color: "#fff", weight: 2, fillColor: warna, fillOpacity: 1 }).addTo(S.gRadius);
-  S.map.fitBounds(c.toBounds(rad * 2.2), { padding: [30, 30] });
+  S.titikLepas = c;
+  S.gRadius.clearLayers();
+  L.circle(c, { radius: rad, color: "#0EA5E9", weight: 2, fillColor: "#0EA5E9", fillOpacity: .08, interactive: false })
+    .bindTooltip("500 m · batas pandang pilot", { permanent: true, direction: "top", offset: [0, -4], className: "label-jangkau" })
+    .addTo(S.gRadius);
+  const mk = L.marker(c, {
+    draggable: true, autoPan: true,
+    icon: L.divIcon({ className: "", html: '<div class="ikon-lepas">H</div>', iconSize: [26, 26], iconAnchor: [13, 13] })
+  }).bindTooltip("Seret untuk memindah titik", { direction: "bottom", offset: [0, 12] }).addTo(S.gRadius);
+  mk.on("dragend", e => { const p = e.target.getLatLng(); tampilRadius(p.lat, p.lng, true); });
+  if (!tanpaZoom) S.map.fitBounds(c.toBounds(rad * 2.4), { padding: [30, 30] });
+  togglePilihTitik(false);
 
-  const dekatBlok = S.blokData
-    .map(b => ({ nama: b.nama, jarak: Math.round(S.map.distance(c, b._center)), luas: b.luas_ha }))
-    .filter(x => x.jarak <= rad)
-    .sort((a, b) => a.jarak - b.jarak);
-  const dekatFoto = S.photos
-    .filter(p => p.gps)
-    .map(p => ({ p, jarak: Math.round(S.map.distance(c, [p.gps.lat, p.gps.lon])) }))
-    .filter(x => x.jarak <= rad)
-    .sort((a, b) => a.jarak - b.jarak);
+  const blok = S.blokData
+    .map(b => ({ b, ...jarakKeBlok(c, b) }))
+    .sort((a, b) => a.min - b.min);
+  const penuh = blok.filter(x => x.max <= rad);
+  const sebagian = blok.filter(x => x.min <= rad && x.max > rad);
+  const ptsBlok = ((S.hasilBlok.titik && S.hasilBlok.titik[S.metodePeta]) || []);
+  const ptsFoto = S.photos.filter(p => p.gps).map(p => ({ lat: p.gps.lat, lon: p.gps.lon }));
+  const nPohon = [...ptsBlok, ...ptsFoto].filter(p => S.map.distance(c, [p.lat, p.lon]) <= rad).length;
 
-  $("infoRadius").textContent = `Titik ${lat.toFixed(5)}, ${lon.toFixed(5)} (radius ${rad >= 1000 ? (rad / 1000) + " km" : rad + " m"}): ${dekatBlok.length} blok & ${dekatFoto.length} foto.`;
-  $("hasilRadius").innerHTML = [
-    ...dekatFoto.map(x => `<li onclick="fokusMarkerFoto('${x.p.id}')"><div><b>${x.p.filename}</b><small>${x.jarak} m · ${x.p.durian_count} durian</small></div><span class="${x.p.durian_terdeteksi ? "lencana-ya" : "lencana-no"}">${x.p.durian_terdeteksi ? "Durian" : "Bukan"}</span></li>`),
-    ...dekatBlok.slice(0, 6).map(x => `<li onclick="fokusBlok('${x.nama}')"><div><b>${x.nama}</b><small>${x.luas || "–"} ha</small></div><span class="mono">${x.jarak} m</span></li>`)
-  ].join("");
+  $("kartuJangkau").hidden = false;
+  $("jk-penuh").textContent = penuh.length;
+  $("jk-sebagian").textContent = sebagian.length;
+  $("jk-pohon").textContent = nPohon;
+  $("infoRadius").textContent = `Titik ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+  const fm = m => m >= 1000 ? (m / 1000).toFixed(2) + " km" : Math.round(m) + " m";
+  $("hasilRadius").innerHTML = blok.slice(0, 6).map(x => {
+    const st = x.max <= rad ? ["lencana-ya", "Penuh"] : x.min <= rad ? ["lencana-sebagian", "Sebagian"] : ["lencana-no", "Di luar"];
+    return `<li onclick="fokusBlok('${x.b.nama}')"><div><b>${x.b.nama}</b><small>${x.min === 0 ? "titik di dalam blok" : "tepi terdekat " + fm(x.min)} · terjauh ${fm(x.max)}</small></div><span class="${st[0]}">${st[1]}</span></li>`;
+  }).join("");
 }
 
 function tambahMarkerFoto(item, focus) {
