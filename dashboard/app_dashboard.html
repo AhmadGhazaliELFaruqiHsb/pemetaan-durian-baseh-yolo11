@@ -6,7 +6,7 @@
 <title>Peta & Deteksi Durian — Desa Baseh</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
 <script>
   (function () {
     var t = null;
@@ -245,6 +245,13 @@ input::placeholder { color: var(--placeholder); }
   padding: 2px 7px; border-radius: 4px; background: var(--tinta-3);
   color: var(--redup); font-weight: 600; font-size: 11.5px; white-space: nowrap;
 }
+.btn-hapus {
+  border: 0; background: none; color: var(--redup); cursor: pointer;
+  padding: 2px 6px; border-radius: 4px; font-size: 15px; line-height: 1;
+}
+.btn-hapus:hover { background: rgba(214, 58, 47, .16); color: var(--merah); }
+.baris-tiga { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.baris-dua { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 
 /* ---------- Area Utama Kanan (Peta atau Stage Deteksi) ---------- */
 .utama {
@@ -447,7 +454,19 @@ input::placeholder { color: var(--placeholder); }
               <legend>Lapisan</legend>
               <label class="centang"><input type="checkbox" id="lap-batas" checked> Batas Desa Baseh</label>
               <label class="centang"><input type="checkbox" id="lap-blok" checked> 22 Blok misi terbang</label>
+              <label class="centang"><input type="checkbox" id="lap-kmz"> Jalur misi &amp; lepas landas KMZ (Blok 05–10)</label>
+              <label class="centang"><input type="checkbox" id="lap-pohon" checked> Titik pohon hasil blok (<span id="lbl-npohon">0</span>)</label>
               <label class="centang"><input type="checkbox" id="lap-foto" checked> Titik hasil upload foto (GPS)</label>
+              <label class="centang" id="wrap-contoh" hidden><input type="checkbox" id="lap-contoh"> Tampilkan contoh hasil blok (data sintetis)</label>
+            </fieldset>
+
+            <fieldset class="kelompok" id="grup-metode-peta" hidden>
+              <legend>Metode hasil blok</legend>
+              <div class="baris-dua">
+                <button type="button" id="pm-fusi" class="tombol tombol-kecil" aria-pressed="true" onclick="setMetodePeta('fusi')">Fusi + CHM</button>
+                <button type="button" id="pm-yolo" class="tombol tombol-kecil" aria-pressed="false" onclick="setMetodePeta('yolo')">YOLO saja</button>
+              </div>
+              <p class="bantu" id="ket-banding-peta" style="margin:6px 0 0"></p>
             </fieldset>
 
             <fieldset class="kelompok">
@@ -457,6 +476,15 @@ input::placeholder { color: var(--placeholder); }
                 <button type="button" data-dasar="standar" aria-pressed="false" onclick="ubahDasar('standar')">Standar</button>
                 <button type="button" data-dasar="satelit" aria-pressed="false" onclick="ubahDasar('satelit')">Satelit</button>
                 <button type="button" data-dasar="terang" aria-pressed="false" onclick="ubahDasar('terang')">Terang</button>
+              </div>
+            </fieldset>
+
+            <fieldset class="kelompok">
+              <legend>Unduh data peta (S-13)</legend>
+              <div class="baris-tiga">
+                <a class="tombol tombol-kecil" id="exp-geo" href="/api/export?format=geojson&sumber=fusi">GeoJSON</a>
+                <a class="tombol tombol-kecil" id="exp-kml" href="/api/export?format=kml&sumber=fusi">KML</a>
+                <a class="tombol tombol-kecil" id="exp-csv" href="/api/export?format=csv&sumber=fusi">CSV</a>
               </div>
             </fieldset>
 
@@ -549,6 +577,17 @@ input::placeholder { color: var(--placeholder); }
               </div>
               <a class="tombol" id="live-dl" style="width:100%;margin-top:8px" download hidden>Unduh Rekaman Live (.mp4)</a>
             </fieldset>
+
+            <fieldset class="kelompok" id="grup-snap">
+              <legend>Ambil Snapshot &amp; Kumpul Dataset</legend>
+              <p class="bantu">Simpan frame saat drone aktif (frame mentah otomatis masuk ke <code>data/raw/kumpulan_dashboard/</code> untuk bahan latih <code>yolo11n</code>).</p>
+              <div class="baris-tiga">
+                <button type="button" class="tombol tombol-kecil" id="btn-snap" onclick="ambilSnapshot(null)" disabled>Snapshot</button>
+                <button type="button" class="tombol tombol-kecil" id="btn-snap-dur" onclick="ambilSnapshot('durian')" disabled>+ Durian</button>
+                <button type="button" class="tombol tombol-kecil" id="btn-snap-non" onclick="ambilSnapshot('bukan_durian')" disabled>+ Bukan</button>
+              </div>
+              <p class="bantu" id="snap-info" style="margin-top:7px"></p>
+            </fieldset>
           </div>
 
           <!-- Kontrol khusus Upload Foto -->
@@ -604,6 +643,9 @@ input::placeholder { color: var(--placeholder); }
           <div class="chip-peta">
             <button type="button" id="chip-blok" aria-pressed="true" onclick="toggleLayerChip('blok')">
               <i style="background:#F2B705"></i>Blok Misi (22)
+            </button>
+            <button type="button" id="chip-kmz" aria-pressed="false" onclick="toggleLayerChip('kmz')">
+              <i style="background:#0EA5E9"></i>Jalur KMZ
             </button>
             <button type="button" id="chip-durian" aria-pressed="true" onclick="toggleLayerChip('durian')">
               <i style="background:#2E9E4F"></i>Foto Durian
@@ -682,7 +724,7 @@ input::placeholder { color: var(--placeholder); }
     </main>
   </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="/vendor/leaflet/leaflet.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services";
@@ -724,15 +766,20 @@ const S = {
   baseGroup: null,
   gBatas: null,
   gBlok: null,
+  gKmz: null,
+  gPohonBlok: null,
   gDurian: null,
   gBukan: null,
   gRadius: null,
   baseBounds: null,
   blokData: [],
+  hasilBlok: { blok: [], titik: { fusi: [], yolo: [], kandidat: [] } },
+  metodePeta: "fusi",
+  tampilContoh: false,
   blokLayers: new Map(),
   photoMarkers: new Map(),
   pilihTitikAktif: false,
-  chip: { blok: true, durian: true, bukan: true }
+  chip: { blok: true, kmz: false, durian: true, bukan: true }
 };
 
 /* ==================== TEMA & PANEL ==================== */
@@ -833,6 +880,8 @@ async function initMap() {
   S.baseGroup = L.layerGroup().addTo(map);
   S.gBatas = L.layerGroup().addTo(map);
   S.gBlok = L.layerGroup().addTo(map);
+  S.gKmz = L.layerGroup();
+  S.gPohonBlok = L.layerGroup().addTo(map);
   S.gDurian = L.layerGroup().addTo(map);
   S.gBukan = L.layerGroup().addTo(map);
   S.gRadius = L.layerGroup().addTo(map);
@@ -843,6 +892,26 @@ async function initMap() {
     L.polygon(b.coords, { color: "#1E2329", weight: 2.2, fill: false, dashArray: "6 4" })
       .bindTooltip(b.nama || "Desa Baseh").addTo(S.gBatas);
     allCoords.push(...b.coords);
+  });
+
+  // Jalur misi & titik lepas landas KMZ (Blok 05-10)
+  (md.misi_kmz || []).forEach(m => {
+    if (m.jalur && m.jalur.length) {
+      L.polyline(m.jalur, { color: "#0EA5E9", weight: 1.6, opacity: .82 })
+        .bindTooltip(`Jalur misi ${m.blok} (${m.file})`).addTo(S.gKmz);
+    }
+    if (m.lepas_landas) {
+      const ll = m.lepas_landas;
+      L.circleMarker([ll.lat, ll.lon], {
+        radius: 6.5, fillColor: "#0EA5E9", color: "#FFFFFF", weight: 2, fillOpacity: 1
+      }).bindPopup(`<b>Lepas Landas ${m.blok}</b><br>` +
+        `Elevasi tanah: <b>${ll.elev_mdpl || "-"} mdpl</b><br>` +
+        `Max Alt DJI Fly: <b>${ll.max_alt_djifly || "-"} m</b><br>` +
+        `Estimasi: ${ll.foto || "-"} foto · ${ll.luas_ha || "-"} ha` +
+        (ll.catatan ? `<br><small>${ll.catatan}</small>` : "") +
+        `<br><a href="https://www.google.com/maps?q=${ll.lat},${ll.lon}" target="_blank" rel="noopener">Buka di Google Maps</a>`
+      ).addTo(S.gKmz);
+    }
   });
 
   S.blokData = md.blok || [];
@@ -877,6 +946,8 @@ async function initMap() {
 
   (md.photo_markers || []).forEach(p => tambahMarkerFoto(p, false));
   updateRingkasanFotoPeta();
+  $("wrap-contoh").hidden = !md.ada_contoh;
+  terapkanHasilBlok(md.hasil_blok || { blok: [], titik: { fusi: [], yolo: [], kandidat: [] } });
 
   map.on("mousemove", e => {
     $("coord-peta").textContent = `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
@@ -893,6 +964,17 @@ async function initMap() {
     $("chip-blok").setAttribute("aria-pressed", e.target.checked);
     e.target.checked ? S.gBlok.addTo(map) : map.removeLayer(S.gBlok);
   };
+  $("lap-kmz").onchange = e => {
+    S.chip.kmz = e.target.checked;
+    $("chip-kmz").setAttribute("aria-pressed", e.target.checked);
+    e.target.checked ? S.gKmz.addTo(map) : map.removeLayer(S.gKmz);
+  };
+  $("lap-pohon").onchange = e => e.target.checked ? S.gPohonBlok.addTo(map) : map.removeLayer(S.gPohonBlok);
+  $("lap-contoh").onchange = async e => {
+    S.tampilContoh = e.target.checked;
+    const d2 = await (await fetch("/api/map-data?contoh=" + (S.tampilContoh ? "1" : "0"))).json();
+    terapkanHasilBlok(d2.hasil_blok || { blok: [], titik: { fusi: [], yolo: [], kandidat: [] } }, true);
+  };
   $("lap-foto").onchange = e => {
     S.chip.durian = S.chip.bukan = e.target.checked;
     $("chip-durian").setAttribute("aria-pressed", e.target.checked);
@@ -902,13 +984,80 @@ async function initMap() {
   };
 }
 
+function terapkanHasilBlok(hb, zoom = false) {
+  S.hasilBlok = hb;
+  const nFusi = (hb.titik.fusi || []).length;
+  const nYolo = (hb.titik.yolo || []).length;
+  const adaHasil = nFusi > 0 || nYolo > 0;
+  $("grup-metode-peta").hidden = !adaHasil;
+  if (!nFusi && nYolo) S.metodePeta = "yolo";
+  gambarTitikBlok(zoom);
+}
+
+function setMetodePeta(m) {
+  S.metodePeta = m;
+  $("pm-fusi").setAttribute("aria-pressed", m === "fusi");
+  $("pm-yolo").setAttribute("aria-pressed", m === "yolo");
+  gambarTitikBlok(false);
+}
+
+function gambarTitikBlok(zoom = false) {
+  if (!S.map || !S.gPohonBlok) return;
+  S.gPohonBlok.clearLayers();
+  const pts = (S.hasilBlok.titik && S.hasilBlok.titik[S.metodePeta]) || [];
+  const kands = S.metodePeta === "fusi" ? ((S.hasilBlok.titik && S.hasilBlok.titik.kandidat) || []) : [];
+  $("lbl-npohon").textContent = String(pts.length);
+
+  const nF = (S.hasilBlok.titik.fusi || []).length;
+  const nY = (S.hasilBlok.titik.yolo || []).length;
+  $("ket-banding-peta").textContent = (nF || nY)
+    ? `Fusi + CHM: ${nF} pohon · YOLO saja: ${nY} pohon${kands.length ? ` · ${kands.length} kandidat perlu dicek` : ""}`
+    : "";
+
+  const bounds = [];
+  kands.forEach(p => {
+    L.circleMarker([p.lat, p.lon], {
+      radius: 5.5, fillColor: "#0EA5E9", color: "#FFFFFF", weight: 1.5, fillOpacity: .75
+    }).bindPopup(`<b>Kandidat perlu dicek</b><br>Blok: ${p.blok}<br>Tinggi CHM: ${p.tinggi_m != null ? p.tinggi_m + " m" : "-"}`).addTo(S.gPohonBlok);
+    bounds.push([p.lat, p.lon]);
+  });
+  pts.forEach((p, idx) => {
+    L.circleMarker([p.lat, p.lon], {
+      radius: 5.5, fillColor: "#F2B705", color: "#1E2329", weight: 1.4, fillOpacity: .95
+    }).bindPopup(
+      `<b>Pohon Durian #${idx + 1}</b><br>` +
+      `Blok: <b>${p.blok}</b><br>` +
+      (p.tinggi_m != null ? `Tinggi CHM: <b>${p.tinggi_m} m</b><br>` : "") +
+      (p.diameter_m != null ? `Lebar tajuk: ${p.diameter_m} m<br>` : "") +
+      `Keyakinan: ${Math.round((p.conf || 0) * 100)}% (${p.keputusan})<br>` +
+      `<a href="https://www.google.com/maps?q=${p.lat},${p.lon}" target="_blank" rel="noopener">Buka di Google Maps</a>`
+    ).addTo(S.gPohonBlok);
+    bounds.push([p.lat, p.lon]);
+  });
+
+  if (zoom && bounds.length) {
+    S.map.fitBounds(L.latLngBounds(bounds), { padding: [50, 50], maxZoom: 18 });
+  }
+  updateEksporLinks();
+}
+
+function updateEksporLinks() {
+  const adaBlok = ((S.hasilBlok.titik && S.hasilBlok.titik[S.metodePeta]) || []).length > 0;
+  const sumber = adaBlok ? S.metodePeta : "foto";
+  const c = S.tampilContoh ? "&contoh=1" : "";
+  $("exp-geo").href = `/api/export?format=geojson&sumber=${sumber}${c}`;
+  $("exp-kml").href = `/api/export?format=kml&sumber=${sumber}${c}`;
+  $("exp-csv").href = `/api/export?format=csv&sumber=${sumber}${c}`;
+}
+
 function toggleLayerChip(jenis) {
   if (!S.map) return;
   S.chip[jenis] = !S.chip[jenis];
   $("chip-" + jenis).setAttribute("aria-pressed", S.chip[jenis]);
-  const grp = { blok: S.gBlok, durian: S.gDurian, bukan: S.gBukan }[jenis];
+  const grp = { blok: S.gBlok, kmz: S.gKmz, durian: S.gDurian, bukan: S.gBukan }[jenis];
   if (S.chip[jenis]) grp.addTo(S.map); else S.map.removeLayer(grp);
   if (jenis === "blok") $("lap-blok").checked = S.chip.blok;
+  else if (jenis === "kmz") $("lap-kmz").checked = S.chip.kmz;
   else $("lap-foto").checked = S.chip.durian || S.chip.bukan;
 }
 
@@ -1094,6 +1243,9 @@ function tampilLiveAktif() {
   S.liveRunning = true;
   $("btn-live").textContent = "Berhenti";
   $("btn-live").className = "tombol tombol-merah";
+  $("btn-snap").disabled = false;
+  $("btn-snap-dur").disabled = false;
+  $("btn-snap-non").disabled = false;
   $("live-empty").hidden = true;
   $("live-img").hidden = false;
   $("live-img").src = "/api/stream/feed?t=" + Date.now();
@@ -1105,10 +1257,28 @@ function tampilLiveStop() {
   S.liveRunning = false;
   $("btn-live").textContent = "Mulai Monitoring";
   $("btn-live").className = "tombol tombol-isi";
+  $("btn-snap").disabled = true;
+  $("btn-snap-dur").disabled = true;
+  $("btn-snap-non").disabled = true;
   $("live-img").hidden = true; $("live-img").src = "";
   $("live-empty").hidden = false;
   $("hud-live").hidden = true; $("hud-fps").hidden = true;
   if (S.pollLive) { clearInterval(S.pollLive); S.pollLive = null; }
+}
+async function ambilSnapshot(tag) {
+  $("snap-info").textContent = "Menyimpan snapshot...";
+  const r = await fetch("/api/stream/snapshot", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ tag })
+  });
+  const d = await r.json();
+  if (!r.ok || d.error) {
+    $("snap-info").textContent = d.error || "Gagal mengambil snapshot.";
+    return;
+  }
+  const extra = d.raw_saved ? ` · Dataset: ${d.raw_saved}` : "";
+  $("snap-info").innerHTML = `Tersimpan (${d.waktu}): <a href="${d.image_url}" target="_blank" rel="noopener">Lihat JPG</a>${extra}`;
 }
 async function toggleLive() {
   if (S.liveRunning) {
@@ -1244,8 +1414,37 @@ function renderPhotoList() {
   $("photo-list").innerHTML = S.photos.map((p, idx) => `
     <li onclick="tampilFoto(S.photos[${idx}])">
       <div><b>${p.filename}</b><small>${p.gps ? "GPS aktif · " : ""}${p.waktu || ""}</small></div>
-      <span class="${p.durian_terdeteksi ? "lencana-ya" : "lencana-no"}">${p.durian_terdeteksi ? p.durian_count + " durian" : "Bukan"}</span>
+      <div style="display:flex;align-items:center;gap:4px">
+        <span class="${p.durian_terdeteksi ? "lencana-ya" : "lencana-no"}">${p.durian_terdeteksi ? p.durian_count + " durian" : "Bukan"}</span>
+        <button type="button" class="btn-hapus" title="Hapus dari riwayat" onclick="hapusFoto('${p.id}', event)">&times;</button>
+      </div>
     </li>`).join("");
+}
+async function hapusFoto(id, ev) {
+  ev.stopPropagation();
+  const r = await fetch("/api/photo/delete", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id })
+  });
+  const d = await r.json();
+  S.photos = d.photos || [];
+  const mk = S.photoMarkers.get(id);
+  if (mk && S.map) {
+    S.gDurian.removeLayer(mk);
+    S.gBukan.removeLayer(mk);
+    S.photoMarkers.delete(id);
+  }
+  if (S.activePhoto && S.activePhoto.id === id) {
+    S.activePhoto = S.photos[0] || null;
+    if (S.activePhoto) tampilFoto(S.activePhoto);
+    else {
+      $("photo-img").hidden = true;
+      $("photo-drop").hidden = false;
+      $("photo-actions").hidden = true;
+      renderPhotoState(null);
+    }
+  }
+  renderPhotoList();
+  updateRingkasanFotoPeta();
 }
 
 /* ==================== UPLOAD VIDEO ==================== */

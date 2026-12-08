@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 import mimetypes
 import os
@@ -25,17 +26,23 @@ import sys
 import threading
 import time
 import urllib.parse
+import xml.etree.ElementTree as ET
+import zipfile
 from datetime import datetime
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from xml.sax.saxutils import escape as xml_escape
 
 ROOT = Path(__file__).resolve().parent.parent
 DASH_DIR = Path(__file__).resolve().parent
+VENDOR_DIR = DASH_DIR / "vendor"
 OUT_ROOT = ROOT / "outputs" / "dashboard_video"
 UPLOAD_DIR = OUT_ROOT / "uploads"
 RESULT_DIR = OUT_ROOT / "hasil"
+PHOTO_HIST_FILE = OUT_ROOT / "riwayat_foto.json"
+DATASET_COLLECT_DIR = ROOT / "data" / "raw" / "kumpulan_dashboard"
 HTML_PATH = DASH_DIR / "app_dashboard.html"
 
 sys.path.insert(0, str(ROOT / "scripts" / "common"))
@@ -275,19 +282,264 @@ def muat_data_peta() -> dict[str, Any]:
                 })
             except Exception:
                 pass
+    data["misi_kmz"] = muat_misi_kmz()
     return data
 
 
+def muat_misi_kmz() -> list[dict[str, Any]]:
+    """Baca jalur waypoint dan titik lepas landas dari misi KMZ terbaru (Blok 05-10)."""
+    misi_dir = ROOT / "data" / "lapangan" / "misi_blok05_10_tanpa_sawah"
+    if not misi_dir.exists():
+        return []
+
+    lepas_map: dict[str, dict[str, str]] = {}
+    csv_ll = misi_dir / "titik_lepas_landas.csv"
+    if csv_ll.exists():
+        try:
+            with open(csv_ll, encoding="utf-8-sig") as f:
+                for row in csv.DictReader(f):
+                    lepas_map[row.get("blok", "").strip().zfill(2)] = row
+        except Exception:
+            pass
+
+    hasil: list[dict[str, Any]] = []
+    for kmz in sorted(misi_dir.glob("Baseh_Blok_*.kmz")):
+        m = re.search(r"Blok_(\d+)", kmz.name)
+        kode = m.group(1).zfill(2) if m else kmz.stem
+        jalur: list[list[float]] = []
+        try:
+            with zipfile.ZipFile(kmz) as z:
+                target_xml = "wpmz/waylines.wpml" if "wpmz/waylines.wpml" in z.namelist() else None
+                if not target_xml:
+                    target_xml = next((n for n in z.namelist() if n.endswith((".wpml", ".kml"))), None)
+                if target_xml:
+                    root_xml = ET.fromstring(z.read(target_xml))
+                    for coord_el in root_xml.iter():
+                        if coord_el.tag.endswith("coordinates") and coord_el.text:
+                            parts = coord_el.text.strip().split(",")
+                            if len(parts) >= 2:
+                                lon, lat = float(parts[0]), float(parts[1])
+                                jalur.append([round(lat, 6), round(lon, 6)])
+        except Exception:
+            continue
+
+        ll = lepas_map.get(kode, {})
+        lepas = None
+        if ll.get("lat") and ll.get("lon"):
+            try:
+                lepas = {
+                    "lat": round(float(ll["lat"]), 6),
+                    "lon": round(float(ll["lon"]), 6),
+                    "elev_mdpl": ll.get("elev_mdpl"),
+                    "max_alt_djifly": ll.get("max_altitude_djifly_m"),
+                    "foto": ll.get("foto"),
+                    "luas_ha": ll.get("luas_dipetakan_ha"),
+                    "catatan": ll.get("catatan") or "",
+                }
+            except Exception:
+                lepas = None
+
+        if jalur or lepas:
+            hasil.append({
+                "blok": f"Blok {kode}",
+                "file": kmz.name,
+                "jalur": jalur,
+                "lepas_landas": lepas,
+            })
+    return hasil
+
+
+def muat_hasil_blok(sertakan_contoh: bool = False) -> dict[str, Any]:
+    """Pindai outputs/*/info_blok.json untuk menampilkan titik pohon hasil proses_blok.py di peta OSM."""
+    out_dir = ROOT / "outputs"
+    blok_diproses: list[dict[str, Any]] = []
+    titik = {"fusi": [], "yolo": [], "kandidat": []}
+    if not out_dir.exists():
+        return {"blok": blok_diproses, "titik": titik}
+
+    def baca_geojson(path: Path | None, blok_nama: str, hanya_durian: bool = True) -> list[dict[str, Any]]:
+        if path is None or not path.exists():
+            return []
+        try:
+            gj = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            return []
+        pts = []
+        for feat in gj.get("features", []):
+            geom = feat.get("geometry") or {}
+            if geom.get("type") != "Point":
+                continue
+            coords = geom.get("coordinates") or []
+            if len(coords) < 2:
+                continue
+            props = feat.get("properties") or {}
+            kelas = str(props.get("kelas") or "durian").lower()
+            if hanya_durian and "durian" not in kelas:
+                continue
+            pts.append({
+                "lat": round(float(coords[1]), 7),
+                "lon": round(float(coords[0]), 7),
+                "blok": blok_nama,
+                "conf": round(float(props.get("confidence") or 0), 3),
+                "tinggi_m": props.get("tinggi_m"),
+                "diameter_m": props.get("diameter_tajuk_m"),
+                "keputusan": props.get("keputusan") or "yolo",
+            })
+        return pts
+
+    for info_path in sorted(out_dir.glob("*/info_blok.json")):
+        try:
+            info = json.loads(info_path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        is_contoh = bool(info.get("contoh"))
+        if is_contoh and not sertakan_contoh:
+            continue
+        d = info_path.parent
+        nama = info.get("nama") or d.name
+        f_fusi = next(iter(sorted(d.glob("*_pohon_fusi.geojson"))), None)
+        f_yolo = next(iter(sorted(d.glob("*_pohon.geojson"))), None)
+        f_kand = next(iter(sorted(d.glob("*_kandidat_terlewat.geojson"))), None)
+
+        p_fusi = baca_geojson(f_fusi, nama, hanya_durian=True)
+        p_yolo = baca_geojson(f_yolo, nama, hanya_durian=True)
+        p_kand = baca_geojson(f_kand, nama, hanya_durian=False)
+
+        titik["fusi"].extend(p_fusi)
+        titik["yolo"].extend(p_yolo)
+        titik["kandidat"].extend(p_kand)
+        blok_diproses.append({
+            "nama": nama,
+            "tanggal": info.get("tanggal"),
+            "contoh": is_contoh,
+            "n_fusi": len(p_fusi),
+            "n_yolo": len(p_yolo),
+            "n_kandidat": len(p_kand),
+        })
+
+    return {"blok": blok_diproses, "titik": titik}
+
+
+def buat_ekspor(fmt: str, sumber: str, photo_proc: PhotoUploadProcessor, sertakan_contoh: bool = False) -> tuple[bytes, str, str]:
+    """Bangun berkas ekspor GeoJSON / KML / CSV dari titik blok atau titik foto ber-GPS."""
+    rows: list[dict[str, Any]] = []
+    if sumber == "foto":
+        for p in photo_proc.get_history():
+            gps = p.get("gps")
+            if not gps:
+                continue
+            rows.append({
+                "nama": p["filename"],
+                "sumber": "foto_gps",
+                "lat": gps["lat"],
+                "lon": gps["lon"],
+                "durian": p.get("durian_count", 0),
+                "tinggi_m": gps.get("alt"),
+                "diameter_m": None,
+                "confidence": round((p.get("max_conf_pct") or 0) / 100.0, 3),
+                "keputusan": "durian" if p.get("durian_terdeteksi") else "bukan_durian",
+            })
+    else:
+        hb = muat_hasil_blok(sertakan_contoh=sertakan_contoh)
+        key = "yolo" if sumber == "yolo" else "fusi"
+        for i, pt in enumerate(hb["titik"][key], 1):
+            rows.append({
+                "nama": f"Durian #{i} ({pt['blok']})",
+                "sumber": pt["blok"],
+                "lat": pt["lat"],
+                "lon": pt["lon"],
+                "durian": 1,
+                "tinggi_m": pt.get("tinggi_m"),
+                "diameter_m": pt.get("diameter_m"),
+                "confidence": pt.get("conf"),
+                "keputusan": pt.get("keputusan"),
+            })
+
+    stamp = datetime.now().strftime("%Y%m%d")
+    if fmt == "csv":
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        w.writerow(["no", "nama", "sumber", "lat", "lon", "jumlah_durian", "tinggi_m", "diameter_tajuk_m", "confidence", "keputusan"])
+        for i, r in enumerate(rows, 1):
+            w.writerow([i, r["nama"], r["sumber"], r["lat"], r["lon"], r["durian"], r["tinggi_m"] or "", r["diameter_m"] or "", r["confidence"] or "", r["keputusan"] or ""])
+        return buf.getvalue().encode("utf-8-sig"), "text/csv; charset=utf-8", f"durian_baseh_{sumber}_{stamp}.csv"
+
+    if fmt == "kml":
+        placemarks = []
+        for r in rows:
+            desc = f"Sumber: {r['sumber']} | Durian: {r['durian']} | Conf: {r['confidence']} | Tinggi: {r['tinggi_m'] or '-'} m | Status: {r['keputusan']}"
+            placemarks.append(
+                f"    <Placemark><name>{xml_escape(str(r['nama']))}</name>"
+                f"<description>{xml_escape(desc)}</description>"
+                f"<styleUrl>#durianPin</styleUrl>"
+                f"<Point><coordinates>{r['lon']},{r['lat']},0</coordinates></Point></Placemark>"
+            )
+        kml = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<kml xmlns="http://www.opengis.net/kml/2.2"><Document>\n'
+            f'  <name>Sebaran Durian Desa Baseh ({xml_escape(sumber)})</name>\n'
+            '  <Style id="durianPin"><IconStyle><color>ff05b7f2</color><scale>1.0</scale></IconStyle></Style>\n'
+            + "\n".join(placemarks)
+            + "\n</Document></kml>\n"
+        )
+        return kml.encode("utf-8"), "application/vnd.google-earth.kml+xml; charset=utf-8", f"durian_baseh_{sumber}_{stamp}.kml"
+
+    gj = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [r["lon"], r["lat"]]},
+                "properties": {k: v for k, v in r.items() if k not in ("lat", "lon")},
+            }
+            for r in rows
+        ],
+    }
+    return json.dumps(gj, ensure_ascii=False, indent=2).encode("utf-8"), "application/geo+json; charset=utf-8", f"durian_baseh_{sumber}_{stamp}.geojson"
+
+
 class PhotoUploadProcessor:
-    """Deteksi pohon durian langsung dari foto yang diunggah + ekstraksi GPS EXIF drone."""
+    """Deteksi pohon durian langsung dari foto yang diunggah + ekstraksi GPS EXIF + riwayat permanen."""
 
     def __init__(self, models: ModelCache) -> None:
         self.models = models
         self._lock = threading.Lock()
-        self.history: list[dict[str, Any]] = []
+        self.history: list[dict[str, Any]] = self._load_history()
+
+    def _load_history(self) -> list[dict[str, Any]]:
+        if not PHOTO_HIST_FILE.exists():
+            return []
+        try:
+            data = json.loads(PHOTO_HIST_FILE.read_text(encoding="utf-8"))
+            valid = []
+            for item in data:
+                url = item.get("image_url", "")
+                if url.startswith("/media/") and (RESULT_DIR / Path(url).name).exists():
+                    valid.append(item)
+            return valid[:50]
+        except Exception:
+            return []
+
+    def _save_history(self) -> None:
+        OUT_ROOT.mkdir(parents=True, exist_ok=True)
+        PHOTO_HIST_FILE.write_text(json.dumps(self.history, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def get_history(self) -> list[dict[str, Any]]:
         with self._lock:
+            return list(self.history)
+
+    def delete(self, item_id: str) -> list[dict[str, Any]]:
+        with self._lock:
+            kept = []
+            for item in self.history:
+                if item.get("id") == item_id:
+                    url = item.get("image_url", "")
+                    if url.startswith("/media/"):
+                        (RESULT_DIR / Path(url).name).unlink(missing_ok=True)
+                else:
+                    kept.append(item)
+            self.history = kept
+            self._save_history()
             return list(self.history)
 
     def process(self, photo_path: Path, orig_name: str, model_path: str, conf: float = 0.35, imgsz: int = 1024) -> dict[str, Any]:
@@ -369,7 +621,8 @@ class PhotoUploadProcessor:
         }
         with self._lock:
             self.history.insert(0, item)
-            self.history = self.history[:20]
+            self.history = self.history[:50]
+            self._save_history()
         return item
 
 
@@ -410,6 +663,8 @@ class LiveMonitor:
         self._thread: threading.Thread | None = None
         self._jpeg: bytes | None = None
         self._jpeg_cond = threading.Condition()
+        self._last_raw: np.ndarray | None = None
+        self._last_view: np.ndarray | None = None
         self.conf = 0.35
         self.imgsz = 640
         self.seen_ids: set[int] = set()
@@ -487,6 +742,37 @@ class LiveMonitor:
     def get_status(self) -> dict[str, Any]:
         with self._lock:
             return dict(self.status)
+
+    def take_snapshot(self, tag: str | None = None) -> dict[str, Any]:
+        """Simpan frame live saat ini (beranotasi, plus frame mentah jika diberi label dataset)."""
+        with self._lock:
+            if not self.status.get("running") or self._last_view is None:
+                raise RuntimeError("Live monitoring belum aktif atau frame belum diterima.")
+            view = self._last_view.copy()
+            raw = self._last_raw.copy() if self._last_raw is not None else None
+            st = dict(self.status)
+
+        RESULT_DIR.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        out_name = f"snap_{stamp}.jpg"
+        cv2.imwrite(str(RESULT_DIR / out_name), view, [int(cv2.IMWRITE_JPEG_QUALITY), 92])
+
+        raw_rel = None
+        if tag in ("durian", "bukan_durian") and raw is not None:
+            ds_dir = DATASET_COLLECT_DIR / tag
+            ds_dir.mkdir(parents=True, exist_ok=True)
+            raw_path = ds_dir / f"snap_{stamp}.jpg"
+            cv2.imwrite(str(raw_path), raw, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+            raw_rel = raw_path.relative_to(ROOT).as_posix()
+
+        return {
+            "image_url": f"/media/{out_name}",
+            "raw_saved": raw_rel,
+            "tag": tag,
+            "durian_di_layar": st.get("durian_di_layar", 0),
+            "total_durian_unik": st.get("total_durian_unik", 0),
+            "waktu": datetime.now().strftime("%H:%M:%S"),
+        }
 
     def _set_frame(self, img: np.ndarray) -> None:
         ok, buf = cv2.imencode(".jpg", img, [int(cv2.IMWRITE_JPEG_QUALITY), 82])
@@ -573,6 +859,8 @@ class LiveMonitor:
                 self._set_frame(view)
 
                 with self._lock:
+                    self._last_raw = frame
+                    self._last_view = view
                     for tid in info["ids_durian"]:
                         self.seen_ids.add(tid)
                     self.status.update({
@@ -868,9 +1156,28 @@ def buat_handler(
                             break
                         self.wfile.write(chunk)
 
+        def _serve_vendor(self, rel_path: str) -> None:
+            fpath = (VENDOR_DIR / rel_path.lstrip("/")).resolve()
+            if not fpath.exists() or not fpath.is_file() or not str(fpath).startswith(str(VENDOR_DIR.resolve())):
+                self.send_error(HTTPStatus.NOT_FOUND)
+                return
+            raw = fpath.read_bytes()
+            ctype, _ = mimetypes.guess_type(str(fpath))
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", ctype or "application/octet-stream")
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.end_headers()
+            self.wfile.write(raw)
+
         def do_GET(self) -> None:
             parsed = urllib.parse.urlparse(self.path)
             path = parsed.path
+            qs = urllib.parse.parse_qs(parsed.query)
+
+            if path.startswith("/vendor/"):
+                self._serve_vendor(urllib.parse.unquote(path[len("/vendor/"):]))
+                return
 
             if path in ("/", "/index.html"):
                 html = HTML_PATH.read_bytes()
@@ -895,7 +1202,28 @@ def buat_handler(
 
             if path == "/api/map-data":
                 markers = [p for p in photo_proc.get_history() if p.get("gps")]
-                self._send_json({**map_data, "photo_markers": markers})
+                sertakan_contoh = qs.get("contoh", ["0"])[0] == "1"
+                hasil_blok = muat_hasil_blok(sertakan_contoh=sertakan_contoh)
+                ada_contoh = (ROOT / "outputs" / "contoh_dashboard" / "info_blok.json").exists()
+                self._send_json({
+                    **map_data,
+                    "photo_markers": markers,
+                    "hasil_blok": hasil_blok,
+                    "ada_contoh": ada_contoh,
+                })
+                return
+
+            if path == "/api/export":
+                fmt = qs.get("format", ["geojson"])[0].lower()
+                sumber = qs.get("sumber", ["fusi"])[0].lower()
+                sertakan_contoh = qs.get("contoh", ["0"])[0] == "1"
+                raw, ctype, fname = buat_ekspor(fmt, sumber, photo_proc, sertakan_contoh=sertakan_contoh)
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Disposition", f'attachment; filename="{fname}"')
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
                 return
 
             if path == "/api/photo/history":
@@ -977,6 +1305,17 @@ def buat_handler(
                 if path == "/api/stream/config":
                     d = self._read_json()
                     self._send_json(monitor.update_conf(float(d.get("conf", 0.35))))
+                    return
+
+                if path == "/api/stream/snapshot":
+                    d = self._read_json()
+                    self._send_json(monitor.take_snapshot(tag=d.get("tag")))
+                    return
+
+                if path == "/api/photo/delete":
+                    d = self._read_json()
+                    hist = photo_proc.delete(str(d.get("id") or ""))
+                    self._send_json({"photos": hist})
                     return
 
                 if path == "/api/upload-photo":
