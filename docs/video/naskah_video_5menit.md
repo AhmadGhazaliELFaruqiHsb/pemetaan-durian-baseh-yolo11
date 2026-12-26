@@ -1,8 +1,8 @@
 # Naskah video penjelasan ±5 menit: menghitung pohon durian Baseh dari udara
 
-Status: menunggu persetujuan. Suara dan video belum dibuat.
+Status: disetujui 27 Desember 2026 dengan suara Ardi. Video selesai, durasi 5 menit.
 
-Format usulan: landscape 16:9, 1920 x 1080, suara Ardi. Penonton: mahasiswa, dosen, petani, dan umum.
+Format: landscape 16:9, 1920 x 1080, suara Ardi. Penonton: mahasiswa, dosen, petani, dan umum.
 
 ## Bab 1. Angka yang belum ada (±25 detik)
 
@@ -10,7 +10,7 @@ Suara:
 
 > Panen durian di kecamatan ini tercatat sampai ke kuintalnya. Tapi jumlah pohonnya? Kami sudah cari, dan belum ketemu datanya. Jadi kami coba menghitungnya dari udara. Ternyata, gunungnya nggak gampang diajak kerja sama. Ikut, yuk. Di jalan nanti ada tiga tebakan buat kamu.
 
-Gambar: kamera menukik ke lereng 3D, penghitung berputar lalu berhenti di tanda tanya.
+Gambar: kamera menyusuri lereng 3D. Penghitung panen berhenti di 8.789, penghitung pohon berhenti di tanda tanya. Drone masuk, lalu tiga kartu tebakan muncul.
 
 Sumber di layar: CD-1; ilustrasi 3D.
 
@@ -20,7 +20,7 @@ Suara:
 
 > Kita mulai dari angka BPS. Tahun 2024, Kecamatan Kedungbanteng panen 6.858 kuintal durian. Setahun kemudian, 8.789 kuintal. Naik 28 persen. Pohonnya bertambah, atau buahnya yang lebih lebat? Dari tabel itu nggak kelihatan. Yang dicatat cuma hasil panennya. Padahal desa butuh tahu jumlah dan letak pohonnya, misalnya untuk merencanakan peremajaan.
 
-Gambar: dua timbangan terisi durian berdampingan, 2024 dan 2025. Pohon di belakangnya memudar menjadi tanda tanya.
+Gambar: durian jatuh ke satu timbangan sampai 6.858 kuintal, lalu ditambah sampai 8.789. Setelah itu tabel dengan kolom jumlah pohon berisi tanda tanya, dan kebun contoh yang pohonnya diberi pin.
 
 Sumber di layar: BPS Kab. Banyumas, produksi 2024 dan 2025; CD-1.
 
@@ -30,7 +30,7 @@ Suara:
 
 > Kami pilih satu desa: Baseh, di lereng selatan Gunung Slamet. Bentuknya panjang dan kurus. Dari ujung ke ujung sekitar 12 kilometer, lebarnya cuma sekitar satu kilometer. Titik terendahnya 246 meter di atas laut, titik tertingginya 2.193 meter. Satu desa, tapi beda tingginya hampir dua kilometer! Luasnya juga punya dua versi. Data resmi menyebut 479 hektare. Waktu kami hitung dari peta batas desa, keluarnya 958. Dugaan kami, hutan di sisi utara dimasukkan ke desa yang berbeda. Jadi batasnya harus dipastikan dulu bareng desa.
 
-Gambar: kamera naik sampai seluruh desa terlihat, garis 12 km menyala, lalu potongan lereng dari 246 sampai 2.193 mdpl. Dua bentuk luas ditumpuk, 479 dan 958 hektare.
+Gambar: kamera naik sampai seluruh desa terlihat, garis 12 km menyala, lalu potongan lereng dari 246 sampai 2.193 mdpl. Dua petak sebanding untuk 479 dan 958 hektare, lalu desa diwarnai dua bagian dengan label dugaan.
 
 Sumber di layar: CD-1; ketinggian SRTM 30 m; Kedungbanteng Dalam Angka 2025; batas desa dari baseh.desa.id.
 
@@ -44,7 +44,7 @@ Suara:
 >
 > Jawabannya sembilan. Kelewat satu dua? Wajar. Tajuknya saling menempel, dan di sela-selanya ada pohon lain. Kalau dihitung sambil jalan kaki, satu pohon gampang kehitung dua kali, atau malah terlewat.
 
-Gambar: kebun ilustrasi dari atas dengan sembilan durian, lalu kotak muncul satu per satu.
+Gambar: kebun ilustrasi dari atas dengan sembilan durian, lalu kotak bernomor muncul satu per satu. Penghitung yang berjalan kaki menandai satu pohon dua kali dan melewatkan pohon lain.
 
 Sumber di layar: CD-1; label "ilustrasi, belum hasil deteksi".
 
@@ -54,7 +54,7 @@ Suara:
 
 > Jadi kami pakai drone kecil, beratnya di bawah 249 gram. Jadwal terbang pertama, awal November. Sampai di sana, dronenya error. Drone cadangan ada, tapi jenisnya untuk terbang manual, nggak bisa menjalankan rute pemetaan. Jadwalnya terpaksa diulang. Tanggal 29 November, kami coba lagi. Rute satu blok isinya 206 titik. Begitu dibuka di remote, lemot banget. Akhirnya rutenya kami pecah jadi potongan pendek, dan baru lancar. Hari itu kami dapat 206 foto dari satu blok. Lima blok lainnya belum bisa terbang karena cuaca.
 
-Gambar: kalender bergulir, drone gagal menyala, layar remote tersendat, lalu satu rute panjang terbelah menjadi garis-garis pendek.
+Gambar: kalender bergulir, drone gagal menyala, layar remote tersendat, lalu satu rute panjang terbelah menjadi garis-garis pendek. Bingkai 206 foto ditaruh sesuai posisi EXIF, lalu awan menutup Blok 6 sampai 10.
 
 Sumber di layar: CD-1 (spesifikasi drone); CD-3, Subbab 1.1.1 dan Tabel 2.
 
@@ -92,7 +92,7 @@ Suara:
 
 > Terus, fotonya diapakan? Disambung dulu kayak puzzle, sampai jadi satu peta besar. Dari foto yang saling tumpuk, komputer juga bisa menghitung tinggi permukaan. Kurangi dengan tinggi tanah, ketemulah tinggi pohonnya. Baru setelah itu AI mencari tajuk durian. Kalau ada dua tajuk menempel, puncaknya dipakai untuk memisahkan. Kenapa sampai segitunya? Sistem dari kelompok capstone sebelumnya menghitung 612 pohon, padahal yang benar 520. Target kami, selisihnya maksimal 10 persen dari hitungan di kebun.
 
-Gambar: foto-foto jatuh dan menyatu, permukaan terangkat lalu tanahnya dilepas, tajuk berdiri sendiri, puncak menyala dan kotak muncul.
+Gambar: foto-foto jatuh dan menyatu, permukaan terangkat lalu tanahnya dilepas, tajuk berdiri sendiri, kotak muncul, lalu puncak memisahkan dua tajuk. Pohon kecil dihitung sampai 612, 92 di antaranya berwarna jingga.
 
 Sumber di layar: CD-3, Subbab 1.3; CD-2, solusi yang sudah ada dan S-08; label "ilustrasi alur" dan "target, belum diuji".
 
@@ -102,15 +102,16 @@ Suara:
 
 > Sekarang sudah sampai mana? Foto yang ada baru dari satu blok. AI-nya belum dilatih dengan durian Baseh, jadi jumlah pohonnya belum bisa kami sebut. Januari sampai Juni 2027, giliran blok lain yang difoto, lalu dicocokkan dengan hitungan langsung di kebun. Jadi, ada berapa pohon durian di Desa Baseh? Tulis tebakanmu. Nanti kita cocokkan bareng.
 
-Gambar: kamera mundur dari Blok 5 yang menyala ke seluruh desa, lalu penghitung kembali ke tanda tanya.
+Gambar: kamera mundur dari Blok 5 ke lima blok berikutnya, bilah bulan Januari sampai Juni terisi, lalu penghitung kembali ke tanda tanya dan layar sumber menutup video.
 
 Sumber di layar: CD-3, Subbab 1.4.1; "suara: AI, gambar: ilustrasi 3D".
 
 ## Hitungan suara dan ukuran
 
-- 574 kata, 3.744 karakter. Dengan tempo Ardi di versi 60 detik, hasilnya sekitar 4 menit 40 detik termasuk jeda menebak.
-- Ardi (edge-tts) tidak memakai kredit. Vik di ElevenLabs butuh sekitar 3.700 kredit untuk sekali jalan, jadi akunnya sebaiknya punya paling sedikit 7.500 supaya ada cadangan untuk mengulang kalimat.
-- Video 5 menit pada 1080p akan berukuran sekitar 130 MB. Untuk WhatsApp dibuat salinan 720p di bawah 30 MB, dan gambarnya akan lebih lembut.
+- 574 kata, 3.744 karakter, suara Ardi dari edge-tts tanpa kredit. Durasi akhir 5 menit termasuk jeda menebak dan layar sumber.
+- `outputs/video/baseh_5menit.mp4`: 1920 x 1080, 30 fps, 183,6 MB, untuk presentasi atau unggahan.
+- `outputs/video/baseh_5menit_whatsapp.mp4`: 1280 x 720, 30 fps, 28,6 MB, untuk dikirim lewat WhatsApp.
+- Membuat ulang: jalankan `video/baseh_3d/suara5.py`, lalu `render.mjs --hal film5.html --dari 0 --sampai 300.17 --sub 4`, kemudian gabungkan hasilnya dengan `outputs/video/suara5.wav`. Semua gerak membaca waktu dari `outputs/video/data/film5.json`.
 
 ## Daftar sumber
 
