@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Baseh 3D</title>
+<style>
+*{margin:0;box-sizing:border-box}
+body{background:#000;overflow:hidden;color:#eef2ec;font-family:"Cascadia Mono",Consolas,monospace}
+#layar{position:absolute;inset:0}
+#hud{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;text-shadow:0 0 12px rgba(0,0,0,.75),0 1px 3px rgba(0,0,0,.6)}
+#hud>div{position:absolute}
+.sudut{width:26px;height:26px;border:2px solid rgba(238,242,236,.55)}
+#ka{left:72px;top:64px}#ka b{display:block;font-size:34px;font-weight:600;letter-spacing:.06em}
+#ka i{display:block;font-style:normal;font-size:19px;letter-spacing:.12em;color:#E8B923;margin-top:6px}
+#kn{right:72px;top:66px;text-align:right;font-size:19px;line-height:1.55;font-variant-numeric:tabular-nums}
+#bab{left:72px;bottom:62px;font-size:18px;line-height:1.62;letter-spacing:.06em;color:rgba(238,242,236,.6)}
+#bab span{display:block;padding-left:14px;border-left:3px solid transparent}
+#bab .on{color:#E8B923;border-color:#E8B923}
+#angka{right:72px;bottom:58px;text-align:right}
+#angka b{display:block;font-size:64px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
+#angka i{display:block;font-style:normal;font-size:19px;letter-spacing:.08em;margin-top:10px;color:rgba(238,242,236,.85)}
+#sub{left:0;right:0;bottom:70px;text-align:center;font-size:33px}
+#sub span{display:inline-block;background:rgba(8,14,12,.62);padding:12px 24px;max-width:1040px;line-height:1.35}
+#sub em{font-style:normal;color:#E8B923}
+#ilus{left:72px;top:150px;font-size:15px;letter-spacing:.1em;color:rgba(238,242,236,.6)}
+</style></head><body>
+<canvas id="layar"></canvas>
+<div id="hud">
+ <div class="sudut" style="left:40px;top:36px;border-right:0;border-bottom:0"></div>
+ <div class="sudut" style="right:40px;top:36px;border-left:0;border-bottom:0"></div>
+ <div class="sudut" style="left:40px;bottom:36px;border-right:0;border-top:0"></div>
+ <div class="sudut" style="right:40px;bottom:36px;border-left:0;border-top:0"></div>
+ <div style="inset:0;background:radial-gradient(620px 420px at 0 100%,rgba(6,12,10,.55),transparent),radial-gradient(620px 380px at 100% 100%,rgba(6,12,10,.5),transparent),linear-gradient(rgba(6,12,10,.26),transparent 230px)"></div>
+ <div id="ka"></div><div id="ilus"></div><div id="kn"></div><div id="bab"></div><div id="angka"></div><div id="sub"></div>
+</div>
+<script src="vendor/three.min.js"></script>
+<script src="dunia.js"></script>
+<script src="film.js"></script>
+</body></html>
