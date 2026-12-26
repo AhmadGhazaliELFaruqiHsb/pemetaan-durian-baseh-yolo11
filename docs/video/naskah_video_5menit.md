@@ -52,9 +52,9 @@ Sumber di layar: CD-1; label "ilustrasi, belum hasil deteksi".
 
 Suara:
 
-> Jadi kami pakai drone kecil, beratnya di bawah 249 gram. Jadwal terbang pertama, awal November. Sampai di sana, dronenya error. Drone cadangan ada, tapi jenisnya untuk terbang manual, nggak bisa menjalankan rute pemetaan. Jadwalnya terpaksa diulang. Tanggal 29 November, kami coba lagi. Rute satu blok isinya 206 titik. Begitu dibuka di remote, lemot banget. Akhirnya rutenya kami pecah jadi enam. Lancar! Satu blok selesai, dapat 206 foto. Lima blok lainnya belum bisa terbang karena cuaca.
+> Jadi kami pakai drone kecil, beratnya di bawah 249 gram. Jadwal terbang pertama, awal November. Sampai di sana, dronenya error. Drone cadangan ada, tapi jenisnya untuk terbang manual, nggak bisa menjalankan rute pemetaan. Jadwalnya terpaksa diulang. Tanggal 29 November, kami coba lagi. Rute satu blok isinya 206 titik. Begitu dibuka di remote, lemot banget. Akhirnya rutenya kami pecah jadi potongan pendek, dan baru lancar. Hari itu kami dapat 206 foto dari satu blok. Lima blok lainnya belum bisa terbang karena cuaca.
 
-Gambar: kalender bergulir, drone gagal menyala, layar remote tersendat, lalu satu rute panjang terbelah menjadi enam garis yang terbang bergantian.
+Gambar: kalender bergulir, drone gagal menyala, layar remote tersendat, lalu satu rute panjang terbelah menjadi garis-garis pendek.
 
 Sumber di layar: CD-1 (spesifikasi drone); CD-3, Subbab 1.1.1 dan Tabel 2.
 
@@ -100,7 +100,7 @@ Sumber di layar: CD-3, Subbab 1.3; CD-2, solusi yang sudah ada dan S-08; label "
 
 Suara:
 
-> Sekarang sudah sampai mana? Satu blok sudah difoto. AI-nya belum dilatih dengan durian Baseh, jadi jumlah pohonnya belum bisa kami sebut. Januari sampai Juni 2027, giliran blok lain yang difoto, lalu dicocokkan dengan hitungan langsung di kebun. Jadi, ada berapa pohon durian di Desa Baseh? Tulis tebakanmu. Nanti kita cocokkan bareng.
+> Sekarang sudah sampai mana? Foto yang ada baru dari satu blok. AI-nya belum dilatih dengan durian Baseh, jadi jumlah pohonnya belum bisa kami sebut. Januari sampai Juni 2027, giliran blok lain yang difoto, lalu dicocokkan dengan hitungan langsung di kebun. Jadi, ada berapa pohon durian di Desa Baseh? Tulis tebakanmu. Nanti kita cocokkan bareng.
 
 Gambar: kamera mundur dari Blok 5 yang menyala ke seluruh desa, lalu penghitung kembali ke tanda tanya.
 
@@ -108,7 +108,7 @@ Sumber di layar: CD-3, Subbab 1.4.1; "suara: AI, gambar: ilustrasi 3D".
 
 ## Hitungan suara dan ukuran
 
-- 565 kata, 3.703 karakter. Dengan tempo Ardi di versi 60 detik, hasilnya sekitar 4 menit 40 detik termasuk jeda menebak.
+- 574 kata, 3.744 karakter. Dengan tempo Ardi di versi 60 detik, hasilnya sekitar 4 menit 40 detik termasuk jeda menebak.
 - Ardi (edge-tts) tidak memakai kredit. Vik di ElevenLabs butuh sekitar 3.700 kredit untuk sekali jalan, jadi akunnya sebaiknya punya paling sedikit 7.500 supaya ada cadangan untuk mengulang kalimat.
 - Video 5 menit pada 1080p akan berukuran sekitar 130 MB. Untuk WhatsApp dibuat salinan 720p di bawah 30 MB, dan gambarnya akan lebih lembut.
 
@@ -120,10 +120,14 @@ Sumber di layar: CD-3, Subbab 1.4.1; "suara: AI, gambar: ilustrasi 3D".
 4. Pemerintah Desa Baseh, batas wilayah KML: https://baseh.desa.id/
 5. OpenTopoData, SRTM 30 m: https://www.opentopodata.org/
 6. DJI, spesifikasi Mini 4 Pro (berat di bawah 249 g), dirujuk lewat CD-1: https://www.dji.com/mini-4-pro/specs
-7. CD-3, Subbab 1.1, 1.1.1, dan Tabel 2: kunjungan 6 dan 7 November 2026, uji terbang 29 November 2026, 206 titik, enam misi, 206 foto, Blok 6 sampai 10 tertunda karena cuaca.
+7. CD-3, Subbab 1.1, 1.1.1, dan Tabel 2: kunjungan 6 dan 7 November 2026, uji terbang 29 November 2026, 206 titik, misi per jalur, 206 foto, Blok 6 sampai 10 tertunda karena cuaca.
 8. CD-3, Subbab 1.2.2 dan Tabel 5: 78 sampai 117 m di Blok 5; simulasi satu ketinggian melewati 120 m di lima dari enam blok, paling tinggi 194 m.
 9. PM 63 Tahun 2021, butir 107.51 huruf b: batas 400 kaki (120 meter) di atas tanah, https://peraturan.go.id/files/bn820-2021.pdf
 10. CD-3, Tabel 3, 6, dan 8: perbandingan tiga alternatif, skor 65, 86, dan 61.
 11. CD-3, Subbab 1.3: WebODM, model tinggi tajuk (CHM), dan YOLO11, https://docs.ultralytics.com/models/yolo11/
 12. CD-2: hasil kelompok capstone sebelumnya (612 deteksi terhadap 520 label) dan target S-08 (selisih maksimal 10 persen).
 13. CD-3, Subbab 1.4.1: jadwal Januari sampai Juni 2027.
+
+## Yang perlu dipastikan
+
+CD-3 menulis enam jalur Blok 5 (5-1 sampai 5-6) selesai diterbangkan, sedangkan data EXIF foto yang ada hanya menunjukkan jalur 5-1, 5-2, dan 5-3, masing-masing dua kali. Sampai foto jalur 5-4 sampai 5-6 ditemukan, naskah ini tidak menyebut jumlah jalur yang selesai.
