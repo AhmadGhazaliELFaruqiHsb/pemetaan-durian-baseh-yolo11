@@ -193,7 +193,7 @@ def main():
     sim = {b: (80, 80 + max(tanah(*p) for p in j) - min(tanah(*p) for p in j)) for b, j in jalur.items()}
     baris_jalur = sorted({round(f["z"] / 38) for f in foto if f["pitch"] < -85})
     md = ["# Angka yang akan tampil di video", "", "| Angka | Nilai | Sumber | Cek ulang |", "|---|---|---|---|",
-          "| Produksi durian Kedungbanteng 2024 | 8.789 kuintal | CD-1 (BPS) | dari dokumen |",
+          "| Produksi durian Kedungbanteng 2025 | 8.789 kuintal | BPS Kab. Banyumas | dicek di situs BPS |",
           f"| Elevasi desa | 246-2.193 mdpl | CD-1 | DEM repo: {z.min():.0f}-{z.max():.0f} (seluruh kotak DEM) |",
           "| Alternatif 1, Blok 8 | sampai 194 m di atas tanah (SIMULASI) | CD-3 Tabel 5 | "
           f"dihitung ulang: {sim['08'][1]:.0f} m |",

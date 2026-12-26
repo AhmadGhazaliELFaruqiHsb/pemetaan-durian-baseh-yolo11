@@ -38,7 +38,7 @@ DATA (jangan mengarang)
   data/raw/20261107/rekaman_avata_crop.mp4.
 
 ANGKA YANG BOLEH TAMPIL
-CD-1  8.789 kuintal durian, Kecamatan Kedungbanteng, 2024 (tulis "Sumber: BPS")
+CD-1  8.789 kuintal durian, Kecamatan Kedungbanteng, 2025 (tulis "Sumber: BPS")
 CD-1  desa memanjang sekitar 12 km, 246 sampai 2.193 mdpl
 CD-3  Alternatif 1, satu ketinggian: 80-194 m di atas tanah pada Blok 5-10
       (SIMULASI), melewati batas 120 m di lima dari enam blok
@@ -95,7 +95,7 @@ BAB 1. MASALAH
         Teks kecil: "Dibangun dari kode dan data peta asli".
         N: "Ini Desa Baseh, di lereng selatan Gunung Slamet."
 7-14    Melintas rendah di atas atap rumah dan kebun. Angka 8.789 kuintal muncul.
-        N: "Tahun 2024, kecamatannya menghasilkan 8.789 kuintal durian."
+        N: "Tahun 2025, kecamatannya menghasilkan 8.789 kuintal durian."
 14-22   Masuk ke sela tajuk. Penanda pohon berkedip, lalu padam satu per satu.
         N: "Tapi berapa pohonnya, dan di mana letaknya? Data itu belum kami temukan."
 22-32   Naik tinggi. Seluruh desa terlihat memanjang ke arah gunung.
