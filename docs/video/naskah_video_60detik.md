@@ -1,7 +1,9 @@
 # Naskah video 60 detik: tebak jumlah pohon durian Baseh
 
-Status: menunggu persetujuan. Suara dan video belum dibuat.
-Format usulan: potret 9:16, 1080 x 1920, ±60 detik, di bawah 30 MB.
+Status: disetujui 27 Desember 2026 dan videonya sudah dibuat (`outputs/video/baseh_60detik.mp4`, tidak ikut ke GitHub). Suara: Ardi (edge-tts, id-ID-ArdiNeural).
+Format: potret 9:16, 1080 x 1920, 59,7 detik, di bawah 30 MB.
+
+Teks layar akhir lebih pendek daripada tabel di bawah, dan waktunya mengikuti `video/baseh_3d/suara60.py`.
 
 ## Naskah per adegan
 

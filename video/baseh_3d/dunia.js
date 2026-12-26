@@ -138,7 +138,7 @@ function buatTerrain(scene) {
   for (let a = 0; a < P.nz - 1; a += L) { const n = Math.min(L, P.nz - 1 - a) + 1; const o = new T3.Mesh(petak(P.nx, n, (i, j) => [P.x0 + i * P.s, TH[(a + j) * P.nx + i], P.z0 + (a + j) * P.s]), m); o.receiveShadow = true; scene.add(o); }
   // latar: gunung di sekeliling
   const G = D.terrain.latar, n = 300, x0 = G.x0 + 10, z0 = G.z0 + 10, dx = (G.dx * (G.nx - 1) - 20) / (n - 1), dz = (G.dz * (G.nz - 1) - 20) / (n - 1);
-  const lm = berkabut(new T3.MeshLambertMaterial({ color: 0xffffff }), (s) => { s.fragmentShader = s.fragmentShader.replace('void main() {', DERAU_GLSL + '\nvoid main() {/*latar*/').replace('#include <map_fragment>', ' float q=dN(vKabutW.xz*.004)*.5+dN(vKabutW.xz*.02)*.3+dN(vKabutW.xz*.11)*.2; diffuseColor.rgb=mix(vec3(.030,.044,.018),vec3(.085,.105,.042),q);'); });
+  const lm = berkabut(new T3.MeshLambertMaterial({ color: 0xffffff }), (s) => { s.fragmentShader = s.fragmentShader.replace('void main() {', DERAU_GLSL + '\nvoid main() {/*latar*/').replace('#include <map_fragment>', ' float q=dN(vKabutW.xz*.004)*.5+dN(vKabutW.xz*.02)*.3+dN(vKabutW.xz*.11)*.2; diffuseColor.rgb=mix(vec3(.026,.050,.016),vec3(.066,.112,.034),q);'); });
   const lg = petak(n, n, (i, j) => { const x = x0 + i * dx, z = z0 + j * dz; const dalam = Math.min(x - P.x0, P.x1 - x, z - P.z0, P.z1 - z); return [x, bikubik(G, x, z) + 9 * (fbm(x / 170, z / 170) - .5) * halus(0, 400, -dalam) - 1.5 - (dalam > 0 ? 40 : 0), z]; },
     (i, j) => { const x = x0 + (i + .5) * dx, z = z0 + (j + .5) * dz; return !(x > P.x0 + 110 && x < P.x1 - 110 && z > P.z0 + 110 && z < P.z1 - 110); });
   scene.add(new T3.Mesh(lg, lm));
@@ -155,7 +155,7 @@ function buatAirJalan(scene) {
       float f=.05+.95*pow(1.-max(dot(-v,n),0.),4.); vec3 c=mix(vec3(.040,.062,.046),warnaLangit(r)*.8,f*.8+.10);
       c+=vec3(.5)*smoothstep(1.2,1.42,h)*.22; gl_FragColor=vec4(pakaiKabut(c,w,cameraPosition),1.);}` });
   scene.add(new T3.Mesh(pita(SUNGAI, 19, (x, z, p) => p[2] + .35), air));
-  const aspal = berkabut(new T3.MeshLambertMaterial({ color: warna('#77756f'), side: T3.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+  const aspal = berkabut(new T3.MeshLambertMaterial({ color: warna('#857a68'), side: T3.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), (s) => { s.fragmentShader = s.fragmentShader.replace('void main() {', DERAU_GLSL + '\nvoid main() {/*aspal*/').replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb*=.66+.28*dN(vKabutW.xz*.8)+.34*dN(vKabutW.xz*5.3+3.)*(.5+.5*dN(vKabutW.xz*13.));'); });
   const beton = berkabut(new T3.MeshLambertMaterial({ color: warna('#a09a8c'), side: T3.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
   for (const j of D.osm.jalan) { const p = rapatkan(j.p, 5).filter((a) => a[0] > P.x0 + 10 && a[0] < P.x1 - 10 && a[1] > P.z0 && a[1] < P.z1 - 10); if (p.length < 2) continue; const m = new T3.Mesh(pita(p, lebarJalan(j.k), (x, z, c) => Math.max(tinggi(x, z), tinggi(c[0], c[1])) + .28), /tertiary|secondary|unclass/.test(j.k) ? aspal : beton); m.receiveShadow = true; scene.add(m); }
 }
@@ -229,6 +229,7 @@ function buatPohon(scene, lintasan = []) { // lintasan kamera rendah harus bebas
       let k = c < .60 ? 0 : c < .80 ? 1 : c < .91 ? 2 : 3; if (luar || s > 10) k = c < .75 ? 0 : 1; else if (rumah) k = c < .22 ? 0 : c < .30 ? 1 : c < .44 ? 2 : 3;
       const t = [camp(13, 25, hash2(i + 7, j)), camp(15, 27, hash2(i + 7, j)), camp(13, 21, hash2(i + 7, j)), camp(4.2, 6.2, hash2(i + 7, j))][k] * (luar || s > 10 ? 1.25 : 1) * (rumah && k < 2 ? .62 : 1); const h0 = tinggi(px, pz); if (!luar && lintasan.some((q) => Math.abs(q[0] - px) < 24 && Math.abs(q[2] - pz) < 24 && Math.hypot(q[0] - px, q[2] - pz) < 9 + t * .45 && h0 + t > q[1] - 9)) continue; daftar[k].push([px, h0 - .4, pz, t, a * 6.283, b]); } };
   tabur(P.x0, P.x1, -3600, P.z1, 7.6, false); tabur(P.x0, P.x1, P.z0, -3600, 17, false); tabur(-4700, 4700, -8200, 4700, 23, true);
+  HUTAN.semua = daftar; HUTAN.tekstur = td;
   const M = new T3.Matrix4(), Q = new T3.Quaternion(), Y = new T3.Vector3(0, 1, 0), wr = new T3.Color(); let total = 0;
   JENIS.forEach((J, k) => {
     const L = daftar[k], W = J.w.map(warna); total += L.length; const warnai = (o, i, a) => { wr.copy(W[Math.floor(a[5] * W.length * .999)]).multiplyScalar(.78 + .5 * hash2(Math.round(a[0]), Math.round(a[2]))); if (k < 2 && hash2(Math.round(a[2]), 9) > .965) wr.lerp(warna('#8f7a3a'), .45); o.setColorAt(i, wr); };

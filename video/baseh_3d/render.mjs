@@ -16,7 +16,7 @@ const ROOT = path.resolve(HERE, '../..');
 const W = +arg('w', 1920), H = +arg('h', 1080), FPS = +arg('fps', 30), SUB = +arg('sub', 1);
 const GAMBAR = arg('gambar', null), OUT = path.resolve(arg('out', 'outputs/video/hasil.mp4'));
 const DARI = +arg('dari', 0), SAMPAI = +arg('sampai', 10), AUDIO = arg('audio', null);
-const EKSTRA = arg('q', '');
+const EKSTRA = arg('q', ''), HAL = arg('hal', 'film.html');
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.jpg': 'image/jpeg' };
 const BOLEH = [HERE, path.join(ROOT, 'outputs', 'video', 'data')];
@@ -27,7 +27,7 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(full).pipe(res);
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const url = `http://127.0.0.1:${server.address().port}/video/baseh_3d/film.html?w=${W}&h=${H}&sub=${SUB}&fps=${FPS}&${EKSTRA}`;
+const url = `http://127.0.0.1:${server.address().port}/video/baseh_3d/${HAL}?w=${W}&h=${H}&sub=${SUB}&fps=${FPS}&${EKSTRA}`;
 
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'baseh3d-'));
 const chrome = spawn(process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', [
@@ -81,7 +81,7 @@ try {
     fs.mkdirSync(path.dirname(OUT), { recursive: true });
     const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', String(FPS), '-i', '-',
       ...(AUDIO ? ['-i', AUDIO, '-c:a', 'aac', '-b:a', '192k', '-shortest'] : []),
-      '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', OUT], { stdio: ['pipe', 'inherit', 'inherit'] });
+      '-c:v', 'libx264', '-crf', arg('crf', '17'), '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', OUT], { stdio: ['pipe', 'inherit', 'inherit'] });
     const n = Math.round((SAMPAI - DARI) * FPS); const a = Date.now();
     for (let i = 0; i < n; i++) {
       const b = await potret(DARI + i / FPS, 'jpeg');
