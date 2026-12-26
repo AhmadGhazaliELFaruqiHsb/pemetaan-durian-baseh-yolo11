@@ -62,6 +62,7 @@ try {
   await kirim('Page.navigate', { url });
   const t0 = Date.now();
   while (!(await jalankan('window.SIAP===true').catch(() => false))) {
+    if (await jalankan('window.GAGAL===true').catch(() => false)) throw new Error('Halaman galat saat disiapkan');
     if (Date.now() - t0 > 180000) throw new Error('Halaman tidak siap dalam 180 detik');
     await new Promise((r) => setTimeout(r, 300));
   }

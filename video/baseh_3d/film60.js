@@ -5,7 +5,6 @@ const Qs = new URLSearchParams(location.search), LW = +Qs.get('w') || 1080, LH =
 let R, KAM, PASCA, SC, SL, ST, SB, SURYA, F, K, W, DUR; // SC dunia, SL lereng, ST timbangan, SB kebun dari atas
 let DRN, ORANG, GRS, OR, KOTAK;
 const kalimat = (id) => F.kalimat.find((q) => q.id === id);
-const E3 = (u) => { u = jepit(u); return u * u * (3 - 2 * u); }, E5 = (u) => { u = jepit(u); return u * u * u * (u * (6 * u - 15) + 10); };
 
 /* ---------- adegan: [id, mulai, scene, kamera(t)] ---------- */
 let ADEGAN;
@@ -28,7 +27,6 @@ function siapkanAdegan() {
   const lihatG = (t) => { const u = t - K.s7b, z = 6 - u * 2.6, h = camp(122, 84, E3((u + .3) / 1.5)); return { pos: [4 - u * .6, h, z], ke: [4 - u * .6, 0, z - 5], fov: 52, guling: 0, atas: true }; };
   ADEGAN = [['A', -1, SC, lihatA], ['B', K.s2, ST, lihatB], ['C', K.s3, SC, lihatC], ['D', K.s4, SL, lihatD], ['G', K.s7b + .1, SB, lihatG], ['H', K.s8, SC, (t) => lihatA(t - DUR)]];
 }
-function pasang(v) { KAM.fov = v.fov; KAM.near = v.pos[1] > 1200 ? 20 : .6; KAM.far = 60000; KAM.updateProjectionMatrix(); KAM.up.set(Math.sin(v.guling), Math.cos(v.guling), 0); if (v.atas) KAM.up.set(0, 0, -1); KAM.position.set(...v.pos); KAM.lookAt(...v.ke); KAM.updateMatrixWorld(); KAM.matrixWorldInverse.copy(KAM.matrixWorld).invert(); }
 
 /* ---------- drone di potongan lereng ---------- */
 const yDatar = LERENG.Y, yIkut = (x) => profil(x) + 90;
@@ -44,15 +42,6 @@ function gerakLereng(t) {
 function pilihJalan() { let b = null; for (const j of D.osm.jalan) { const p = rapatkan(j.p, 3); for (let i = 0; i + 14 < p.length; i += 4) { const a = p[i], c = p[i + 14], l = Math.hypot(c[0] - a[0], c[1] - a[1]); if (a[1] > 1300 || a[1] < -900 || Math.abs(a[0]) > 700) continue; const utara = Math.abs(a[1] - c[1]) / 42, dekat = topeng(a[0] + 14, a[1])[2] + topeng(a[0] - 14, a[1])[2] + topeng(a[0], a[1] - 30)[2], n = utara * 2 + (/tertiary|unclass/.test(j.k) ? .3 : 0) - dekat / 700; if (l > 40 && (!b || n > b.n)) b = { n, a: a[1] > c[1] ? a : c, c: a[1] > c[1] ? c : a }; } } return b; }
 function siapkanOrang() { const j = OR = pilihJalan(), o = ORANG = buatOrang(); const l = Math.hypot(j.c[0] - j.a[0], j.c[1] - j.a[1]); j.ux = (j.c[0] - j.a[0]) / l; j.uz = (j.c[1] - j.a[1]) / l; SC.add(o); gerakOrang(K.s3); }
 function gerakOrang(t) { const s = 2 + (t - K.s3) * 1.35, x = OR.a[0] + OR.ux * s, z = OR.a[1] + OR.uz * s; ORANG.position.set(x, tinggi(x, z) + .36, z); ORANG.rotation.y = Math.atan2(-OR.ux, -OR.uz); langkahkan(ORANG, (t - K.s3 - .30) * Math.PI / .30 / 1 * .5 + 0); }
-function buatGarisDesa() { // sumbu desa: titik tengah batas pada tiap lintang
-  const b = D.misi.batas, P = []; for (let z = 1300; z >= -10990; z -= 60) { const X = []; for (let i = 0; i < b.length; i++) { const [ax, az] = b[i], [bx, bz] = b[(i + 1) % b.length]; if ((az > z) !== (bz > z)) X.push(ax + (bx - ax) * (z - az) / (bz - az)); } if (X.length > 1) P.push([(Math.min(...X) + Math.max(...X)) / 2, z]); }
-  const buat = (p, w, warnaG, op) => { const g = pita(p, w, (x, z) => tinggi(x, z) + 60), m = new T3.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, side: T3.DoubleSide, uniforms: { u: { value: 0 }, w: { value: warnaG }, o: { value: op }, p: { value: g.userData.panjang } }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 v;uniform float u,o,p;uniform vec3 w;void main(){if(v.x>u*p)discard;float t=smoothstep(0.,.3,v.y)*smoothstep(1.,.7,v.y);gl_FragColor=vec4(w,o*t);}' }); const q = new T3.Mesh(g, m); q.renderOrder = 20; q.frustumCulled = false; SC.add(q); return q; };
-  const sumbu = haluskanGaris(P, 6), tutup = [...rapatkan(b, 40), b[0]]; GRS = { sumbu, inti: buat(rapatkan(sumbu, 40), 95, new T3.Color(2.1, 1.25, .12), 1), tepi: buat(tutup, 70, new T3.Color(.95, 1.0, .85), .75) };
-}
-
-/* ---------- bayangan dunia ---------- */
-const ARAH_BAYANG = V3(.80, .42, .34).normalize();
-function bayangDunia(v) { const [x, , z] = v.pos, dx = v.ke[0] - x, dz = v.ke[2] - z, l = Math.hypot(dx, dz) || 1, jl = v.atas ? 0 : jepit(l * .62, v.pos[1] - tinggi(x, z) < 20 ? 12 : 200, 900), S = v.atas ? 130 : jepit(jl * 1.25, 60, 1500), c = [x + dx / l * jl, z + dz / l * jl]; SURYA.target.position.set(c[0], tinggi(c[0], c[1]), c[1]); SURYA.position.copy(SURYA.target.position).addScaledVector(ARAH_BAYANG, 2600); SURYA.target.updateMatrixWorld(); const q = SURYA.shadow.camera; q.left = q.bottom = -S; q.right = q.top = S; q.near = 200; q.far = 5200; q.updateProjectionMatrix(); SURYA.shadow.normalBias = jepit(S / 900, .06, 1.2); }
 
 /* ---------- gambar satu frame ---------- */
 const beratSebelum = 878.9;
@@ -128,7 +117,7 @@ function hudLereng(k, t) {
   R = new T3.WebGLRenderer({ canvas: document.getElementById('layar'), antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); R.setPixelRatio(1); R.setSize(LW, LH); R.outputEncoding = T3.LinearEncoding; R.shadowMap.enabled = true; R.shadowMap.type = T3.PCFSoftShadowMap; R.shadowMap.autoUpdate = false; KAM = new T3.PerspectiveCamera(50, LW / LH, 1, 60000);
   SC = new T3.Scene(); SL = new T3.Scene(); ST = new T3.Scene(); SC.fog = new T3.Fog(0xffffff, 1, 1e5); siapkanTinggi(); siapkanProfil(); buatLangit(SC); buatTerrain(SC); buatAirJalan(SC); siapkanOrang(); siapkanAdegan();
   const lin = []; for (const [id, , , kam] of ADEGAN) { if (id === 'A') for (let t = -7; t < 7; t += .1) lin.push(kam(t).pos); if (id === 'C') for (let t = K.s3 - .3; t < K.t12 + .5; t += .02) { const v = kam(t); if (v.pos[1] - tinggi(v.pos[0], v.pos[2]) < 60) { lin.push(v.pos); for (const f of [.3, .6, .9]) lin.push(v.pos.map((q, i) => camp(q, v.ke[i], f))); } } }
-  buatRumah(SC); const np = buatPohon(SC, lin); buatGarisDesa(); SURYA = new T3.DirectionalLight(new T3.Color(1, .78, .52), 3.5); SURYA.castShadow = true; SURYA.shadow.mapSize.set(4096, 4096); SURYA.shadow.bias = -.0006; SC.add(SURYA, SURYA.target, new T3.HemisphereLight(new T3.Color(.50, .64, .82), new T3.Color(.20, .19, .12), 1.0));
+  buatRumah(SC); const np = buatPohon(SC, lin); buatGarisDesa(); pasangSurya();
   latarStudio(SL, '#0a2423', '#3a7664', '#071513'); lampuStudio(SL, V3(-5, 8, 6), 215, 700, '#ffe6bd', 3.0); SL.add(new T3.HemisphereLight(warna('#a6d4c8'), warna('#3a2c1a'), 1.0)); buatLereng(SL); DRN = buatDrone(); SL.add(DRN);
   buatTimbangan(ST); SB = new T3.Scene(); buatKebun(SB); ADEGAN.find((a) => a[0] === 'G')[2] = SB; simulasiDurian(K.s2 + .35, K.t880 + .5, K.s3 + .3); PASCA = buatPasca(); siapkanHud(); siapkanSubtitel(F.kalimat);
   window.INFO = `${np} pohon, jalan ${OR.a.map(Math.round)}, lepas landas x ${LERENG.xLepas}; jarak Blok 5 ${(144 - LERENG.p5(LERENG.xTinggi5)).toFixed(1)} sampai ${(144 - LERENG.p5(LERENG.xRendah5)).toFixed(1)}, Blok 8 ${(144 - LERENG.p8(LERENG.xTinggi8)).toFixed(1)} sampai ${(144 - LERENG.p8(LERENG.xRendah8)).toFixed(1)}`; window.SIAP = true;
