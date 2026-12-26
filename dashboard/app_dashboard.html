@@ -294,6 +294,19 @@ input::placeholder { color: var(--placeholder); }
 .baris-tiga { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
 .baris-dua { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 
+/* Rekap per blok dan kebun */
+.rekap-daftar { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.rekap-daftar button {
+  display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit;
+  text-align: left; cursor: pointer; font: inherit;
+}
+.rekap-daftar button:hover b { text-decoration: underline; }
+.rekap-baris { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.rekap-batang { height: 8px; margin: 3px 0; border-radius: 4px; background: var(--tinta-3); overflow: hidden; }
+.rekap-batang i { display: block; height: 100%; border-radius: 4px; background: var(--durian); }
+.rekap-daftar small { color: var(--redup); font-size: 12.5px; }
+a.tombol[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+
 /* ---------- Area Utama Kanan (Peta atau Stage Deteksi) ---------- */
 .utama {
   flex: 1; min-width: 0; position: relative; background: var(--peta-latar);
@@ -528,6 +541,7 @@ input::placeholder { color: var(--placeholder); }
         <div class="tab-daftar" role="tablist">
           <button role="tab" id="ptab-peta" aria-selected="true" onclick="setPetaTab('peta')">Peta</button>
           <button role="tab" id="ptab-blok" aria-selected="false" onclick="setPetaTab('blok')">Blok (22)</button>
+          <button role="tab" id="ptab-rekap" aria-selected="false" onclick="setPetaTab('rekap')">Rekap</button>
           <button role="tab" id="ptab-foto" aria-selected="false" onclick="setPetaTab('foto')">Titik Foto</button>
         </div>
 
@@ -559,6 +573,13 @@ input::placeholder { color: var(--placeholder); }
               <legend>Lapisan lain</legend>
               <label class="centang"><input type="checkbox" id="lap-batas" checked><i class="sw sw-garis"></i>Batas Desa Baseh</label>
               <label class="centang"><input type="checkbox" id="lap-pohon" checked><i class="sw" style="background:#F2B705"></i>Titik pohon hasil blok (<span id="lbl-npohon">0</span>)</label>
+              <label class="centang"><input type="checkbox" id="lap-ortho" checked><i class="sw" style="border-radius:2px;background:#2E9E4F"></i>Orthomosaic drone (<span id="lbl-northo">0</span>)</label>
+              <div class="bidang" id="wrap-opasitas" style="margin:0 0 4px 26px" hidden>
+                <label for="ortho-opasitas">Kejelasan orthomosaic <span class="mono" id="lbl-opasitas">100%</span></label>
+                <input type="range" id="ortho-opasitas" min="10" max="100" step="5" value="100">
+              </div>
+              <p class="peringatan" id="ortho-galat" style="margin:0 0 6px" hidden></p>
+              <label class="centang"><input type="checkbox" id="lap-kebun" checked><i class="sw" style="border-radius:2px;background:none;border:2px solid #2F80ED"></i>Batas kebun (<span id="lbl-nkebun">0</span>)</label>
               <label class="centang"><input type="checkbox" id="lap-kmz"><i class="sw" style="background:#0EA5E9"></i>Jalur misi &amp; lepas landas (KMZ)</label>
               <label class="centang"><input type="checkbox" id="lap-foto" checked><i class="sw" style="background:#8A94A0"></i>Titik foto upload (GPS)</label>
               <label class="centang" id="wrap-contoh" hidden><input type="checkbox" id="lap-contoh"><i class="sw sw-garis"></i>Contoh hasil blok (data sintetis)</label>
@@ -580,6 +601,11 @@ input::placeholder { color: var(--placeholder); }
                 <a class="tombol tombol-kecil" id="exp-kml" href="/api/export?format=kml&sumber=fusi">KML</a>
                 <a class="tombol tombol-kecil" id="exp-csv" href="/api/export?format=csv&sumber=fusi">CSV</a>
               </div>
+              <div class="baris-dua" style="margin-top:5px">
+                <a class="tombol tombol-kecil" id="exp-xlsx" aria-disabled="true">Rekap Excel (XLSX)</a>
+                <a class="tombol tombol-kecil" id="exp-pdf" aria-disabled="true">Peta cetak (PDF A4)</a>
+              </div>
+              <p class="bantu" id="ket-ekspor" style="margin:6px 0 0"></p>
             </fieldset>
 
             <section class="alat">
@@ -611,6 +637,29 @@ input::placeholder { color: var(--placeholder); }
             <ul id="daftar-blok" class="daftar-item"></ul>
           </div>
 
+          <!-- Sub-tab Rekap -->
+          <div id="ppane-rekap" hidden>
+            <div class="ringkas">
+              <p class="angka-besar" id="rk-total">0<small>pohon durian</small></p>
+              <p class="angka-ket" id="rk-ket"></p>
+              <dl class="tiga">
+                <div><dt>Blok selesai</dt><dd id="rk-nblok">0</dd></div>
+                <div><dt>Perlu dicek</dt><dd id="rk-kandidat">0</dd></div>
+                <div><dt>Galat kebun</dt><dd id="rk-mape">–</dd></div>
+              </dl>
+            </div>
+            <p class="peringatan" id="rk-contoh" hidden>Rekap ini berisi <b>data sintetis</b>, bukan hasil survei.</p>
+            <section class="kelompok">
+              <h2 class="judul-kecil">Per blok</h2>
+              <ul class="rekap-daftar" id="rk-blok"></ul>
+            </section>
+            <section class="kelompok">
+              <h2 class="judul-kecil">Per kebun</h2>
+              <ul class="rekap-daftar" id="rk-kebun"></ul>
+            </section>
+            <p class="bantu" style="margin-top:16px">Jumlah adalah pohon yang tampak dari udara. Pohon yang tertutup penuh tajuk lain tidak terhitung.</p>
+          </div>
+
           <!-- Sub-tab Titik Foto -->
           <div id="ppane-foto" hidden>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -626,6 +675,7 @@ input::placeholder { color: var(--placeholder); }
       <!-- ===== PANEL: DETEKSI (LIVE / FOTO / VIDEO) ===== -->
       <div id="side-deteksi" style="display:flex;flex-direction:column;flex:1;min-height:0" hidden>
         <div class="sisi-isi">
+          <p class="peringatan-merah" id="det-galat" style="margin:0 0 14px" hidden></p>
           <div class="ringkas">
             <p class="angka-besar" id="det-angka">0</p>
             <p class="angka-ket" id="det-ket">pohon durian terdeteksi</p>
@@ -907,6 +957,10 @@ const S = {
   gBlok: null,
   gKmz: null,
   gPohonBlok: null,
+  gOrtho: null,
+  gKebun: null,
+  rekap: null,
+  kebun: [],
   gDurian: null,
   gBukan: null,
   gRadius: null,
@@ -989,7 +1043,7 @@ function muatAerial(paksa) {
 }
 
 function setPetaTab(tab) {
-  ["peta", "blok", "foto"].forEach(t => {
+  ["peta", "blok", "rekap", "foto"].forEach(t => {
     $("ptab-" + t).setAttribute("aria-selected", t === tab);
     $("ppane-" + t).hidden = t !== tab;
   });
@@ -1048,7 +1102,10 @@ async function initMap() {
   L.control.scale({ metric: true, imperial: false, position: "bottomright" }).addTo(map);
   S.map = map;
   S.baseGroup = L.layerGroup().addTo(map);
+  map.createPane("ortho").style.zIndex = 250;   // di atas peta dasar, di bawah garis blok dan titik
+  S.gOrtho = L.layerGroup().addTo(map);
   S.gBatas = L.layerGroup().addTo(map);
+  S.gKebun = L.layerGroup().addTo(map);
   S.gBlok = L.layerGroup().addTo(map);
   S.gKmz = L.layerGroup();
   S.gPohonBlok = L.layerGroup().addTo(map);
@@ -1130,7 +1187,7 @@ async function initMap() {
   (md.photo_markers || []).forEach(p => tambahMarkerFoto(p, false));
   updateRingkasanFotoPeta();
   $("wrap-contoh").hidden = !md.ada_contoh;
-  terapkanHasilBlok(md.hasil_blok || { blok: [], titik: { fusi: [], yolo: [], kandidat: [] } });
+  terapkanHasilBlok(md);
 
   map.on("mousemove", e => {
     $("coord-peta").textContent = `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
@@ -1148,10 +1205,19 @@ async function initMap() {
     e.target.checked ? S.gKmz.addTo(map) : map.removeLayer(S.gKmz);
   };
   $("lap-pohon").onchange = e => e.target.checked ? S.gPohonBlok.addTo(map) : map.removeLayer(S.gPohonBlok);
+  $("lap-ortho").onchange = e => {
+    e.target.checked ? S.gOrtho.addTo(map) : map.removeLayer(S.gOrtho);
+    gambarOrtho();
+  };
+  $("lap-kebun").onchange = e => e.target.checked ? S.gKebun.addTo(map) : map.removeLayer(S.gKebun);
+  $("ortho-opasitas").oninput = e => {
+    $("lbl-opasitas").textContent = e.target.value + "%";
+    S.gOrtho.eachLayer(l => l.setOpacity(e.target.value / 100));
+  };
   $("lap-contoh").onchange = async e => {
     S.tampilContoh = e.target.checked;
     const d2 = await (await fetch("/api/map-data?contoh=" + (S.tampilContoh ? "1" : "0"))).json();
-    terapkanHasilBlok(d2.hasil_blok || { blok: [], titik: { fusi: [], yolo: [], kandidat: [] } }, true);
+    terapkanHasilBlok(d2, true);
   };
   $("lap-foto").onchange = e => {
     S.chip.durian = S.chip.bukan = e.target.checked;
@@ -1162,14 +1228,95 @@ async function initMap() {
   };
 }
 
-function terapkanHasilBlok(hb, zoom = false) {
+function terapkanHasilBlok(md, zoom = false) {
+  const hb = md.hasil_blok || { blok: [], titik: { fusi: [], yolo: [], kandidat: [] } };
   S.hasilBlok = hb;
+  S.rekap = md.rekap || null;
+  S.kebun = md.kebun || [];
+  S.gKebun.clearLayers();
+  S.kebun.forEach(k => {
+    k._poly = L.polygon(k.rings.map(r => [r]), { color: "#2F80ED", weight: 2, fillOpacity: .05 })
+      .bindTooltip(esc(k.nama)).addTo(S.gKebun);
+  });
+  $("lbl-nkebun").textContent = S.kebun.length;
   const nFusi = (hb.titik.fusi || []).length;
   const nYolo = (hb.titik.yolo || []).length;
   const adaHasil = nFusi > 0 || nYolo > 0;
   $("grup-metode-peta").hidden = !adaHasil;
-  if (!nFusi && nYolo) S.metodePeta = "yolo";
+  if (!nFusi && nYolo) setMetodePeta("yolo");
   gambarTitikBlok(zoom);
+}
+
+function esc(t) {
+  return String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* Hasil blok ikut pilihan blok; hasil yang bukan blok misi (mis. contoh) selalu tampil */
+function blokTampil(nama) {
+  const k = kunciBlok(nama);
+  return !S.blokLayers.has(k) || S.blokTerpilih.has(k);
+}
+
+function gambarOrtho() {
+  if (!S.gOrtho) return;
+  const semua = S.hasilBlok.blok.filter(b => b.ortho && b.ortho.url);
+  const tampil = semua.filter(b => blokTampil(b.nama));
+  const nyala = $("lap-ortho").checked;
+  // gambar yang sudah dimuat dipertahankan supaya tidak berkedip atau diunduh ulang
+  const perlu = new Set(nyala ? tampil.map(b => b.ortho.url) : []);
+  const ada = new Set();
+  S.gOrtho.eachLayer(l => { if (perlu.has(l._url)) ada.add(l._url); else S.gOrtho.removeLayer(l); });
+  if (nyala) tampil.filter(b => !ada.has(b.ortho.url)).forEach(b => {
+    L.imageOverlay(b.ortho.url, b.ortho.bounds, { pane: "ortho", opacity: $("ortho-opasitas").value / 100, alt: `Orthomosaic ${b.nama}` })
+      .on("error", () => tampilGalatOrtho([`${b.nama}: gambar gagal dimuat`]))
+      .addTo(S.gOrtho);
+  });
+  $("lbl-northo").textContent = tampil.length === semua.length ? String(semua.length) : `${tampil.length} dari ${semua.length}`;
+  $("wrap-opasitas").hidden = !(nyala && tampil.length);
+  tampilGalatOrtho(S.hasilBlok.blok.filter(b => b.ortho && b.ortho.galat).map(b => `${b.nama}: ${b.ortho.galat}`));
+}
+function tampilGalatOrtho(daftar) {
+  $("ortho-galat").hidden = !daftar.length;
+  $("ortho-galat").textContent = daftar.length ? "Orthomosaic tidak tampil. " + daftar.join("; ") : "";
+}
+
+function renderRekap() {
+  const r = S.rekap && S.rekap[S.metodePeta];
+  if (!r) return;
+  const ada = r.blok.length > 0;
+  $("rk-total").innerHTML = `${r.total}<small>pohon durian</small>`;
+  $("rk-ket").textContent = ada ? `Metode ${r.metode === "fusi" ? "Fusi + CHM" : "YOLO saja"}, dari semua blok yang sudah diproses.` : "Belum ada blok yang diproses.";
+  $("rk-nblok").textContent = `${r.blok.filter(b => S.blokLayers.has(kunciBlok(b.nama))).length} / ${S.blokData.length}`;
+  $("rk-kandidat").textContent = r.blok.reduce((n, b) => n + b.kandidat, 0);
+  $("rk-mape").textContent = r.mape_pct == null ? "–" : r.mape_pct + "%";
+  $("rk-contoh").hidden = !r.contoh;
+  const baris = (d, i, jenis, maks, ket) => `
+    <li><button type="button" onclick="zoomRekap('${jenis}', ${i})">
+      <span class="rekap-baris"><b>${esc(d.nama)}</b><span class="mono">${d.jumlah}</span></span>
+      <span class="rekap-batang" style="display:block"><i style="width:${maks ? d.jumlah / maks * 100 : 0}%"></i></span>
+      <small>${ket.filter(Boolean).join(" · ")}</small>
+    </button></li>`;
+  const mB = Math.max(0, ...r.blok.map(b => b.jumlah)), mK = Math.max(0, ...r.kebun.map(k => k.jumlah));
+  $("rk-blok").innerHTML = r.blok.map((b, i) => baris(b, i, "blok", mB, [
+    b.luas_ha != null && `${b.luas_ha} ha`, b.kerapatan_per_ha != null && `${b.kerapatan_per_ha} pohon/ha`,
+    b.tinggi_rata_m != null && `tinggi rata-rata ${b.tinggi_rata_m} m`, b.kandidat && `${b.kandidat} perlu dicek`, b.contoh && "contoh"
+  ])).join("") || `<li class="bantu">Proses satu blok dengan <span class="mono">proses_blok.py</span>, lalu muat ulang halaman ini.</li>`;
+  $("rk-kebun").innerHTML = r.kebun.map((k, i) => baris(k, i, "kebun", mK, [
+    `${k.luas_ha} ha`, k.kerapatan_per_ha != null && `${k.kerapatan_per_ha} pohon/ha`,
+    k.cacah != null ? `cacah lapangan ${k.cacah}` : "belum dicacah", k.galat_pct != null && `galat ${k.galat_pct}%`, k.contoh && "contoh"
+  ])).join("") || `<li class="bantu">Belum ada batas kebun. Simpan KML-nya di <span class="mono">data/lapangan/batas_kebun/</span>.</li>`;
+}
+function zoomRekap(jenis, i) {
+  const d = S.rekap[S.metodePeta][jenis][i];
+  let b = L.latLngBounds([]);
+  if (jenis === "kebun") b = S.kebun[i]._poly.getBounds();
+  else if (S.blokLayers.has(kunciBlok(d.nama))) { fokusBlok(d.nama); return; }
+  else {
+    const o = S.hasilBlok.blok[i].ortho;
+    if (o && o.bounds) b.extend(o.bounds);
+    S.hasilBlok.titik[S.metodePeta].filter(p => p.blok === d.nama).forEach(p => b.extend([p.lat, p.lon]));
+  }
+  if (b.isValid()) S.map.fitBounds(b, { padding: [40, 40], maxZoom: 19 });
 }
 
 function setMetodePeta(m) {
@@ -1192,7 +1339,7 @@ function gambarTitikBlok(zoom = false) {
     : "";
 
   const bounds = [];
-  const tampil = p => !S.blokLayers.has(kunciBlok(p.blok)) || S.blokTerpilih.has(kunciBlok(p.blok));
+  const tampil = p => blokTampil(p.blok);
   const ptsSemua = pts;
   pts = pts.filter(tampil);
   kands = kands.filter(tampil);
@@ -1220,6 +1367,8 @@ function gambarTitikBlok(zoom = false) {
   if (zoom && bounds.length) {
     S.map.fitBounds(L.latLngBounds(bounds), { padding: [50, 50], maxZoom: 18 });
   }
+  gambarOrtho();
+  renderRekap();
   updateEksporLinks();
 }
 
@@ -1230,6 +1379,15 @@ function updateEksporLinks() {
   $("exp-geo").href = `/api/export?format=geojson&sumber=${sumber}${c}`;
   $("exp-kml").href = `/api/export?format=kml&sumber=${sumber}${c}`;
   $("exp-csv").href = `/api/export?format=csv&sumber=${sumber}${c}`;
+  const adaHasil = S.hasilBlok.blok.length > 0;
+  ["xlsx", "pdf"].forEach(f => {
+    const a = $("exp-" + f);
+    a.setAttribute("aria-disabled", !adaHasil);
+    if (adaHasil) a.href = `/api/export?format=${f}&sumber=${S.metodePeta}${c}`; else a.removeAttribute("href");
+  });
+  $("ket-ekspor").textContent = adaHasil
+    ? "Unduhan berisi semua blok yang sudah diproses, bukan hanya blok yang dipilih."
+    : "Excel dan PDF aktif setelah ada blok yang diproses. GeoJSON, KML, dan CSV sekarang berisi titik foto.";
 }
 
 function toggleLayerChip(jenis) {
@@ -1477,7 +1635,9 @@ $("cam-sel").onchange = () => { $("custom-wrap").hidden = $("cam-sel").value !==
 async function init() {
   updateTombolTema();
   const d = await (await fetch("/api/info")).json();
-  $("hw-tag").textContent = `${d.device} · ${d.gpu_name.replace("NVIDIA GeForce ", "")}`;
+  $("hw-tag").textContent = d.deteksi_galat ? "Deteksi nonaktif" : `${d.device} · ${d.gpu_name.replace("NVIDIA GeForce ", "")}`;
+  $("det-galat").hidden = !d.deteksi_galat;
+  $("det-galat").textContent = d.deteksi_galat || "";
   S.models = d.models || [];
   $("model-sel").innerHTML = S.models.map(m => `<option value="${m.path}">${m.label}</option>`).join("");
   if (d.default_model) $("model-sel").value = d.default_model;

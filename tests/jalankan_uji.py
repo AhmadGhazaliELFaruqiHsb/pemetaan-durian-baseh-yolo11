@@ -290,6 +290,12 @@ def uji_dashboard(T):
     return f"HTML {len(html) / 1e3:.0f} kB: 22 blok, 16 titik fusi, 1 kandidat, tanda contoh aktif"
 
 
+def uji_rekap_dashboard(T):
+    r = subprocess.run([PY, str(ROOT / "tests/uji_rekap_dashboard.py")], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert r.returncode == 0, (r.stdout + r.stderr)[-1500:]
+    return r.stdout.strip().removeprefix("LULUS: ")
+
+
 def ds_bus():
     from ultralytics.utils import ASSETS
     return ASSETS / "bus.jpg"
@@ -299,6 +305,7 @@ UJI = [("tiling", uji_tiling, False), ("deteksi", uji_deteksi, False), ("split",
        ("cek_foto", uji_cek_foto, False), ("video_srt", uji_video_srt, False), ("gcp", uji_gcp, False),
        ("fusi", uji_fusi, False), ("evaluasi", uji_evaluasi, False), ("ketelitian", uji_ketelitian, False),
        ("rekap", uji_rekap, False), ("dashboard", uji_dashboard, False),
+       ("rekap_dashboard", uji_rekap_dashboard, False),
        ("realtime", uji_realtime, True), ("proses_blok", uji_proses_blok, True),
        ("kalibrasi", uji_kalibrasi, True)]
 

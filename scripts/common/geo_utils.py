@@ -5,8 +5,16 @@ from pathlib import Path
 
 import numpy as np
 from matplotlib.path import Path as MplPath
-from rasterio.warp import transform as reproject_points
-from rasterio.windows import Window
+
+try:
+    from rasterio.warp import transform as reproject_points
+    from rasterio.windows import Window
+except ImportError:  # DLL rasterio kadang diblokir Smart App Control; poligon, titik, dan UTM tetap bisa dipakai
+    reproject_points = Window = None
+    try:
+        from . import utm_lite
+    except ImportError:
+        import utm_lite
 
 
 def tile_offsets(length, tile, overlap):
@@ -21,6 +29,8 @@ def tile_offsets(length, tile, overlap):
 
 def iter_windows(width, height, tile, overlap):
     """Hasilkan (row, col, Window) untuk seluruh raster."""
+    if Window is None:
+        raise ImportError("rasterio tidak bisa dimuat (periksa apakah diblokir Windows), padahal dibutuhkan untuk tiling")
     for row in tile_offsets(height, tile, overlap):
         for col in tile_offsets(width, tile, overlap):
             yield row, col, Window(col, row, min(tile, width), min(tile, height))
@@ -48,6 +58,12 @@ def to_utm(lons, lats, crs=None):
     """Ubah lon/lat WGS84 ke UTM; kembalikan (x, y, crs)."""
     lons, lats = list(lons), list(lats)
     crs = crs or utm_crs(float(np.mean(lons)), float(np.mean(lats)))
+    if reproject_points is None:
+        kode = int(str(crs).split(":")[-1])
+        if not (32601 <= kode <= 32660 or 32701 <= kode <= 32760):
+            raise ImportError(f"rasterio tidak bisa dimuat, dan tanpa rasterio hanya CRS UTM WGS84 yang didukung (bukan {crs})")
+        x, y, *_ = utm_lite.to_utm(lons, lats, kode % 100, kode > 32700)
+        return x, y, crs
     x, y = reproject_points("EPSG:4326", crs, lons, lats)
     return np.array(x), np.array(y), crs
 

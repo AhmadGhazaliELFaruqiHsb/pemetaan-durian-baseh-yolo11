@@ -39,6 +39,16 @@ Atau klik ganda file launcher di folder `launchers/`:
 - `launchers\buka_dashboard.bat` (dashboard Monitoring Drone & Upload Video)
 - `launchers\buka_dashboard_demo.bat` (peta offline contoh data sintetis)
 
+### Hasil blok di dashboard
+Setiap blok yang selesai diproses `proses_blok.py` muncul otomatis di halaman Peta setelah halaman dimuat ulang:
+- **Orthomosaic drone** sebagai lapisan peta (GeoTIFF RGB/RGBA 8-bit, CRS UTM WGS84). Saat pertama dibuka, gambarnya disiapkan dulu lalu disimpan di `outputs/dashboard/cache_ortho/`.
+- **Rekap** jumlah pohon per blok dan per kebun. Pohon di tepi dua blok yang sama-sama sudah diproses dihitung sekali.
+- **Unduhan** GeoJSON, KML, CSV, rekap XLSX, dan peta cetak PDF A4 (CD-2 S-13).
+
+Batas kebun dibaca dari `data/lapangan/batas_kebun/*.kml` atau `data/lapangan/batas_kebun_semua.kml` (tidak ikut ke GitHub). Cacah lapangan dibaca dari sheet `Cacah_Kebun` di `formulir_lapangan.xlsx`: `file_batas_kebun` harus sama dengan nama berkas KML, atau `id_kebun` sama dengan nama poligonnya.
+
+Untuk mencoba tanpa data asli, centang **Contoh hasil blok (data sintetis)**. Uji otomatis: `python tests/uji_rekap_dashboard.py`.
+
 ## Cara pakai cepat
 
 ### A. Di lapangan, setiap malam

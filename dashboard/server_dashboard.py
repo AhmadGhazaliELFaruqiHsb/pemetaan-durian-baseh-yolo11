@@ -5,6 +5,8 @@ Fitur:
      atau sumber RTMP/webcam, dengan deteksi & pelacakan pohon durian secara langsung.
   2. Upload Video Manual (.mp4/.mov/.avi/.mkv) untuk mendeteksi ada/tidaknya pohon durian,
      menghasilkan video beranotasi (H.264 siap putar di browser) dan log CSV.
+  3. Peta hasil blok: titik pohon, orthomosaic, rekap per blok/kebun, serta unduhan XLSX dan PDF A4
+     (lihat rekap_dashboard.py).
 
 Tanpa dependensi web tambahan (cukup stdlib Python + OpenCV + Ultralytics + PyTorch + imageio-ffmpeg).
 
@@ -44,8 +46,14 @@ RESULT_DIR = OUT_ROOT / "hasil"
 PHOTO_HIST_FILE = OUT_ROOT / "riwayat_foto.json"
 DATASET_COLLECT_DIR = ROOT / "data" / "raw" / "kumpulan_dashboard"
 HTML_PATH = DASH_DIR / "app_dashboard.html"
+BLOK_DIR = ROOT / "data" / "lapangan" / "blok"
+BATAS_DESA = ROOT / "data" / "lapangan" / "batas_desa_baseh.kml"
+FORMULIR = ROOT / "data" / "lapangan" / "formulir_lapangan.xlsx"
+CONTOH_DIR = ROOT / "outputs" / "contoh_dashboard"
+ORTHO_CACHE = ROOT / "outputs" / "dashboard" / "cache_ortho"
 
 sys.path.insert(0, str(ROOT / "scripts" / "common"))
+sys.path.insert(0, str(DASH_DIR))
 
 # Pastikan konfigurasi Ultralytics tetap dapat ditulis jika direktori profil tidak dapat diakses
 if "YOLO_CONFIG_DIR" not in os.environ:
@@ -62,8 +70,18 @@ if "YOLO_CONFIG_DIR" not in os.environ:
 
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
-import torch  # noqa: E402
-from ultralytics import YOLO  # noqa: E402
+
+DETEKSI_GALAT: str | None = None
+try:
+    import torch  # noqa: E402
+    from ultralytics import YOLO  # noqa: E402
+except (ImportError, OSError) as exc:  # mis. DLL diblokir Smart App Control: peta dan rekap tetap harus jalan
+    torch = YOLO = None
+    DETEKSI_GALAT = ("Deteksi YOLO11 tidak tersedia karena PyTorch diblokir Windows (Smart App Control). Peta dan rekap tetap bisa dipakai."
+                     if getattr(exc, "winerror", None) == 4551 or "Application Control" in str(exc)
+                     else f"Deteksi YOLO11 tidak tersedia: PyTorch/Ultralytics gagal dimuat ({exc}).")
+
+import rekap_dashboard as rd  # noqa: E402
 
 try:
     from geo_utils import read_polygons  # noqa: E402
@@ -410,14 +428,70 @@ def muat_hasil_blok(sertakan_contoh: bool = False) -> dict[str, Any]:
         titik["kandidat"].extend(p_kand)
         blok_diproses.append({
             "nama": nama,
+            "folder": d.name,
             "tanggal": info.get("tanggal"),
             "contoh": is_contoh,
-            "n_fusi": len(p_fusi),
-            "n_yolo": len(p_yolo),
-            "n_kandidat": len(p_kand),
+            "ortho": info_ortho_blok(info, d.name),
         })
 
+    # satu pohon di tepi blok bisa terdeteksi di dua orthomosaic bertetangga
+    poligon = rd.baca_blok(BLOK_DIR)
+    diproses = {rd.kunci_blok(b["nama"]) for b in blok_diproses}
+    titik = {k: rd.buang_dobel(v, poligon, diproses) for k, v in titik.items()}
     return {"blok": blok_diproses, "titik": titik}
+
+
+def info_ortho_blok(info: dict[str, Any], folder: str) -> dict[str, Any] | None:
+    """Alamat dan batas orthomosaic satu blok untuk peta web; None bila blok memang tidak punya orthomosaic."""
+    if not info.get("ortho"):
+        return None
+    path = Path(info["ortho"])
+    if not path.is_absolute():
+        path = ROOT / path
+    try:
+        bounds = rd.info_ortho(path)["bounds"]
+        versi = path.stat().st_mtime_ns
+    except FileNotFoundError:
+        return {"galat": f"Berkas {path.name} tidak ditemukan"}
+    except (OSError, ValueError) as exc:
+        return {"galat": str(exc)}
+    return {"url": f"/api/ortho?folder={urllib.parse.quote(folder)}&v={versi}", "bounds": bounds}
+
+
+def gambar_ortho(folder: str) -> Path:
+    """Gambar web orthomosaic blok; folder harus salah satu outputs/*/ yang punya info_blok.json."""
+    for info_path in (ROOT / "outputs").glob("*/info_blok.json"):
+        if info_path.parent.name == folder:
+            info = json.loads(info_path.read_text(encoding="utf-8"))
+            if info.get("ortho"):
+                path = Path(info["ortho"])
+                return rd.ortho_web(path if path.is_absolute() else ROOT / path, ORTHO_CACHE)
+    raise FileNotFoundError(f"Orthomosaic untuk '{folder}' tidak ada")
+
+
+def muat_kebun(sertakan_contoh: bool = False) -> list[dict[str, Any]]:
+    """Batas kebun asli (data/lapangan/batas_kebun*), ditambah kebun contoh bila data sintetis ditampilkan."""
+    lap = ROOT / "data" / "lapangan"
+    kebun = rd.baca_kebun([lap / "batas_kebun", lap / "batas_kebun_semua.kml"], FORMULIR)
+    if sertakan_contoh:
+        kebun += rd.baca_kebun([CONTOH_DIR / "kebun" / "kebun_contoh.kml"], CONTOH_DIR / "formulir_contoh.xlsx", contoh=True)
+    return kebun
+
+
+def buat_dokumen(fmt: str, metode: str, sertakan_contoh: bool) -> tuple[bytes, str, str]:
+    """Unduhan rekap XLSX atau peta cetak PDF A4 dari semua blok yang sudah diproses."""
+    hb = muat_hasil_blok(sertakan_contoh=sertakan_contoh)
+    if not hb["blok"]:
+        raise ValueError("Belum ada blok yang diproses, jadi belum ada rekap yang bisa diunduh.")
+    kebun, blok = muat_kebun(sertakan_contoh), rd.baca_blok(BLOK_DIR)
+    rekap, titik = rd.hitung_rekap(hb, metode, blok, kebun), hb["titik"][metode]
+    nama = f"durian_baseh_{metode}_{datetime.now():%Y%m%d}{'_CONTOH' if rekap['contoh'] else ''}.{fmt}"
+    if fmt == "xlsx":
+        return (rd.buat_xlsx(rekap, titik, kebun),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", nama)
+    orthos = [(gambar_ortho(b["folder"]), b["ortho"]["bounds"]) for b in hb["blok"] if b["ortho"] and "url" in b["ortho"]]
+    batas = [r for _, r in read_polygons(BATAS_DESA)] if read_polygons and BATAS_DESA.exists() else []
+    return rd.buat_pdf(rekap, titik, blok, kebun, batas, orthos), "application/pdf", nama
 
 
 def buat_ekspor(fmt: str, sumber: str, photo_proc: PhotoUploadProcessor, sertakan_contoh: bool = False) -> tuple[bytes, str, str]:
@@ -633,10 +707,13 @@ class ModelCache:
         self._lock = threading.Lock()
         self._path: str | None = None
         self._model: YOLO | None = None
-        self.device = 0 if torch.cuda.is_available() else "cpu"
-        self.gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU"
+        ada_gpu = torch is not None and torch.cuda.is_available()
+        self.device = 0 if ada_gpu else "cpu"
+        self.gpu_name = torch.cuda.get_device_name(0) if ada_gpu else "CPU"
 
     def get(self, model_rel: str) -> tuple[YOLO, dict[int, str], set[int], bool]:
+        if DETEKSI_GALAT:
+            raise RuntimeError(DETEKSI_GALAT)
         p = Path(model_rel)
         if not p.is_absolute():
             p = (ROOT / p).resolve()
@@ -1192,6 +1269,7 @@ def buat_handler(
                 self._send_json({
                     "device": "GPU" if models.device != "cpu" else "CPU",
                     "gpu_name": models.gpu_name,
+                    "deteksi_galat": DETEKSI_GALAT,
                     "models": temukan_model(),
                     "default_model": default_model,
                     "stream": monitor.get_status(),
@@ -1204,11 +1282,15 @@ def buat_handler(
                 markers = [p for p in photo_proc.get_history() if p.get("gps")]
                 sertakan_contoh = qs.get("contoh", ["0"])[0] == "1"
                 hasil_blok = muat_hasil_blok(sertakan_contoh=sertakan_contoh)
+                kebun = muat_kebun(sertakan_contoh)
+                poligon = rd.baca_blok(BLOK_DIR)
                 ada_contoh = (ROOT / "outputs" / "contoh_dashboard" / "info_blok.json").exists()
                 self._send_json({
                     **map_data,
                     "photo_markers": markers,
                     "hasil_blok": hasil_blok,
+                    "rekap": {m: rd.hitung_rekap(hasil_blok, m, poligon, kebun) for m in ("fusi", "yolo")},
+                    "kebun": [{"nama": k["nama"], "rings": [[[la, lo] for lo, la in r] for r in k["rings"]]} for k in kebun],
                     "ada_contoh": ada_contoh,
                 })
                 return
@@ -1217,11 +1299,32 @@ def buat_handler(
                 fmt = qs.get("format", ["geojson"])[0].lower()
                 sumber = qs.get("sumber", ["fusi"])[0].lower()
                 sertakan_contoh = qs.get("contoh", ["0"])[0] == "1"
-                raw, ctype, fname = buat_ekspor(fmt, sumber, photo_proc, sertakan_contoh=sertakan_contoh)
+                if fmt in ("xlsx", "pdf"):
+                    try:
+                        raw, ctype, fname = buat_dokumen(fmt, "yolo" if sumber == "yolo" else "fusi", sertakan_contoh)
+                    except (OSError, ValueError) as exc:
+                        self._send_json({"error": str(exc)}, HTTPStatus.CONFLICT)
+                        return
+                else:
+                    raw, ctype, fname = buat_ekspor(fmt, sumber, photo_proc, sertakan_contoh=sertakan_contoh)
                 self.send_response(HTTPStatus.OK)
                 self.send_header("Content-Type", ctype)
                 self.send_header("Content-Disposition", f'attachment; filename="{fname}"')
                 self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+                return
+
+            if path == "/api/ortho":
+                try:
+                    raw = gambar_ortho(qs.get("folder", [""])[0]).read_bytes()
+                except (OSError, ValueError) as exc:
+                    self._send_json({"error": str(exc)}, HTTPStatus.NOT_FOUND)
+                    return
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "image/webp")
+                self.send_header("Content-Length", str(len(raw)))
+                self.send_header("Cache-Control", "private, max-age=86400")
                 self.end_headers()
                 self.wfile.write(raw)
                 return
@@ -1410,6 +1513,8 @@ def jalankan_server(host: str = "127.0.0.1", port: int = 8080, default_model: st
     print(f"  Alamat      : {url}")
     print(f"  Perangkat   : {'GPU ' + models.gpu_name if models.device != 'cpu' else 'CPU'}")
     print(f"  Model aktif : {default_model}")
+    if DETEKSI_GALAT:
+        print(f"  PERHATIAN   : {DETEKSI_GALAT}")
     print("  Tekan Ctrl+C untuk menghentikan dashboard.")
     print("=" * 64, flush=True)
 
