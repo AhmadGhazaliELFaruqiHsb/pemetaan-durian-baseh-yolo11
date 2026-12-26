@@ -72,9 +72,7 @@ function buatGaris() {
 
 /* ---------- HUD ---------- */
 const E = (i) => document.getElementById(i), BAB = ['MASALAH', 'PILIHAN', 'UJI COBA', 'OLAH DATA', 'TARGET', 'STATUS'];
-const NARASI = [ // [mulai, selesai, teks]; *kata* = kuning. Waktu sementara, dikunci setelah suara jadi.
-  [.6, 4.6, 'Ini *Desa Baseh,* di lereng selatan Gunung Slamet.'], [7.4, 11.2, 'Hasilnya *206 foto pertama* dari udara Baseh.'], [16.4, 21.4, 'Ada *22 blok.* Uji coba dimulai dari Blok 5.'],
-];
+let NARASI = []; // dari outputs/video/data/narasi.json (buat_suara.py): waktu mulai tiap kata; *kata* = kuning
 const rib = (n) => Math.round(n).toLocaleString('id-ID');
 function hud(t, n) {
   const adegan = t < 5.6 ? 0 : t < 15 ? 1 : 2, J = [['DESA BASEH', 'SUNGAI LOGAWA'], ['BLOK 05', 'UJI COBA 29 NOVEMBER 2026'], ['DESA BASEH', '22 BLOK DARI SELATAN KE UTARA']][adegan];
@@ -82,7 +80,8 @@ function hud(t, n) {
   const la = LAT0 - KAM.position.z / MLAT, lo = LON0 + KAM.position.x / MLON; E('kn').innerHTML = `${Math.abs(la).toFixed(5).replace('.', ',')}° LS<br>${lo.toFixed(5).replace('.', ',')}° BT<br>KAMERA ${rib(KAM.position.y)} mdpl<br>TANAH ${rib(tinggi(KAM.position.x, KAM.position.z))} mdpl`;
   const ab = [0, 2, 2][adegan]; E('bab').innerHTML = BAB.map((b, i) => `<span class="${i === ab ? 'on' : ''}">${b}</span>`).join('');
   E('angka').innerHTML = adegan === 1 ? `<b>${rib(Math.min(206, Math.round(n * 206 / FOTO.length)))}</b><i>FOTO UDARA (CD-3)</i>` : adegan === 2 ? '<b>22</b><i>BLOK PEMETAAN (CD-3)</i>' : '';
-  const s = NARASI.find((q) => t >= q[0] && t < q[1]); if (!s) { E('sub').innerHTML = ''; return; } const kata = s[2].split(' '), m = Math.ceil(jepit((t - s[0]) / ((s[1] - s[0]) * .72)) * kata.length); let on = false, h = ''; kata.forEach((k, i) => { let w = k; if (w.startsWith('*')) { on = true; w = w.slice(1); } const tutup = w.endsWith('*'); if (tutup) w = w.slice(0, -1); if (i < m) h += (on ? `<em>${w}</em>` : w) + ' '; if (tutup) on = false; }); E('sub').innerHTML = h ? `<span>${h}</span>` : '';
+  const s = NARASI.find((q) => t >= q.mulai - .02 && t < q.selesai + .7); if (!s) { E('sub').innerHTML = ''; return; }
+  let on = false, h = ''; for (const [k, w0] of s.kata) { let w = k; if (w.startsWith('*')) { on = true; w = w.slice(1); } const tutup = w.endsWith('*'); if (tutup) w = w.slice(0, -1); if (t >= w0 - .04) h += (on ? `<em>${w}</em>` : w) + ' '; if (tutup) on = false; } E('sub').innerHTML = h ? `<span>${h}</span>` : '';
 }
 
 /* ---------- utama ---------- */
@@ -103,7 +102,7 @@ window.renderAt = (t) => {
 };
 const MATAHARI_BAYANG = new T3.Vector3(.80, .42, .34).normalize(); // sedikit lebih tinggi dari matahari yang terlihat, supaya lereng tidak gelap seluruhnya
 (async () => {
-  await muat(); R = new T3.WebGLRenderer({ canvas: E('layar'), antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); R.setPixelRatio(1); R.setSize(LW, LH); R.outputEncoding = T3.LinearEncoding; R.shadowMap.enabled = true; R.shadowMap.type = T3.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;
+  await muat(); NARASI = await fetch('/outputs/video/data/narasi.json').then((r) => (r.ok ? r.json() : [])); R = new T3.WebGLRenderer({ canvas: E('layar'), antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); R.setPixelRatio(1); R.setSize(LW, LH); R.outputEncoding = T3.LinearEncoding; R.shadowMap.enabled = true; R.shadowMap.type = T3.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;
   E('hud').style.transform = `scale(${LW / 1920})`; SC = new T3.Scene(); SC.fog = new T3.Fog(0xffffff, 1, 1e5); KAM = new T3.PerspectiveCamera(48, LW / LH, 2, 60000);
   siapkanTinggi(); buatLangit(SC); buatTerrain(SC); buatAirJalan(SC); siapkanKamera(); const lin = []; for (let t = 0; t < 8; t += .06) lin.push(hermit(KUNCI, t, 1)); const nr = buatRumah(SC), np = buatPohon(SC, lin);
   SURYA = new T3.DirectionalLight(new T3.Color(1, .74, .46), 3.3); SURYA.castShadow = true; SURYA.shadow.mapSize.set(4096, 4096); SURYA.shadow.bias = -.0006; SURYA.shadow.normalBias = 1.2; SC.add(SURYA, SURYA.target);
